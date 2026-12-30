@@ -1,0 +1,5 @@
+* text=auto eol=lf
+/data/**/*.js -text -diff
+/assets/**/*.js -text -diff
+/map/*.js -text -diff
+*.json text eol=lf

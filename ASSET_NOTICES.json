@@ -1,0 +1,184 @@
+{
+ "grass_path_2": {
+  "origin": "https://polyhaven.com/a/grass_path_2",
+  "license": "https://polyhaven.com/license",
+  "maps": {
+   "Diffuse": {
+    "name": "grass_path_2_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_diff_1k.jpg",
+    "bytes": 716010
+   },
+   "nor_gl": {
+    "name": "grass_path_2_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_nor_gl_1k.jpg",
+    "bytes": 831959
+   },
+   "arm": {
+    "name": "grass_path_2_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_arm_1k.jpg",
+    "bytes": 201977
+   },
+   "Displacement": {
+    "name": "grass_path_2_disp_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_disp_1k.jpg",
+    "bytes": 186594
+   }
+  }
+ },
+ "forrest_ground_01": {
+  "origin": "https://polyhaven.com/a/forrest_ground_01",
+  "license": "https://polyhaven.com/license",
+  "maps": {
+   "Diffuse": {
+    "name": "forrest_ground_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_diff_1k.jpg",
+    "bytes": 833711
+   },
+   "nor_gl": {
+    "name": "forrest_ground_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_nor_gl_1k.jpg",
+    "bytes": 1428763
+   },
+   "arm": {
+    "name": "forrest_ground_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_arm_1k.jpg",
+    "bytes": 296969
+   },
+   "Displacement": {
+    "name": "forrest_ground_01_disp_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forrest_ground_01/forrest_ground_01_disp_1k.jpg",
+    "bytes": 321227
+   }
+  }
+ },
+ "brown_mud_leaves_01": {
+  "origin": "https://polyhaven.com/a/brown_mud_leaves_01",
+  "license": "https://polyhaven.com/license",
+  "maps": {
+   "Diffuse": {
+    "name": "brown_mud_leaves_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg",
+    "bytes": 1206953
+   },
+   "nor_gl": {
+    "name": "brown_mud_leaves_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_1k.jpg",
+    "bytes": 1486072
+   },
+   "arm": {
+    "name": "brown_mud_leaves_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_arm_1k.jpg",
+    "bytes": 953367
+   },
+   "Displacement": {
+    "name": "brown_mud_leaves_01_disp_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_disp_1k.jpg",
+    "bytes": 582098
+   }
+  }
+ },
+ "bark_brown_02": {
+  "origin": "https://polyhaven.com/a/bark_brown_02",
+  "license": "https://polyhaven.com/license",
+  "maps": {
+   "Diffuse": {
+    "name": "bark_brown_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg",
+    "bytes": 659592
+   },
+   "nor_gl": {
+    "name": "bark_brown_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_nor_gl_1k.jpg",
+    "bytes": 1015623
+   },
+   "arm": {
+    "name": "bark_brown_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_arm_1k.jpg",
+    "bytes": 232742
+   },
+   "Displacement": {
+    "name": "bark_brown_02_disp_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_disp_1k.jpg",
+    "bytes": 176442
+   }
+  }
+ },
+ "sparse_grass": {
+  "origin": "https://polyhaven.com/a/sparse_grass",
+  "license": "https://polyhaven.com/license",
+  "maps": {
+   "Diffuse": {
+    "name": "sparse_grass_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_diff_1k.jpg",
+    "bytes": 955945
+   },
+   "nor_gl": {
+    "name": "sparse_grass_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_nor_gl_1k.jpg",
+    "bytes": 1440314
+   },
+   "arm": {
+    "name": "sparse_grass_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_arm_1k.jpg",
+    "bytes": 978007
+   },
+   "Displacement": {
+    "name": "sparse_grass_disp_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_disp_1k.jpg",
+    "bytes": 694376
+   }
+  }
+ },
+ "rusty_metal_sheet": {
+  "origin": "https://polyhaven.com/a/rusty_metal_sheet",
+  "license": "https://polyhaven.com/license",
+  "maps": {
+   "Diffuse": {
+    "name": "rusty_metal_sheet_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_diff_1k.jpg",
+    "bytes": 793031
+   },
+   "nor_gl": {
+    "name": "rusty_metal_sheet_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_nor_gl_1k.jpg",
+    "bytes": 409291
+   },
+   "arm": {
+    "name": "rusty_metal_sheet_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_arm_1k.jpg",
+    "bytes": 732574
+   },
+   "Displacement": {
+    "name": "rusty_metal_sheet_disp_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_sheet/rusty_metal_sheet_disp_1k.jpg",
+    "bytes": 436101
+   }
+  }
+ },
+ "corrugated_iron_04": {
+  "origin": "https://polyhaven.com/a/corrugated_iron_04",
+  "license": "https://polyhaven.com/license",
+  "maps": {
+   "Diffuse": {
+    "name": "corrugated_iron_04_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_04/corrugated_iron_04_diff_1k.jpg",
+    "bytes": 462460
+   },
+   "nor_gl": {
+    "name": "corrugated_iron_04_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_04/corrugated_iron_04_nor_gl_1k.jpg",
+    "bytes": 604030
+   },
+   "arm": {
+    "name": "corrugated_iron_04_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_04/corrugated_iron_04_arm_1k.jpg",
+    "bytes": 400613
+   },
+   "Displacement": {
+    "name": "corrugated_iron_04_disp_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron_04/corrugated_iron_04_disp_1k.jpg",
+    "bytes": 321023
+   }
+  }
+ }
+}

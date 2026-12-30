@@ -1,0 +1,305 @@
+/* The survey tools remain available in map mode. Walking uses an edge-only HUD. */
+:root{--d11:#142328;--bg11:#15252af0;--gold11:#ffc970;--fog11:#f5f5ed;--dim11:#b3c4c4;--e11:clamp(18px,2.6vw,48px)}
+body.walking{display:block!important;background:#15252a}
+body.walking aside,body.walking main>*:not(#gl):not(#wg7):not(#ui11):not(#stick10):not(dialog):not(#leave7):not(#loading){display:none!important}
+body.walking main{position:absolute;inset:0;width:100%;height:100dvh;display:block;background:#15252a}
+body.walking #gl,body.walking #wg7{inset:0;width:100%;height:100%;touch-action:none}
+body.walking div#ui11,dialog.dialog11,#return11,#loading{font:14px/1.45 "Noto Sans SC","Microsoft YaHei UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.01em}
+#ui11{inset:0;position:absolute;pointer-events:none;z-index:6;user-select:none;color:var(--fog11)}
+#ui11 [hidden],.dialog11 [hidden],#ui11[hidden],body:not(.walking) #ui11,body.walking #return11,body.frame7 #ui11,body.frame7 #stick10,#ui11 i:empty{display:none!important}
+#ui11 :is(button,input,select,a),.pop11{pointer-events:auto}
+#ui11 button,dialog.dialog11 button,#return11{font:inherit;line-height:1.2;display:inline-flex;justify-content:center;align-items:center;gap:9px;box-shadow:none;min-width:unset;background:none;border:0;color:inherit;cursor:pointer;letter-spacing:.02em;white-space:nowrap;padding:0;transition:background .18s,color .18s,transform .16s;min-height:unset}
+#ui11 i,.dialog11 i{display:inline-grid;place-content:center;font-style:normal;flex-shrink:0}
+#ui11 i svg,.dialog11 i svg{width:19px;height:19px;pointer-events:none;display:block}
+#ui11 button:focus-visible,.dialog11 button:focus-visible{outline:2px solid var(--gold11);outline-offset:2px}
+#ui11 button:hover,.dialog11 button:hover{background:#e5f6f116}
+#ui11 button:active,.dialog11 button:active{transform:scale(.96)}
+#ui11 button:disabled,.dialog11 button:disabled{opacity:.43;cursor:default}
+.glass11,#ui11 button.glass11,#return11,.pop11,dialog.dialog11{
+ border:1px solid #f0fff91f;box-shadow:inset 0 .5px 0 #e6f6ef18,0 6px 22px #08101225;
+ background:#132329d1;backdrop-filter:blur(17px) saturate(116%);-webkit-backdrop-filter:blur(17px) saturate(116%);
+ border-radius:17px;color:var(--fog11)
+}
+#ui11 .amber11,#atlas11 .amber11{background:var(--gold11);color:#162225;font-weight:680;border:0}
+#ui11 .amber11:hover,#atlas11 .amber11:hover{background:#ffdb98}
+#top11,#foot11{position:absolute;left:var(--e11);right:var(--e11);display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+#top11{top:max(23px,env(safe-area-inset-top))}
+#ui11 #insignia11{border-radius:16px;gap:13px;padding:11px 15px 11px 13px;text-align:left}
+#ui11 #insignia11:hover{background:#132329e8}
+.seal11{width:31px;height:31px;color:var(--gold11)}
+#insignia11 small,#insignia11 strong{display:block}
+#insignia11 small{font-size:10px;color:#cde1df;letter-spacing:.12em;font-weight:480;margin-bottom:4px}
+#insignia11 strong{font-size:16px;letter-spacing:.041em;font-weight:660;line-height:1.34}
+#ui11 #insignia11>i svg,#ui11 #sky11>i:last-of-type svg{width:13px;opacity:.8}
+#bearing11{display:flex;gap:11px;align-items:center;position:absolute;left:50%;top:4px;transform:translateX(-50%);text-shadow:0 1px 4px #0e1619c2;font-size:11px;color:#f5f9f8;font-weight:570;filter:drop-shadow(0px 1px 2px #16202785)}
+#bearing11 div,#bearing11 div i:empty{display:flex!important;align-items:center;height:10px;gap:5px}
+#bearing11 div i{width:44px;background:repeating-linear-gradient(90deg,#fff 0px,#fff 1px,transparent 1px,transparent 8px);mask-image:linear-gradient(to right,transparent,#fff);height:5px!important}
+#bearing11 div i:last-child{transform:rotate(180deg)}
+#bearing11 b{display:inline-block;width:8px;height:10px;background:#ffcf75;clip-path:polygon(0% 0%,100% 0,50% 100%)}
+#angle11{font-family:Bahnschrift,"Segoe UI",sans-serif;font-size:13px}
+#env11,#actions11,#modes11{display:flex;align-items:center;gap:3px;padding:5px}
+#env11{border-radius:26px}
+#ui11 #env11 button,#ui11 #actions11 button{width:38px;height:38px;border-radius:21px}
+#ui11 #env11 button.on11{color:var(--gold11)}
+#ui11 #env11 button#sky11{width:auto;padding:0 12px;gap:9px;position:relative}
+#skyIcon11{color:var(--gold11)}
+#clock11{font:560 17px Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.025em;margin-top:2px}
+#wx11{font-size:12px;font-weight:520;color:#f0f7f2}
+#sky11::after{content:"";width:1px;height:17px;background:#f1fffa39;position:absolute;right:-1px}
+#foot11{bottom:max(24px,env(safe-area-inset-bottom));align-items:flex-end}
+#cluster11{display:flex;align-items:flex-end;gap:16px}
+#ui11 #mini11{position:relative;width:clamp(137px,12.3vw,194px);aspect-ratio:1;border:1px solid #e4f6ef9c;
+ background:#1c2f33;isolation:isolate;box-shadow:inset 0 0 0 3px #132a2e87,0 0 0 5px #0d1a1b4f,0 5px 17px #05151e4a;border-radius:50%;display:block}
+#ui11 #mini11 canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#mini11 em{font:620 12px Bahnschrift,"Segoe UI",sans-serif;line-height:21px;position:absolute;top:-11px;left:calc(50% - 11px);width:22px;height:22px;border-radius:11px;background:#12252b;color:var(--gold11);border:1px solid #ffdd9f57}
+#mini11 span{width:32px;height:32px;border-radius:50%;background:#12272ce8;position:absolute;bottom:4px;right:1px;display:grid;place-items:center;border:1px solid #dcefeb75}
+#ui11 #mini11 span svg{width:15px}
+#odo11{filter:drop-shadow(0 1px 3px #0007);text-shadow:0 1px 4px #07131591;position:relative;padding:0 6px 6px;min-width:90px}
+#ui11 #cruise11{position:absolute;bottom:calc(100% + 9px);left:4px;font:560 12px/1.3 system-ui;white-space:nowrap;padding:8px 12px;color:#fff2d8;border:1px solid #e3e6ce49;background:rgba(13,32,35,.71);border-radius:20px}
+#ui11 #cruise11:is(:hover,.on11){background:var(--gold11);color:#14272b}
+#ui11 #cruise11[hidden]{display:none}
+#odo11 strong{font:600 43px/.94 Bahnschrift,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#unit11{margin-left:5px;font-size:12px;font-weight:580}
+#trip11{font-size:12px;font-weight:570;letter-spacing:.09em;border-top:1px solid #f1f9f189;padding-top:5px;margin-top:5px}
+#modes11,#hint11{position:absolute;left:50%;transform:translateX(-50%);bottom:0}
+#modes11{border-radius:30px}
+#ui11 #modes11 button{height:42px;padding:0 17px;gap:8px;font-weight:520;font-size:13px;border-radius:24px}
+#ui11 #modes11 i svg{width:21px;height:21px}
+#ui11 #modes11 button.on11{background:var(--gold11);color:#14272b;font-weight:700}
+#ui11 #hint11{bottom:92px;padding:6px 13px;color:#fffceef2;background:#0b191f73;border-radius:22px;backdrop-filter:blur(9px);font-size:11.5px;letter-spacing:.05em;transition:opacity .35s;max-width:70%;opacity:0;pointer-events:none}
+#ui11 #hint11.show11{opacity:1;pointer-events:auto}
+#ui11 #actions11{border-radius:29px}
+#ui11 #actions11 button.on11{color:var(--gold11)}
+#return11{position:absolute;top:63px;right:18px;padding:11px 15px;border-radius:12px;background:#244d45;font-size:13px!important;z-index:3}
+#loading{position:fixed!important;inset:0!important;width:auto;height:auto;background:radial-gradient(100% 145% at 64% 0%,#294d4b,#172c2d 53%,#09191e);border-radius:0;color:#e4eadf;box-shadow:none;display:grid;align-content:center;justify-content:center;z-index:18;text-align:center;letter-spacing:.053em;font-size:13px}
+#loading[hidden]{display:none!important}
+#loading:before{content:"重回湘锰";margin:0 auto 20px;font:700 42px "Noto Serif SC","STSong",serif;letter-spacing:.2em;color:#fff4d6}
+#loading:after{content:"";margin:22px auto 0;width:215px;height:2px;background:linear-gradient(90deg,#d9d5b129,#ffd28f,#d9d5b129);background-size:45% 100%;background-repeat:no-repeat;animation:load11 1.38s ease-in-out infinite alternate}
+@keyframes load11{from{background-position:0%}to{background-position:100%}}
+#loading a{color:#fcc87d}
+#route11{position:absolute;top:65px;left:50%;transform:translateX(-50%);display:flex;gap:14px;padding:11px 13px;align-items:center}
+#route11 b,#route11 small{display:block;white-space:nowrap}
+#route11 small{color:#c3d4cd;font-size:12px}
+#route11>i{width:34px;height:34px;border-radius:20px;color:var(--gold11)}
+#ui11 #route11>i svg{width:28px;height:28px}
+#toast11{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#0b1c20da;border-radius:28px;color:#f6f5e9;opacity:0;transition:opacity .35s;padding:11px 18px}
+#toast11.show11{opacity:1}
+#touch11{display:none}
+#timing11{position:absolute;left:var(--e11);top:96px;padding:7px 13px;border-radius:9px;color:#e4f8ed;background:#0d1f22cf;font:12px Consolas,monospace}
+#thirds11{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 33.29%,#fcfff975 33.3% 33.37%,transparent 33.38% 66.63%,#fcfff975 66.64% 66.71%,transparent 66.72%),linear-gradient(0deg,transparent 33.29%,#fcfff975 33.3% 33.37%,transparent 33.38% 66.63%,#fcfff975 66.64% 66.71%,transparent 66.72%)}
+.pop11{position:absolute;right:var(--e11);top:85px;width:min(337px,calc(100vw - 36px));padding:20px;z-index:8;background:var(--bg11);border-radius:22px;max-height:calc(100dvh - 111px);overflow:auto;scrollbar-width:thin}
+.pophead11,.toggle11,.timeStrip11{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pophead11{margin-bottom:16px}
+.pophead11>b{font-size:19px;letter-spacing:.04em}
+#ui11 .pophead11 button,.dialog11 .pophead11 button,#ui11 #stopRoute11{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f1fff916}
+#ui11 .toggle11,#ui11 .timeStrip11{font:500 13px/1.46 "Noto Sans SC","Microsoft YaHei UI",sans-serif;color:var(--fog11);padding:11px 0;gap:8px}
+#ui11 .toggle11+.toggle11{border-top:1px solid #cedad414}
+#ui11 input[type="range"]{accent-color:var(--gold11);width:100%;height:16px;background:none;margin:0;cursor:pointer}
+#ui11 .toggle11 input[type="range"]{width:54%}
+#ui11 .toggle11 input[type="checkbox"]{appearance:none;padding:0;width:33px;height:19px;border-radius:12px;background:#617172;cursor:pointer;position:relative;flex-shrink:0;border:0}
+#ui11 .toggle11 input[type="checkbox"]:before{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:10px;background:#fff;transition:transform .2s}
+#ui11 .toggle11 input:checked{background:var(--gold11)}
+#ui11 .toggle11 input:checked:before{transform:translateX(14px);background:#233334}
+#ui11 .toggle11 output{font-size:12px;color:#c0cece;min-width:34px;text-align:right}
+#ui11 #readTime11{font:500 34px Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.02em}
+#ui11 #autoTime11,#ui11 #gpuToggle11{font-size:12px;color:#dce4dc;gap:6px;padding:7px 10px;border-radius:21px;background:#dceadc14}
+#ui11 #autoTime11 svg{width:12px;height:12px}
+#ui11 #autoTime11.on11,#ui11 #gpuToggle11.on11{background:#e6ce921a;color:var(--gold11)}
+#ui11 .hours11{display:flex;justify-content:space-between;color:#adbbbd;font:11px Bahnschrift,sans-serif;margin:5px 0 17px}
+#conditions11{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+#ui11 #conditions11 button,#ui11 .split11 button,#ui11 button.wide11,.dialog11 #playAll11{font-size:12px;border:1px solid #eaefed14;border-radius:12px;padding:11px 8px;gap:6px;font-weight:540;background:#d7e8ea0e}
+#ui11 #conditions11 button{height:51px}
+#ui11 #conditions11 button.on11,#ui11 .split11 button.on11{color:#ffda94;background:#d6af5936;border-color:#ffcd76aa}
+#ui11 #conditions11 button:hover,#ui11 .split11 button:hover,#ui11 button.wide11:hover{background:#c3d3d527}
+.split11{display:flex;gap:7px;margin:10px 0 3px}
+.split11 button{flex:1}
+#ui11 .pop11 p,.dialog11 p{color:#bccfcf;font-size:12px;line-height:1.74;margin:12px 0}
+#ui11 .wide11{width:100%;margin-top:5px}
+#ui11 #capture11{background:var(--gold11)}
+#cameraPanel11{top:auto;bottom:96px}
+
+#intro11{position:absolute;inset:0;pointer-events:auto;isolation:isolate;color:#fffcf4;
+ background:linear-gradient(90deg,#091c22ab 0,#0d1c2092 23%,#091c201c 62%,transparent 83%),linear-gradient(0deg,#081414a6,transparent 31%)}
+body.title11 #ui11>*:not(#intro11),body.title11 #stick10{display:none!important}
+#splash11{position:absolute;top:49.5%;transform:translateY(-50%);left:clamp(35px,8vw,170px);text-shadow:0 3px 32px #10140b75}
+#splash11 .edition11{font-size:clamp(12px,1vw,19px);font-weight:560;letter-spacing:.24em;display:flex;gap:16px;align-items:center;color:#f7e8c7}
+#splash11 .edition11 b{display:block;width:40px;height:2px;background:#f8cb83}
+#splash11 h1{color:#fff5dc;font:760 clamp(60px,7.15vw,167px)/1.35 "Noto Serif SC","STSong","SimSun",serif;margin:.224em 0 .084em -.046em;letter-spacing:.07em}
+#splash11 .byline11{font:500 clamp(16px,1.68vw,31px)/1.55 "Noto Serif SC","STSong","Microsoft YaHei",sans-serif;letter-spacing:.46em;margin-left:.13em;color:#fff6de}
+.cta11{display:flex;align-items:center;gap:13px;margin-top:clamp(41px,6vh,82px)}
+#ui11 .cta11 button{padding:0 23px;height:52px;border-radius:13px;letter-spacing:.055em;font-size:15px}
+#ui11 #explore11{gap:24px;box-shadow:0 5px 22px #19131021}
+#ui11 #choose11{border:1px solid #eaf3e65e;backdrop-filter:blur(12px);background:#1627276b}
+#ui11 #choose11:hover{background:#152624aa}
+.introSig11,.introControls11{position:absolute;bottom:clamp(34px,6vh,76px);display:flex;align-items:center;gap:18px;font-weight:520}
+.introSig11{left:clamp(35px,8vw,170px);letter-spacing:.3em;font:520 11px/38px Bahnschrift,"Segoe UI",sans-serif;color:#fffae8d4}
+.introControls11{right:5.6vw;letter-spacing:.1em;text-shadow:0 1px 6px #171a1c}
+#ui11 .introControls11 button,.dialog11 .mapBtns11 button,#atlas11 #exitMap11{width:38px;height:38px;border:1px solid #e5ecea60;background:#10232d52;border-radius:22px;backdrop-filter:blur(12px)}
+#ui11 .introControls11 button:hover{background:#b0c1bd52}
+dialog.dialog11{padding:0;max-width:95.5vw;max-height:94dvh;text-align:left;box-sizing:border-box;overflow:hidden;border-radius:24px;background:#14252af7;box-shadow:0 13px 69px #0209115c;margin:auto}
+dialog.dialog11::backdrop{background:#03111563;backdrop-filter:blur(5px)}
+dialog#atlas11{width:min(1130px,93vw);height:min(732px,89dvh)}
+#atlasShell11{display:flex;flex-direction:row-reverse;width:100%;height:100%}
+.mapContent11{position:relative;flex:1;min-width:0;overflow:hidden;background:#17292d;isolation:isolate}
+#atlas11 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#atlas11 canvas:active{cursor:grabbing}
+.mapTop11{position:absolute;inset:18px 18px auto 23px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 1px 5px #021420;pointer-events:none}
+.mapTop11>span{font-size:14px;font-weight:570;letter-spacing:.06em;background:#142528b3;padding:7px 11px;border-radius:11px}
+.mapTop11 small{display:block;color:#bdd0c9;font:11px/1.6 "Segoe UI",sans-serif;letter-spacing:.03em}
+.mapBtns11{position:absolute;right:18px;bottom:105px;display:flex;flex-direction:column;gap:8px}
+#atlas11 .mapBtns11 button,#atlas11 #exitMap11{background:#102327e6;border:1px solid #f1fff923;pointer-events:auto;font-size:20px}
+#atlas11 .mapBtns11 button:hover,#atlas11 #exitMap11:hover{background:#29484b}
+#goCard11{display:flex;gap:8px;align-items:center;position:absolute;bottom:20px;right:17px;max-width:calc(100% - 40px);padding:10px 11px 10px 17px;border-radius:18px;border:1px solid #dde9db25;background:#0f2024e3;backdrop-filter:blur(17px);box-shadow:0 3px 12px #0213164a}
+#goCard11>div{min-width:133px;flex:1;padding-right:12px}
+#goCard11 strong,#goCard11 span{display:block;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#goCard11 span{font-size:11px;color:var(--dim11);margin-top:3px}
+#atlas11 #goCard11 button{font-weight:580;border-radius:12px;height:41px;padding:0 16px}
+#atlas11 #routeGo11{background:#e9f8f312}
+#mapSide11{width:304px;height:100%;padding:24px 19px 10px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:5px 0 18px #030f191f;z-index:1}
+#atlas11 #audit11{font-size:12px;color:#c9dbd8}
+#atlas11 .search11{display:flex;align-items:center;background:#e0f1f30c;border:1px solid #e0f1f31a;padding:0 12px;gap:10px;height:42px;border-radius:12px;color:#98b0b3;flex-shrink:0}
+#atlas11 .search11:focus-within{border-color:#ffce7cad}
+#atlas11 .search11 input{background:none;width:100%;border:0;outline:0;color:#e8eeeb;font-size:13px;height:auto;min-width:0;padding:0}
+#atlas11 .search11 input::placeholder{color:#92a7a8}
+.switches11{display:flex;gap:3px;align-items:center;margin:19px 0 9px}
+#atlas11 .switches11 button{padding:9px 16px;border-radius:12px;font-size:13px;color:#adbfbe}
+#atlas11 .switches11 button.selected11{background:#ffffff13;color:#efeee4}
+#atlas11 #playAll11{margin-left:auto;padding:8px 9px;color:#efcf93;font-size:12px}
+#atlas11 #playAll11 svg{width:13px;height:13px}
+#sites11{min-height:0;overflow:auto;scrollbar-color:#62787778 transparent;scrollbar-width:thin;overscroll-behavior:contain;display:flex;flex-direction:column;gap:3px;padding:2px 3px 13px 0}
+#atlas11 #sites11 button{flex-shrink:0;display:flex;align-items:center;border-radius:13px;text-align:left;gap:11px;padding:14px 10px;width:100%}
+#atlas11 #sites11 button.selected11{background:#ffce7a17;color:#ffd591}
+#sites11 button>i{color:#9cbbba}
+#sites11 button>span{flex:1;min-width:0}
+#sites11 button :is(b,small){display:block;font-weight:560;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sites11 button small{font-weight:400;color:#91abac;font-size:11px;margin-top:5px}
+#sites11 button.selected11>i{color:#ffcc7b}
+#sites11 button em{font:500 12px Bahnschrift,"Segoe UI",sans-serif;color:#b9c8c4}
+#instructions11{width:min(440px,94vw);max-height:91dvh;overflow:auto;padding:24px 26px}
+.kb11{display:grid;grid-template-columns:max-content 1fr;gap:12px 18px;align-items:center;font-size:13px}
+.kb11 kbd{padding:4px 9px;min-width:48px;background:#f0f6ef0c;border-radius:7px;border:1px solid #ffffff21;text-align:center;color:#ffda9a;font:540 12px "Segoe UI",sans-serif}
+#instructions11 p{margin:19px 0 2px;font-size:11px}
+@media(max-width:1040px){
+ #ui11 #modes11 button{padding:0 10px}
+ #ui11 #insignia11{gap:8px}
+ #ui11 #mini11{width:119px}
+ #cluster11{gap:8px}
+ #odo11 strong{font-size:35px}
+ #bearing11{display:none}
+}
+@media(max-width:896px),(pointer:coarse){
+ :root{--e11:15px}
+ #ui11 #top11{top:max(14px,env(safe-area-inset-top))}
+ #ui11 #foot11{bottom:max(14px,env(safe-area-inset-bottom))}
+ #ui11 #modes11 button span,#ui11 #insignia11>i,#ui11 #sky11>i:last-of-type,#trip11{display:none}
+ #ui11 #modes11 button{padding:0;width:38px;height:38px}
+ #ui11 #actions11 button,#ui11 #env11 button{width:33px;height:33px}
+ #cluster11{position:fixed;left:var(--e11);top:89px;flex-direction:column;align-items:flex-start}
+ #ui11 #mini11{width:94px}
+ #odo11{padding:4px 1px}
+ #ui11 #cruise11{bottom:auto;top:100%;left:0;padding:8px 10px;font-size:11px}
+ #odo11 strong{font-size:24px}
+ #ui11 #sound11{display:none}
+ #ui11 #env11 button#sky11{padding:0 8px}
+ #timing11{top:68px;right:15px;left:auto}
+ #route11{top:72px;padding:8px;gap:5px;font-size:12px}
+ #mapSide11{width:247px;padding:17px 12px}
+ #atlas11 #goCard11 button{padding:0 11px}
+ #goCard11{bottom:12px;right:11px;max-width:calc(100% - 23px);gap:5px}
+ #goCard11>div{min-width:73px;max-width:min(33vw,154px);padding-right:3px}
+ #atlas11 #goCard11 :is(span,strong){max-width:100%}
+ #ui11 #hint11{display:none}
+}
+@media(pointer:coarse){
+ body.walking.free7 #stick10,body.walking.manual11 #stick10{display:block!important;bottom:76px;left:17px}
+ body.title11.walking #stick10,body.frame7.walking #stick10{display:none!important}
+ #touch11{position:absolute;bottom:84px;right:17px;display:flex;gap:7px}
+ #ui11 #touch11 button{border-radius:30px;background:#102d32b3;color:white;font-size:12px;border:1px solid #d8dcd536;touch-action:none;min-width:55px;height:55px}
+ #ui11 #modes11{left:0;transform:none}
+ #ui11 #actions11{margin-left:auto}
+ #ui11 #person11{order:-1}
+}
+@media(max-width:650px){
+ #splash11 h1{font-size:clamp(45px,13vw,75px)}
+ .introSig11,#ui11 #help11,#wx11,#ui11 #insignia11 .seal11{display:none}
+ #splash11{left:7vw}
+ .cta11{gap:8px}
+ #ui11 .cta11 button{padding:0 13px;font-size:13px;height:47px}
+ #ui11 #explore11{gap:11px}
+ #ui11 #insignia11{padding:9px 12px}
+ #insignia11 strong{font-size:14px}
+ #insignia11 small{font-size:9px}
+ #ui11 #modes11{left:0;transform:none}
+ #ui11 #actions11{margin-left:auto}
+ #ui11 #modes11 button{width:35px}
+ #route11{left:auto;right:14px;transform:none;max-width:calc(100vw - 137px)}
+ #route11>span{min-width:0}
+ #route11 :is(b,small){text-overflow:ellipsis;overflow:hidden}
+ #atlasShell11{flex-direction:column}
+ #mapSide11{width:100%;height:43%;padding:12px 14px 5px}
+ #mapSide11 .pophead11{display:none}
+ .switches11{margin:7px 0 1px}
+ #goCard11{left:9px}
+ #atlas11 #goCard11>div{max-width:43vw}
+ #atlas11 #goCard11 button{padding:0 9px}
+ #atlas11 #sites11 button{padding:10px}
+}
+@media(max-height:570px){
+ #splash11 h1{font-size:clamp(39px,13vh,60px)}
+ .cta11{margin-top:24px}
+ .introSig11{display:none}
+ .introControls11{bottom:18px;gap:9px;font-size:12px}
+ #ui11 #mini11{width:66px}
+ #cluster11{top:83px}
+ #ui11 #modes11 button,#ui11 #actions11 button{height:30px}
+ #ui11 #stick10{transform:scale(.8)}
+ body.walking #stick10{bottom:49px!important}
+ #ui11 #touch11{bottom:64px}
+ #atlas11 .switches11{margin:4px 0}
+ #mapSide11 .pophead11{display:none}
+ #mapSide11{padding-top:11px}
+}
+#solarRead11{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.008em;gap:6px;padding-top:2px;color:#b7c9ca}
+#solarStatus11{font-size:12px;color:var(--fog11)}
+#solarChoice11{margin:8px 0 15px}
+#ui11 #solarChoice11 button{padding:8px 5px}
+#ui11 #weatherPanel11 .toggle11{padding:8px 0}
+@media(max-height:731px){#ui11 #weatherPanel11 .toggle11{padding:6px 0}#ui11 #weatherPanel11{padding:14px 18px}#ui11 #conditions11 button{height:38px}.pophead11{margin-bottom:6px}}
+body:has(#kickInfo11:not([hidden])) #hint11{visibility:hidden}
+#pitch11{position:absolute;top:76px;left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:6px;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ui11 #strike11{font-size:13px;border-radius:24px;min-width:108px;min-height:40px;background:#ffd38c;color:#1b2929;padding:9px 14px;touch-action:none;user-select:none;font-weight:700}
+#ui11 #strike11:hover{background:#ffe3b4}
+#ui11 #quitKick11{padding:7px}
+#kickInfo11{min-width:154px;padding:5px 11px}
+#kickInfo11 small{display:block;font-size:11px;color:#d1e7df;margin:2px 0 6px}
+#kickInfo11 b{color:white;font-size:13px}
+.power11{background:#ecfffa2b;border-radius:3px;overflow:hidden}
+#force11{height:4px;transform-origin:left;transform:scaleX(0)}
+@media(max-width:650px),(max-height:570px){
+ #pitch11{top:66px;padding:3px;gap:1px}
+ #ui11 #strike11{font-size:11px;padding:7px 8px;min-width:86px}
+ #kickInfo11{padding:3px 5px;min-width:134px}
+ #kickInfo11 b,#kickInfo11 small{font-size:10px}
+ #ui11 #quitKick11{padding:5px}
+}
+
+#ui11 #thaw11{position:absolute;top:88px;left:50%;transform:translate(-50%);padding:10px 17px;background:var(--bg11);color:var(--gold11);border-radius:22px;font-size:13px}
+#focused11{position:absolute;left:50%;top:50%;width:26px;height:26px;border-radius:6px;border:1px solid #fcf6e7b8;box-shadow:0 0 2px #17181896;transform:translate(-50%,-50%)}
+#depthGroup11 output{min-width:42px;text-align:right;font:12px system-ui;color:var(--gold11)}
+#depthGroup11 :disabled{opacity:.36}
+#ui11 #depthGroup11 input[type=range]{min-width:35px;width:47%}
+#ui11 #capture4k11[disabled]{opacity:.66}
+.hoops11 .power11{height:7px;position:relative;border-radius:5px}
+.hoops11 #force11{height:7px}
+.hoops11 .power11::after{content:"";position:absolute;inset:0 30.8% 0 62%;background:#38ef9b8a;border-inline:1px solid #adffd2}
+@media(max-width:380px){
+ #pitch11.hoops11{top:86px}
+ .hoops11 #kickInfo11{min-width:117px}
+}
+@media(min-width:840px){
+ #pitch11.hoops11{left:25px;transform:none;top:116px}
+}
+@media(max-width:839px){
+ #pitch11.hoops11{top:auto;bottom:calc(97px + env(safe-area-inset-bottom))}
+}
+body:has(.hoops11 #kickInfo11:not([hidden])) #bearing11{visibility:hidden}

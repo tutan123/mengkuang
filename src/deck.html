@@ -1,0 +1,140 @@
+<div id="ui11" hidden>
+ <div id="top11">
+  <button id="insignia11" class="glass11" aria-label="地点与地图" title="地点与地图  M">
+   <svg viewBox="0 0 36 36" class="seal11" fill="none"><path d="M18 1 34 10v16L18 35 2 26V10Z" stroke="currentColor" stroke-width="1.9"/><path fill="currentColor" d="M4 24 13 10l5 8 4-6 10 12-7-3-3-5-4 8-5-9-4 7Z"/><path stroke="currentColor" stroke-width="1.65" d="m10 24 8 5 8-5"/></svg>
+   <span><small>湘潭锰矿　/　鹤岭镇</small><strong id="district11">鹤岭大厦</strong></span><i data-icon="down"></i>
+  </button>
+  <div id="bearing11"><span id="dir11">北</span><div><i></i><b></b><i></i></div><span id="angle11">000°</span></div>
+  <div id="env11" class="glass11">
+   <button id="sky11" title="时间与天气　T" aria-label="时间与天气"><i data-icon="sun" id="skyIcon11"></i><strong id="clock11">15:00</strong><span id="wx11">晴天</span><i data-icon="down"></i></button>
+   <button id="sound11" title="环境音　L" aria-label="环境音"><i data-icon="mute"></i></button>
+   <button id="config11" title="场景选项" aria-label="场景选项"><i data-icon="tune"></i></button>
+  </div>
+ </div>
+ <div id="pitch11" class="glass11" hidden>
+  <div id="kickInfo11" hidden><b id="kickScore11"></b><small id="kickHint11"></small><div class="power11"><div id="force11"></div></div></div>
+  <button id="strike11">点球练习　K</button><button hidden id="quitKick11" title="结束练习　Esc" aria-label="结束练习"><i data-icon="x"></i></button>
+ </div>
+ <div id="route11" class="glass11" hidden><i id="routeArrow11" data-icon="arrowUp"></i><span><b id="routeText11"></b><small id="routeTurn11"></small></span><button title="结束导航" aria-label="结束导航" id="stopRoute11"><i data-icon="x"></i></button></div>
+ <div id="foot11">
+  <div id="cluster11">
+    <button id="mini11" title="全镇地图　M" aria-label="全镇地图"><canvas id="compass11"></canvas><em>N</em><span><i data-icon="expand"></i></span></button>
+    <div id="odo11"><button id="cruise11" class="glass11" title="开始巡游　J" aria-pressed="false">▷ 巡游</button><div><strong id="velocity11">0</strong><span id="unit11">km/h</span></div><div id="trip11">0 m</div></div>
+  </div>
+  <div id="modes11" class="glass11">
+   <button data-mode="walk" title="步行　1"><i data-icon="walk"></i><span>步行</span></button>
+   <button data-mode="cycle" title="骑行　2 / B"><i data-icon="bike"></i><span>骑行</span></button>
+   <button data-mode="car" title="驾驶　3 / V"><i data-icon="car"></i><span>驾驶</span></button>
+   <button data-mode="drone" title="自由航拍　4 / G"><i data-icon="drone"></i><span>航拍</span></button>
+   <button data-mode="moped" title="踏板车　5" aria-label="踏板车"><i data-icon="moped"></i><span>踏板车</span></button>
+  </div>
+  <div id="actions11" class="glass11">
+   <button id="inspect11" title="鹤岭手记 · 实拍对照　E" aria-label="鹤岭手记 · 实拍对照"><i data-icon="pin"></i></button>
+   <button id="person11" title="切换第一或第三人称　C" aria-label="切换视角"><i data-icon="person"></i></button>
+   <button id="shot11" title="拍照与镜头　P" aria-label="拍照与镜头"><i data-icon="camera"></i></button>
+   <button id="help11" title="操作说明　?" aria-label="操作说明"><i data-icon="help"></i></button>
+  </div>
+ </div>
+ <button id="hint11"></button><div id="toast11" role="status"></div>
+ <div id="touch11"><button id="touchUp11">加速</button><button id="touchBrake11">刹车</button><button id="touchBell11"><i data-icon="bell"></i></button></div>
+ <section class="pop11" id="weatherPanel11" hidden>
+  <div class="pophead11"><b>时间与天气</b><button data-hide title="关闭"><i data-icon="x"></i></button></div>
+  <div class="timeStrip11"><output id="readTime11">15:00</output><button id="autoTime11"><i data-icon="play"></i>昼夜循环</button></div>
+  <input type="range" id="sunTime11" aria-label="时间" min="0" max="1439" step="1" value="900">
+  <div class="hours11"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <div id="solarRead11"><span id="solarStatus11">鹤岭日照</span><span id="riseSet11"></span></div>
+  <div class="split11" id="solarChoice11"><button data-season="0">春分</button><button data-season="1">夏至</button><button data-season="2" class="on11" aria-pressed="true">秋分</button><button data-season="3">冬至</button></div>
+  <div class="conditions11" id="conditions11"></div>
+  <div id="parameters11"></div>
+  <label class="toggle11">自动变天<input type="checkbox" id="autoWeather11"></label>
+  <div class="split11"><button data-sky="1">晨雾</button><button data-sky="2">晴午</button><button data-sky="3">暮雨</button><button data-sky="4">雨夜</button></div>
+ </section>
+ <section class="pop11" id="settingsPanel11" hidden>
+  <div class="pophead11"><b>场景选项</b><button data-hide title="关闭"><i data-icon="x"></i></button></div>
+  <label class="toggle11">渲染器<button id="gpuToggle11">WebGPU</button></label>
+  <div class="split11" id="qualityUI11"><button data-level="0">流畅</button><button data-level="1">均衡</button><button data-level="2">精细</button><button data-level="3">极致</button></div>
+  <p id="qText11"></p>
+  <label class="toggle11">动态分辨率<input id="elastic11" type="checkbox"></label>
+  <label class="toggle11">行人与车流<input type="checkbox" id="liveToggle11" checked></label>
+  <label class="toggle11">小地图<input type="checkbox" id="miniToggle11" checked></label>
+  <label class="toggle11">显示帧率<input type="checkbox" id="fpsToggle11"></label>
+  <label class="toggle11">自然植被<input type="checkbox" id="greenToggle11" checked></label>
+  <div class="split11" id="epochUI11" aria-label="文化宫片区年代"><button data-era="1">旧文化宫 · 推定</button><button data-era="0">鹤岭广场</button></div>
+  <label class="toggle11">声场音量<input id="volume11" max="100" min="0" value="38" type="range"></label>
+  <div class="split11"><button id="expand11"><i data-icon="expand"></i> 全屏</button><button id="goMap11">建筑核对</button></div>
+  <button id="backTitle11" class="wide11">返回片头</button>
+ </section>
+ <section class="pop11" id="cameraPanel11" hidden>
+  <div class="pophead11"><b>实景取景</b><button data-hide title="关闭"><i data-icon="x"></i></button></div>
+  <div class="split11"><button data-lens="0.79">广角</button><button data-lens="1">标准</button><button data-lens="1.62">中焦</button><button data-lens="2.3">长焦</button></div>
+  <label class="toggle11">构图网格<input type="checkbox" id="grid11"></label>
+  <label class="toggle11">定格街景<input type="checkbox" id="lampFreeze11"></label>
+  <div id="depthGroup11" hidden>
+   <label class="toggle11">曝光<input id="ev11" type="range" min="-20" max="20" value="0"><output id="evOut11"></output></label>
+   <label class="toggle11">镜头景深<input id="depth11" type="checkbox"></label>
+   <label class="toggle11">中央对焦<input id="focusMode11" type="checkbox"></label>
+   <label class="toggle11">光圈<input id="fstop11" type="range" min="12" max="160" value="40"><output id="fOut11"></output></label>
+   <label class="toggle11">对焦距离<input id="focus11" type="range" min="0" max="100"><output id="focusOut11"></output></label>
+  </div>
+  <div class="split11"><button id="resetOptics11">复原参数</button><button id="capture4k11">4K 静帧</button></div>
+  <div class="split11"><button id="clean11">隐藏界面 F</button><button id="capture11" class="amber11">保存画面</button></div>
+  <p id="pixels11"></p>
+ </section>
+ <span id="focused11" hidden></span><button id="thaw11" hidden>继续时间 ▷</button>
+ <div id="thirds11" hidden></div>
+ <span id="timing11" hidden></span>
+ <div id="intro11" hidden>
+  <section id="splash11">
+   <div class="edition11"><b></b>湖 南　 /　 湘 潭</div>
+   <h1>重回湘锰</h1>
+   <div class="byline11">鹤岭镇漫游</div>
+   <div class="cta11">
+    <button class="amber11" id="explore11">开始漫游<i data-icon="right"></i></button>
+    <button id="choose11"><i data-icon="map"></i> 选择地点</button>
+   </div>
+  </section>
+  <div class="introSig11">XIANGTAN　 /　 HELING</div>
+  <div class="introControls11">
+   <button id="slidePrev11" aria-label="上个镜头"><i data-icon="left"></i></button>
+   <span id="introPlace11">鹤岭大厦</span>
+   <button id="slideNext11" aria-label="下个镜头"><i data-icon="right"></i></button>
+  </div>
+ </div>
+</div>
+<button id="return11">回到街景 <b>↗</b></button>
+<dialog id="atlas11" class="dialog11">
+ <div id="atlasShell11">
+  <div class="mapContent11">
+   <canvas id="fullMap11" aria-label="漫游地图，点选建筑或空地设置目的地"></canvas>
+   <div class="mapTop11"><span>鹤岭镇 · 湘潭<small>© OpenStreetMap contributors</small></span><button id="exitMap11" title="关闭地图"><i data-icon="x"></i></button></div>
+   <div class="mapBtns11"><button id="locate11" title="回到当前位置"><i data-icon="locate"></i></button><button id="larger11" aria-label="放大地图">＋</button><button id="smaller11" aria-label="缩小地图">−</button></div>
+   <div id="goCard11"><div><strong id="aim11">鹤岭大厦</strong><span id="meter11"></span></div><button id="routeGo11">导航</button><button id="goto11" class="amber11">前往</button></div>
+  </div>
+  <div id="mapSide11">
+   <div class="pophead11"><b>地点</b><button id="audit11">核对建筑 ↗</button></div>
+   <label class="search11"><i data-icon="search"></i><input id="query11" placeholder="搜索地名、楼号或建筑编号" autocomplete="off"></label>
+   <div class="switches11"><button id="streetList11" class="selected11">街巷</button><button id="flightList11">航拍</button><button id="playAll11"><i data-icon="play"></i> 连飞</button></div>
+   <div id="sites11"></div>
+  </div>
+ </div>
+</dialog>
+<dialog id="instructions11" class="dialog11">
+ <div class="pophead11"><b>漫游操作</b><button data-exit title="关闭"><i data-icon="x"></i></button></div>
+ <div class="kb11">
+  <kbd>W A S D</kbd><span>移动，骑车或驾驶时左右转向</span>
+  <kbd>Shift</kbd><span>快走或加速</span>
+  <kbd>空格</kbd><span>跳跃、刹车，航拍时上升</span>
+  <kbd>1 2 3 4 5</kbd><span>步行、骑行、驾驶、自由航拍、踏板车</span>
+  <kbd>K</kbd><span>田径场点球，拖动或左右键瞄准，按住蓄力，松开射门。Esc 离开。桥下可等车</span>
+  <kbd>J</kbd><span>沿导航步行或在主街自动骑行、驾驶。移动键接管</span>
+  <kbd>C</kbd><span>切换第一、第三人称</span>
+  <kbd>鼠标</kbd><span>拖动环看，滚轮调焦，双击锁定视角</span>
+  <kbd>R Q</kbd><span>航拍升降</span>
+  <kbd>M</kbd><span>打开地图，查建筑、设导航、选航拍</span>
+  <kbd>E</kbd><span>鹤岭手记、实拍对照和足迹</span>
+  <kbd>T L H</kbd><span>天气、环境音、车铃、喇叭或老站汽笛</span>
+  <kbd>P F</kbd><span>拍照、隐藏界面</span>
+  <kbd>Esc</kbd><span>退出面板，返回全镇建筑图</span>
+ </div>
+ <p>本图为湘锰街景推演。虚线路段缺少可通行依据，老站位置由专用线与多段视频推定。</p>
+</dialog>

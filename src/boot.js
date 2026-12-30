@@ -1,0 +1,41 @@
+async function main(){
+ if(!gl)throw Error('WebGL 2 unavailable');
+ let open=location.hash;const cover=new Image();cover.src=SURF.land;await cover.decode();const art=new Image();art.src=ART_SRC;await art.decode();
+ const skin=await Promise.all(TILES7.map(async src=>{let i=new Image();i.src=src;await i.decode();return i}));
+ TILES7.length=0;
+ const data=await Promise.all([unpack(FIELD.ground,Float32Array),unpack(FIELD.houses,Float32Array),unpack(FIELD.index,Uint32Array),unpack(FIELD.roads,Float32Array),land9(cover),unpack(SURF.palette,Uint8Array),unpack(SURF.frag,Float32Array),unpack(SURF.index,Uint32Array),unpack(SURF.veg,Float32Array),unpack(OLD.data,Float32Array),Promise.all(EXTRA.map(p=>unpack(p.data,Float32Array))) ,unpack(TOWN.v,Float32Array),unpack(TOWN.f,Uint32Array),unpack(SIX.v,Float32Array),unpack(SIX.f,Uint32Array)]);
+ const extra8=await Promise.all(FLIGHTS8.geo.map(async e=>[await unpack(e.v,Float32Array),await unpack(e.f,Uint32Array)]));
+ // Ground contact is loaded at startup. Rendering meshes arrive on demand.
+ for(const layer of [DISTRICT11,...DISTRICT11.epochs]){
+  layer.tops=[];layer.survey=await unpack(layer.walkTriangles,Float64Array);delete layer.walkTriangles
+ }
+ const district=null;
+ FLIGHTS8.geo[0].ranges=FLIGHTS8.geo[0].ranges.filter(r=>!DISTRICT11.disabled.includes(r[3]));
+ // School elevations were remodelled on the original cadastral outlines, including their returns.
+ SIX.ranges=SIX.ranges.filter(r=>(r[3]<57060||r[3]>=244848)&&r[3]!==264180&&r[3]!==2547642);
+ const [weights,seeds,horizon]=await Promise.all([unpack(HABITAT11.coeff,Uint8Array),unpack(HABITAT11.seeds,Int16Array),unpack(HORIZON11.sky,Uint8Array)]);
+ HORIZON11.sky=horizon;
+ HABITAT11.coeff=weights;HABITAT11.seeds=seeds;
+ const forest=await Promise.all(FOREST11.map(async m=>{
+  const [v,i]=await Promise.all([unpack(m.v,Int16Array),unpack(m.i,m.bits===4?Uint32Array:Uint16Array)]);
+  const a=new Float32Array(v.length);for(let j=0;j<v.length;j++)a[j]=v[j]/23800;
+  m.v=m.i='';return [a,i instanceof Uint32Array?i:new Uint32Array(i)]
+ }));
+ const vehicles=await Promise.all([...FLEET11.units,...PEOPLE11.units].map(async m=>{
+   const [v,i]=await Promise.all([unpack(m.v,Int16Array),unpack(m.i,Uint32Array)]);
+   m.v=m.i='';const a=new Float32Array(v.length),metric=m.scale||8000;
+   for(let j=0;j<v.length;j+=8){
+    a[j]=v[j]/metric;a[j+1]=v[j+1]/metric;a[j+2]=v[j+2]/metric;
+    a[j+3]=v[j+6];a[j+4]=v[j+7];a[j+5]=v[j+3]/30000;a[j+6]=v[j+4]/30000;a[j+7]=v[j+5]/30000;
+   }
+   return [a,i]
+ }));
+ init(...data,art,skin,await unpack(LEAVES7,Float32Array),extra8,forest,vehicles,district);
+ for(let o of FLIGHTS8.geo){o.v=o.f=''}
+ for(const [obj,names] of [[FIELD,['ground','houses','index','roads']],[SIX,['v','f']],[TOWN,['v','f']],[SURF,['frag','index','veg','palette']]])for(const name of names)if(typeof obj[name]==='string')obj[name]='';resize();setup();route();
+ if(typeof WALKABLE11!=='undefined'&&linksFresh11){bakedWalk11=await unpack(WALKABLE11.mask,Uint8Array);WALKABLE11.mask=''}
+ populate7();setupDeck11();
+ const force=new URLSearchParams(location.search).get('gpu');
+ if(force==='1'||(!force&&navigator.gpu&&(navigator.deviceMemory||8)>=8))await switch7();
+ loadBox.hidden=true;draw();requestAnimationFrame(animate7);
+}

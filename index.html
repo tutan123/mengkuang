@@ -1,0 +1,701 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>重回湘锰 · 鹤岭街巷</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="data/v4/style.css"><style>
+#tour{bottom:47px;right:18px;padding:5px;z-index:2}#tour button{padding:9px 11px;font-weight:600}
+#ped{display:none;bottom:45px;left:17px;padding:5px}#ped span{font-size:11px;padding-right:7px}
+.walking #ped{display:block}.walking .status,.walking #labels,.walking #ink,.walking .base span,.walking .navi,.walking #pan{display:none}
+.walking #gl{cursor:grab}#tour .on{background:#195147;color:white}#tour #now.on{background:#875331}
+#tour #gray{border-left:1px solid #acb5aa;border-radius:0}#tour #gray.on{background:#59605d}
+@media(max-width:1280px){#tour{bottom:91px;right:14px}.status{max-width:90%}}
+@media(max-width:830px){#tour{left:8px;right:auto;bottom:55px;padding:3px}#tour button{padding:8px 5px;font-size:11px}#ped{left:8px;bottom:9px;padding:1px}#ped span{display:none}.walking .base{display:none}}
+#tour #enter360{background:#995130;color:white}#immersive{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;padding:0;margin:0;border-radius:0;background:#151f1d;color:white;overflow:hidden}
+#sphere{position:absolute;inset:0;cursor:grab;touch-action:none;width:100%;height:100%;pointer-events:auto}#sphere:active{cursor:grabbing}
+#immersive .bar,#immersive .spots,#loading360{position:absolute;display:flex;align-items:center;gap:7px;background:#16231fde;border-radius:9px;font-size:13px;padding:6px 11px;white-space:nowrap}
+#immersive .bar{top:17px;right:18px;left:18px}#immersive a{color:#e3ccb1;margin-left:auto}
+#immersive .spots{left:50%;transform:translateX(-50%);bottom:24px}
+#immersive button{background:transparent;color:white;padding:8px 13px}#immersive .on,#immersive button:hover{color:#163932;background:#fff9ed}
+#loading360{left:50%;top:50%;transform:translate(-50%,-50%)}#loading360[hidden]{display:none}
+@media(max-width:880px){#tour button{padding:7px 4px;font-size:11px}#ped span,#immersive .bar b,#immersive .spots span{display:none}#tour{max-width:99%}}
+@media(min-width:881px) and (max-width:1380px){#tour{bottom:94px}}
+#street6{position:absolute;right:16px;bottom:46px;padding:5px;max-width:calc(100% - 30px);display:flex;flex-wrap:wrap;gap:1px;justify-content:flex-end}
+#street6[hidden]{display:none}#street6 button{font-weight:600;padding:9px 10px;font-size:13px}#street6 button.on,#street6 button:hover{background:#164d41;color:white}
+#street6 a,.new6 a{padding:8px 10px;color:#904725;text-decoration:none;font-size:13px;font-weight:bold}
+.new6{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px}.new6 a{border-radius:6px;background:#eee9dd}.new6 a:first-child{background:#175247;color:#fff}
+.walking #ped{bottom:102px}.walking .base{display:none}
+@media(max-width:1300px){#street6{bottom:74px}.walking #ped{bottom:12px}}
+@media(max-width:830px){#street6{bottom:58px;right:7px;max-width:calc(100% - 14px)}#street6 button,#street6 a{font-size:11px;padding:6px}}
+</style><style>#enter360,#back,#section,a[href^="../"]{display:none!important}</style></head>
+<body><aside>
+<header><div class="brand"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="10" fill="#184e43"/><g fill="none" stroke="#eee5c8" stroke-width="1.5"><path d="M6 32h30M10 30V14l11-4 11 4v16M7 15l14-6 14 6M8 17h26M9 20h24M14 22v8m5-8v8m4-8v8m5-8v8"/></g></svg><div><h1>湘锰 · 鹤岭镇</h1><small>湘潭　/　街巷漫游　Ⅷ</small></div></div>
+<form id="search"><input id="q" aria-label="搜索地名、楼号或经纬度" placeholder="地名、楼号或经纬度"><button aria-label="搜索"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/></svg></button></form>
+<div id="geo9"><select id="crs9" aria-label="输入与显示坐标系"><option value="wgs">WGS84 · OSM</option><option value="gcj">GCJ-02 · 高德</option></select><button id="plan9">地图核对</button><a title="数据来源与误差说明" href="NOTICES.md" target="_blank">说明 ↗</a></div><div id="msg"></div><div id="result"></div>
+</header><section id="scroll">
+<div id="mobility10"><select id="spawn10" aria-label="街景起点"><option value="">街区漫游 · 选择起点</option></select><button id="walk10">步行</button><button id="ride10">自行车 · B</button></div><div class="new6"><a href="../v7/index.html">4K 影像对照 ↗</a><a href="../v7/航拍对照.html">航拍十一景 ↗</a></div><a class="btnlink" id="next7" style="display:block;background:#154d44;color:white;padding:10px 13px;margin-bottom:12px;text-decoration:none;border-radius:7px" href="../v7/map.html">进入鹤岭漫步 · WebGPU　↗</a><script>function routeV7(){document.getElementById('next7').href='../v7/map.html'+location.hash}routeV7();window.addEventListener('hashchange',routeV7)</script><div id="site"></div>
+<div id="building" hidden><button class="backlink" id="return">‹　返回地标</button><div id="zone" class="k"></div><h2 id="name"></h2><code id="code"></code><p id="detail6" class="sub"></p><div id="coords"></div><div id="flags"></div><dl id="info"></dl><a class="btnlink" id="section">查看这栋房屋的地形剖面 ↗</a>
+<div class="line"><select id="filter" aria-label="筛选楼号"><option>全部建筑面</option><option>主路附近待查</option><option>接边有差异</option><option>边界差超过 5 米</option><option>狭长待核</option><option>01 有实体立面</option><option>06 有实体立面</option><option>06 无实体立面</option><option>08 有立面或檐口细节</option><option>08 新增侧窗</option><option>08 补充收边</option><option>08 仅原图楼体</option></select><button id="prev">←</button><button id="next">→</button></div></div>
+<div class="eyebrow"><b>矿区地标</b><small>按地点浏览</small></div>
+<div id="book"></div>
+<select id="village" aria-label="其他村落"><option value="">更多片区 · 全镇 19 处取景点</option></select>
+<div class="links"><a href="../references/index.html">影像档案 ↗</a><a href="../v3/avenue/沿街核对.html">主街测线 ↗</a><a id="back" href="../v3/地形对位.html">平面剖面 ↗</a></div>
+<p class="sub">全镇保留 14,453 个原图建筑面。点建筑可查 08 场景的立面和檐口。底图来自不同时期，楼面、门窗、绿化与路幅含推演。高程按 SRTM 插值，25 米格距。地名点和建筑归属需分开核实。</p>
+<a href="../v4/资料说明.html" class="sub">查看数据来源与图例 ↗</a>
+</section></aside>
+<main><canvas id="gl" aria-label="可旋转、平移、点选的鹤岭镇三维地图"></canvas><canvas id="wg7" hidden style="pointer-events:none" aria-hidden="true"></canvas><canvas id="ink" aria-hidden="true"></canvas><div id="labels"></div>
+<nav class="panel"><button id="market">矿区</button><button id="town">全镇</button><button id="top">俯视</button><button id="pan">平移</button><button id="focus">定位</button></nav>
+<details id="settings" class="panel"><summary><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7l9-5 9 5-9 5zM2 11l9 5 9-5M2 15l9 5 9-5"/></svg>图层</summary>
+<div class="choices"><select id="layer" aria-label="底图"><option>地表与植被</option><option>卫星影像 · 10 m</option><option>等高线 · 10 m</option><option>海拔分色</option></select>
+<label><input type="checkbox" checked id="fusion">文化宫推定复原</label><label><input type="checkbox" id="check9">OSM 核对与坐标</label><label><input type="checkbox" checked id="tags">地名与路名</label><label><input type="checkbox" checked id="showB">原图楼群</label><label><input type="checkbox" checked id="detail">近看门窗与屋面</label><label><input type="checkbox" checked id="showR">路网、水系、校场</label><label><input type="checkbox" checked id="trees">立体树木</label><label><input type="checkbox" id="vintage">2015 管理服务中心</label><label><input type="checkbox" id="slivers">显示极窄高面和 27 个疑似占道面</label><label><input type="checkbox" id="mark">标出边界与待查面</label></div></details>
+<div class="panel navi"><button id="north" title="正北向上"><span id="needle">▲</span>北</button><button id="plus" title="放大">＋</button><button id="minus" title="缩小">−</button><button id="reset" title="回到矿区">↺</button></div>
+<button class="panel" id="sectionLabel" style="right:16px;bottom:85px;background:#184e43;color:white" hidden>已裁去前景　·　恢复全景 ×</button><div id="compare" class="panel" hidden><button id="today">原图楼群</button><button id="past">2015 院落</button></div>
+<style>
+body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl):not(#wg7):not(#leave7):not(dialog),body.frame7 #fold{display:none!important}body.frame7 main{width:100vw;height:100dvh}
+#leave7{display:none;position:absolute;top:12px;right:12px;z-index:3;padding:8px 14px;color:white;background:#112e27aa;border-radius:8px;opacity:.08}
+.frame7 #leave7{display:block}.frame7 #leave7:hover,.frame7 #leave7:focus{opacity:1}
+
+#tools7{position:absolute;top:74px;left:17px;display:flex;gap:5px;align-items:center;padding:4px;z-index:2;color:#154b40}
+#tools7 select,#tools7 button{font:600 12px system-ui;color:inherit;padding:7px;border:0;background:none;width:auto;margin:0;border-radius:6px;cursor:pointer}
+#tools7 button:hover,#tools7 .on,#tools7 #land7{color:white;background:#164d41}
+#tools7 input{width:90px;accent-color:#1f6655;cursor:pointer}
+#tools7 output{font:600 12px monospace}
+#tools7 #fps7{font:11px monospace;color:#626755;padding-right:6px}
+#street6 button[id^=look-r],#street6 #look-foot{color:#9b542d}
+#street6 button.on[id^=look-]{color:white}
+#street6{max-width:calc(100% - 34px)}
+.walking #ped{bottom:112px}
+#tools7 button[hidden]{display:none}
+@media(max-width:1110px){#tools7{left:8px;top:65px}#tools7 #fps7{display:none}.walking #ped{bottom:12px}}
+@media(max-width:830px){#tools7{top:51px;gap:1px}#tools7 select,#tools7 button{padding:5px;font-size:11px}#tools7 input{width:56px}#street6{bottom:49px;right:7px;max-width:calc(100% - 14px)}}
+</style>
+<style>
+#mobility10{padding:8px 0 10px;display:grid;gap:6px;grid-template-columns:1fr 1fr}
+#mobility10>*{font:600 13px system-ui;padding:9px 6px;border:1px solid #d2d8d0;background:#eeefe7;border-radius:7px;color:#214a40;cursor:pointer;width:100%;margin:0}
+#mobility10 #spawn10{grid-column:1/3;background:#fffdf6}
+#mobility10 .active,#mobility10 button:hover{background:#174b40;color:white}
+#dash10{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:4;display:flex;align-items:center;gap:12px;background:#102c29eb;color:#eff3de;border-radius:30px;padding:6px 10px;box-shadow:0 3px 20px #09150f40;font:13px system-ui;white-space:nowrap}
+#dash10 button,#climate10 button{background:#d6e7aa;color:#17362b;font-weight:600;border:0;border-radius:20px;padding:8px 12px;cursor:pointer}
+#dash10 output{color:#ffe5a1;font:600 15px Consolas,monospace;min-width:95px}
+#dash10 span{font-size:12px;color:#bed2ca}
+body:not(.free7) #dash10,body:not(.free7) #stick10,.free7 #ped,.free7 #street6,.free7 #drone8{display:none!important}
+#stick10{display:none;position:absolute;bottom:88px;left:24px;width:110px;height:110px;touch-action:none;border-radius:50%;background:#0f28298c;border:1px solid #ffffff9a;z-index:4}
+#stick10 i{width:44px;height:44px;display:block;position:absolute;left:32px;top:32px;border-radius:50%;background:#e8f3cded;box-shadow:0 1px 9px #0004}
+#climate10{position:absolute;top:122px;left:17px;z-index:6;width:248px;background:#fffef6f7;color:#25463c;padding:15px;border-radius:12px;box-shadow:0 3px 20px #1734313b;font:13px system-ui}
+#climate10[hidden]{display:none}#climate10 label{display:flex;gap:8px;align-items:center;margin:12px 0}#climate10 input[type=range]{accent-color:#225747;width:128px}#climate10 select{width:100%;padding:6px}
+#climate10 div{display:flex;justify-content:space-between;align-items:center}
+@media(pointer:coarse),(max-width:850px){.free7 #stick10{display:block}#dash10{gap:6px;padding:5px}#dash10 span,#fps7{display:none}#tools7{max-width:calc(100% - 14px);overflow-x:auto;white-space:nowrap}#tools7>*{flex-shrink:0}#climate10{top:98px;left:8px}.free7 #interact7{left:auto;right:16px;bottom:100px}}
+</style>
+<section id="climate10" hidden><div><b>天气与光线</b><button id="close10">完成</button></div>
+<select id="preset10" aria-label="天气组合"><option value="">自定义</option><option>清晨薄雾</option><option>午后晴空</option><option>傍晚阵雨</option><option>雨夜街灯</option></select>
+<label>风力<input id="wind10" type="range" min="0" max="100" value="34"><output id="windV10">34%</output></label>
+<label>降水<input id="rain10" type="range" min="0" max="100" value="0"><output id="rainV10">0%</output></label>
+<label>雾量<input id="mist10" type="range" min="0" max="100" value="0"><output id="mistV10">0%</output></label>
+<label><input id="auto10" type="checkbox">自动变天 · 每 60 秒</label></section>
+<div id="dash10"><button id="switch10">骑车 B</button><output id="speed10">0.0 km/h</output><b id="meters10">0 m</b><span id="help10"></span><button id="out10">回地图</button></div>
+<div id="stick10" aria-label="移动摇杆"><i></i></div>
+<button id="leave7">退出取景 · F</button><div class="panel" id="tools7"><button id="land7">在此步行</button><select id="weather7" aria-label="天气"><option>晴天</option><option>阴天</option><option>雨天</option><option>雾天</option><option>小雨</option><option>暴雨</option></select><button id="weatherBtn10" aria-label="自定义天气">调节</button><output id="time7">15:00</output><input id="hour7" type="range" min="0" max="1439" step="1" value="900" aria-label="时间"><button id="cycle7" title="昼夜循环">循环</button><select id="quality7" aria-label="画质"><option>流畅</option><option>均衡</option><option selected>精细</option></select><button id="full7" title="F 切换全屏取景">取景</button><button id="backend7" title="街景渲染后端，点击切换">WebGL</button><button id="live7" title="行人与车流" class="on">街区动态</button><span id="fps7"></span></div>
+<style>
+body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl):not(#wg7):not(#leave7):not(dialog),body.frame7 #fold{display:none!important}body.frame7 main{width:100vw;height:100dvh}
+#leave7{display:none;position:absolute;top:12px;right:12px;z-index:3;padding:8px 14px;color:white;background:#112e27aa;border-radius:8px;opacity:.08}
+.frame7 #leave7{display:block}.frame7 #leave7:hover,.frame7 #leave7:focus{opacity:1}
+
+#interact7{display:none;left:17px;bottom:163px;padding:7px 13px;color:#f8efdc;background:#123d35e6;font-size:12px}.free7 #interact7{display:block}
+@media(max-width:1110px){#interact7{left:auto;right:12px;bottom:139px}}
+@media(max-width:830px){#interact7{left:8px;right:auto;bottom:134px}}
+@media(max-width:580px){#tools7{max-width:96%;flex-wrap:wrap}#tools7 #live7{font-size:0}#tools7 #live7:after{content:"动态";font-size:11px}}
+</style>
+<button class="panel" id="interact7">E　查看附近建筑</button>
+<dialog id="detail7" class="dialog11" aria-labelledby="name7">
+ <div class="storybar11"><span class="sealText11"><i data-icon="pin"></i> 鹤岭手记</span>
+  <span class="bookSwitch11"><button id="readTab11">现场对照</button><button id="albumTab11">足迹 <span id="bookCount11">0</span></button></span>
+  <button data-exit title="关闭" aria-label="关闭手记"><i data-icon="x"></i></button>
+ </div>
+ <div id="readPanel11">
+  <div id="diptych11">
+   <div id="videoBox11"><a id="sourceLink11" target="_blank" rel="noopener" title="查看原始参考帧"><img id="evidence7" alt="原始参考资料"></a><div id="capOrig11"></div></div>
+   <div id="snapBox11"><img id="snapshot11" alt="本次漫游的画面"><div id="capGame11"></div></div>
+  </div>
+  <div id="aligned11" hidden>
+   <div id="matchField11">
+    <img id="matchLens11" alt="三维场景的同机位取景">
+    <img id="matchRef11" alt="拍摄参考">
+    <span class="original11">实拍原片</span><span class="rebuilt11">三维复原</span>
+    <i id="edge11"></i>
+    <input type="range" min="0" max="100" value="50" id="matchCut11" aria-label="水平拖动分界，左为实拍，右为三维场景">
+   </div>
+   <div id="matchNote11"></div>
+  </div>
+  <div class="recordInfo11">
+   <div class="placeText11">
+    <span id="sheetCode11"></span>
+    <h2 id="name7"></h2>
+    <p id="desc7"></p>
+    <div id="altRefs11" aria-label="相关取景"></div>
+    <div id="matchControls11" hidden><button id="match11" type="button">对齐机位</button><span>拖动分界线核对轮廓</span></div>
+   </div>
+   <div id="bookHouse11"></div>
+  </div>
+  <div class="actStory11">
+   <button id="record7"><i data-icon="house"></i> 核对轮廓</button>
+   <button id="trail11">去下一站</button>
+   <button id="stamp11" class="amber11"><i data-icon="pin"></i><span id="stampLabel11">收录此刻</span></button>
+  </div>
+ </div>
+ <div id="albumPane11" hidden>
+  <h2>我的鹤岭足迹</h2>
+  <p id="albumDesc11"></p>
+  <div id="albumGrid11"></div>
+ </div>
+</dialog>
+
+<style>
+#drone8{display:flex;gap:3px;padding:4px;top:124px;left:17px;z-index:2;align-items:center}
+#drone8 button,#drone8 select,#drone8 a{font:600 12px system-ui;cursor:pointer;color:#154b40;background:none;padding:7px 8px;border:0;margin:0;width:auto;text-decoration:none}
+#drone8 select{max-width:176px}#drone8 a{color:#965430}#drone8 #auto8{background:#154b40;color:white}#drone8 #auto8.on{background:#9b562c}
+@media(max-width:1110px){#drone8{left:8px;top:111px}}
+@media(max-width:830px){#drone8{top:92px}#drone8 button,#drone8 select,#drone8 a{padding:5px;font-size:11px}}
+@media(max-width:390px){#drone8{top:118px}}
+</style><div id="drone8" class="panel"><select id="air8" aria-label="选择航拍机位"><option value="" disabled selected>航拍 · 选择机位</option></select><button id="auto8">连飞</button><a target="_blank" id="source8" hidden>看原片 ↗</a></div><div id="street6"  class="panel" hidden></div><div class="panel" id="tour" hidden><button id="enter360">360° 环视</button><button id="air">街区俯瞰</button><button id="axis">走进花坛</button><button id="alley">副食店</button><button id="back5">看主街</button><button id="now">现状广场</button><button id="gray">灰模</button></div><div id="ped" class="panel"><button id="ahead">前进</button><button id="reverse">后退</button><span>拖动环看　W A S D 移动　Esc 返回俯瞰</span></div><section id="status9" hidden><div><b>地图核对</b><button id="step9">下一处冲突 →</button><button id="end9" aria-label="关闭地图核对">×</button></div>
+<output id="read9"></output><div class="keys"><span>建筑</span><span>公路</span><span>铁路</span><span>水系</span><span>相交待核</span></div></section>
+<style>
+#geo9{display:flex;align-items:center;gap:7px;margin:7px 0 1px;font:12px system-ui}
+#geo9 select,#geo9 button{margin:0;width:auto;padding:5px 7px;border-radius:6px;font:12px system-ui;color:#1f5146;background:#f4f6ef;border:1px solid #d8ded4;cursor:pointer}
+#geo9 button.enabled{background:#205849;color:white}#geo9 a{margin-left:auto;color:#52645b;text-decoration:none}
+.verify9:not(.walking) #street6{display:none!important}#status9{position:absolute;right:16px;bottom:82px;background:#102821ef;padding:12px 15px;color:#fffbef;z-index:4;border-radius:11px;box-shadow:0 3px 15px #101b1938;font:12px system-ui;text-align:left}
+#status9[hidden],.walking #status9{display:none}
+#status9 div{display:flex;align-items:center;gap:10px}
+#status9 b{font-size:14px;margin-right:auto}
+#status9 output{display:block;font:12px/2.7 Consolas,monospace;color:#fff}
+#status9 button{width:auto;font-size:12px;margin:0;padding:3px 8px;background:#31574a;color:#fff;border:0;cursor:pointer;border-radius:5px}
+#status9 .keys span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:#53ffe5}
+#status9 .keys span:nth-child(2):before{background:#ffe89e}#status9 .keys span:nth-child(3):before{background:#fcab63}
+#status9 .keys span:nth-child(4):before{background:#65dcff}#status9 .keys span:nth-child(5):before{background:#ff4d5c}
+@media(max-width:650px){#status9{bottom:45px;right:5px;transform:scale(.88);transform-origin:bottom right}}
+</style><div class="panel status"><span id="ruler"></span><span id="here"></span><b id="stream"></b></div>
+<div class="base">© OpenStreetMap contributors　·　SRTM　·　ESA WorldCover　·　GBA / CMAB / EAB　·　Sentinel-2 <span>拖动旋转　右键平移　滚轮缩放　点选建筑</span></div>
+<button id="fold">展开视图</button><div id="loading">正在加载鹤岭镇地形与建筑…</div><div id="ui11" hidden>
+ <div id="top11">
+  <button id="insignia11" class="glass11" aria-label="地点与地图" title="地点与地图  M">
+   <svg viewBox="0 0 36 36" class="seal11" fill="none"><path d="M18 1 34 10v16L18 35 2 26V10Z" stroke="currentColor" stroke-width="1.9"/><path fill="currentColor" d="M4 24 13 10l5 8 4-6 10 12-7-3-3-5-4 8-5-9-4 7Z"/><path stroke="currentColor" stroke-width="1.65" d="m10 24 8 5 8-5"/></svg>
+   <span><small>湘潭锰矿　/　鹤岭镇</small><strong id="district11">鹤岭大厦</strong></span><i data-icon="down"></i>
+  </button>
+  <div id="bearing11"><span id="dir11">北</span><div><i></i><b></b><i></i></div><span id="angle11">000°</span></div>
+  <div id="env11" class="glass11">
+   <button id="sky11" title="时间与天气　T" aria-label="时间与天气"><i data-icon="sun" id="skyIcon11"></i><strong id="clock11">15:00</strong><span id="wx11">晴天</span><i data-icon="down"></i></button>
+   <button id="sound11" title="环境音　L" aria-label="环境音"><i data-icon="mute"></i></button>
+   <button id="config11" title="场景选项" aria-label="场景选项"><i data-icon="tune"></i></button>
+  </div>
+ </div>
+ <div id="pitch11" class="glass11" hidden>
+  <div id="kickInfo11" hidden><b id="kickScore11"></b><small id="kickHint11"></small><div class="power11"><div id="force11"></div></div></div>
+  <button id="strike11">点球练习　K</button><button hidden id="quitKick11" title="结束练习　Esc" aria-label="结束练习"><i data-icon="x"></i></button>
+ </div>
+ <div id="route11" class="glass11" hidden><i id="routeArrow11" data-icon="arrowUp"></i><span><b id="routeText11"></b><small id="routeTurn11"></small></span><button title="结束导航" aria-label="结束导航" id="stopRoute11"><i data-icon="x"></i></button></div>
+ <div id="foot11">
+  <div id="cluster11">
+    <button id="mini11" title="全镇地图　M" aria-label="全镇地图"><canvas id="compass11"></canvas><em>N</em><span><i data-icon="expand"></i></span></button>
+    <div id="odo11"><button id="cruise11" class="glass11" title="开始巡游　J" aria-pressed="false">▷ 巡游</button><div><strong id="velocity11">0</strong><span id="unit11">km/h</span></div><div id="trip11">0 m</div></div>
+  </div>
+  <div id="modes11" class="glass11">
+   <button data-mode="walk" title="步行　1"><i data-icon="walk"></i><span>步行</span></button>
+   <button data-mode="cycle" title="骑行　2 / B"><i data-icon="bike"></i><span>骑行</span></button>
+   <button data-mode="car" title="驾驶　3 / V"><i data-icon="car"></i><span>驾驶</span></button>
+   <button data-mode="drone" title="自由航拍　4 / G"><i data-icon="drone"></i><span>航拍</span></button>
+   <button data-mode="moped" title="踏板车　5" aria-label="踏板车"><i data-icon="moped"></i><span>踏板车</span></button>
+  </div>
+  <div id="actions11" class="glass11">
+   <button id="inspect11" title="鹤岭手记 · 实拍对照　E" aria-label="鹤岭手记 · 实拍对照"><i data-icon="pin"></i></button>
+   <button id="person11" title="切换第一或第三人称　C" aria-label="切换视角"><i data-icon="person"></i></button>
+   <button id="shot11" title="拍照与镜头　P" aria-label="拍照与镜头"><i data-icon="camera"></i></button>
+   <button id="help11" title="操作说明　?" aria-label="操作说明"><i data-icon="help"></i></button>
+  </div>
+ </div>
+ <button id="hint11"></button><div id="toast11" role="status"></div>
+ <div id="touch11"><button id="touchUp11">加速</button><button id="touchBrake11">刹车</button><button id="touchBell11"><i data-icon="bell"></i></button></div>
+ <section class="pop11" id="weatherPanel11" hidden>
+  <div class="pophead11"><b>时间与天气</b><button data-hide title="关闭"><i data-icon="x"></i></button></div>
+  <div class="timeStrip11"><output id="readTime11">15:00</output><button id="autoTime11"><i data-icon="play"></i>昼夜循环</button></div>
+  <input type="range" id="sunTime11" aria-label="时间" min="0" max="1439" step="1" value="900">
+  <div class="hours11"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <div id="solarRead11"><span id="solarStatus11">鹤岭日照</span><span id="riseSet11"></span></div>
+  <div class="split11" id="solarChoice11"><button data-season="0">春分</button><button data-season="1">夏至</button><button data-season="2" class="on11" aria-pressed="true">秋分</button><button data-season="3">冬至</button></div>
+  <div class="conditions11" id="conditions11"></div>
+  <div id="parameters11"></div>
+  <label class="toggle11">自动变天<input type="checkbox" id="autoWeather11"></label>
+  <div class="split11"><button data-sky="1">晨雾</button><button data-sky="2">晴午</button><button data-sky="3">暮雨</button><button data-sky="4">雨夜</button></div>
+ </section>
+ <section class="pop11" id="settingsPanel11" hidden>
+  <div class="pophead11"><b>场景选项</b><button data-hide title="关闭"><i data-icon="x"></i></button></div>
+  <label class="toggle11">渲染器<button id="gpuToggle11">WebGPU</button></label>
+  <div class="split11" id="qualityUI11"><button data-level="0">流畅</button><button data-level="1">均衡</button><button data-level="2">精细</button><button data-level="3">极致</button></div>
+  <p id="qText11"></p>
+  <label class="toggle11">动态分辨率<input id="elastic11" type="checkbox"></label>
+  <label class="toggle11">行人与车流<input type="checkbox" id="liveToggle11" checked></label>
+  <label class="toggle11">小地图<input type="checkbox" id="miniToggle11" checked></label>
+  <label class="toggle11">显示帧率<input type="checkbox" id="fpsToggle11"></label>
+  <label class="toggle11">自然植被<input type="checkbox" id="greenToggle11" checked></label>
+  <div class="split11" id="epochUI11" aria-label="文化宫片区年代"><button data-era="1">旧文化宫 · 推定</button><button data-era="0">鹤岭广场</button></div>
+  <label class="toggle11">声场音量<input id="volume11" max="100" min="0" value="38" type="range"></label>
+  <div class="split11"><button id="expand11"><i data-icon="expand"></i> 全屏</button><button id="goMap11">建筑核对</button></div>
+  <button id="backTitle11" class="wide11">返回片头</button>
+ </section>
+ <section class="pop11" id="cameraPanel11" hidden>
+  <div class="pophead11"><b>实景取景</b><button data-hide title="关闭"><i data-icon="x"></i></button></div>
+  <div class="split11"><button data-lens="0.79">广角</button><button data-lens="1">标准</button><button data-lens="1.62">中焦</button><button data-lens="2.3">长焦</button></div>
+  <label class="toggle11">构图网格<input type="checkbox" id="grid11"></label>
+  <label class="toggle11">定格街景<input type="checkbox" id="lampFreeze11"></label>
+  <div id="depthGroup11" hidden>
+   <label class="toggle11">曝光<input id="ev11" type="range" min="-20" max="20" value="0"><output id="evOut11"></output></label>
+   <label class="toggle11">镜头景深<input id="depth11" type="checkbox"></label>
+   <label class="toggle11">中央对焦<input id="focusMode11" type="checkbox"></label>
+   <label class="toggle11">光圈<input id="fstop11" type="range" min="12" max="160" value="40"><output id="fOut11"></output></label>
+   <label class="toggle11">对焦距离<input id="focus11" type="range" min="0" max="100"><output id="focusOut11"></output></label>
+  </div>
+  <div class="split11"><button id="resetOptics11">复原参数</button><button id="capture4k11">4K 静帧</button></div>
+  <div class="split11"><button id="clean11">隐藏界面 F</button><button id="capture11" class="amber11">保存画面</button></div>
+  <p id="pixels11"></p>
+ </section>
+ <span id="focused11" hidden></span><button id="thaw11" hidden>继续时间 ▷</button>
+ <div id="thirds11" hidden></div>
+ <span id="timing11" hidden></span>
+ <div id="intro11" hidden>
+  <section id="splash11">
+   <div class="edition11"><b></b>湖 南　 /　 湘 潭</div>
+   <h1>重回湘锰</h1>
+   <div class="byline11">鹤岭镇漫游</div>
+   <div class="cta11">
+    <button class="amber11" id="explore11">开始漫游<i data-icon="right"></i></button>
+    <button id="choose11"><i data-icon="map"></i> 选择地点</button>
+   </div>
+  </section>
+  <div class="introSig11">XIANGTAN　 /　 HELING</div>
+  <div class="introControls11">
+   <button id="slidePrev11" aria-label="上个镜头"><i data-icon="left"></i></button>
+   <span id="introPlace11">鹤岭大厦</span>
+   <button id="slideNext11" aria-label="下个镜头"><i data-icon="right"></i></button>
+  </div>
+ </div>
+</div>
+<button id="return11">回到街景 <b>↗</b></button>
+<dialog id="atlas11" class="dialog11">
+ <div id="atlasShell11">
+  <div class="mapContent11">
+   <canvas id="fullMap11" aria-label="漫游地图，点选建筑或空地设置目的地"></canvas>
+   <div class="mapTop11"><span>鹤岭镇 · 湘潭<small>© OpenStreetMap contributors</small></span><button id="exitMap11" title="关闭地图"><i data-icon="x"></i></button></div>
+   <div class="mapBtns11"><button id="locate11" title="回到当前位置"><i data-icon="locate"></i></button><button id="larger11" aria-label="放大地图">＋</button><button id="smaller11" aria-label="缩小地图">−</button></div>
+   <div id="goCard11"><div><strong id="aim11">鹤岭大厦</strong><span id="meter11"></span></div><button id="routeGo11">导航</button><button id="goto11" class="amber11">前往</button></div>
+  </div>
+  <div id="mapSide11">
+   <div class="pophead11"><b>地点</b><button id="audit11">核对建筑 ↗</button></div>
+   <label class="search11"><i data-icon="search"></i><input id="query11" placeholder="搜索地名、楼号或建筑编号" autocomplete="off"></label>
+   <div class="switches11"><button id="streetList11" class="selected11">街巷</button><button id="flightList11">航拍</button><button id="playAll11"><i data-icon="play"></i> 连飞</button></div>
+   <div id="sites11"></div>
+  </div>
+ </div>
+</dialog>
+<dialog id="instructions11" class="dialog11">
+ <div class="pophead11"><b>漫游操作</b><button data-exit title="关闭"><i data-icon="x"></i></button></div>
+ <div class="kb11">
+  <kbd>W A S D</kbd><span>移动，骑车或驾驶时左右转向</span>
+  <kbd>Shift</kbd><span>快走或加速</span>
+  <kbd>空格</kbd><span>跳跃、刹车，航拍时上升</span>
+  <kbd>1 2 3 4 5</kbd><span>步行、骑行、驾驶、自由航拍、踏板车</span>
+  <kbd>K</kbd><span>田径场点球，拖动或左右键瞄准，按住蓄力，松开射门。Esc 离开。桥下可等车</span>
+  <kbd>J</kbd><span>沿导航步行或在主街自动骑行、驾驶。移动键接管</span>
+  <kbd>C</kbd><span>切换第一、第三人称</span>
+  <kbd>鼠标</kbd><span>拖动环看，滚轮调焦，双击锁定视角</span>
+  <kbd>R Q</kbd><span>航拍升降</span>
+  <kbd>M</kbd><span>打开地图，查建筑、设导航、选航拍</span>
+  <kbd>E</kbd><span>鹤岭手记、实拍对照和足迹</span>
+  <kbd>T L H</kbd><span>天气、环境音、车铃、喇叭或老站汽笛</span>
+  <kbd>P F</kbd><span>拍照、隐藏界面</span>
+  <kbd>Esc</kbd><span>退出面板，返回全镇建筑图</span>
+ </div>
+ <p>本图为湘锰街景推演。虚线路段缺少可通行依据，老站位置由专用线与多段视频推定。</p>
+</dialog>
+
+</main>
+<dialog id="immersive"><canvas id="sphere" aria-label="拖动环视、滚轮拉近"></canvas><div class="bar"><b>湘锰文化宫　/　Blender 全景推演</b><a href="#" id="flat360" target="_blank">展开图 ↗</a><button id="exit360">返回地图 ×</button></div><span id="loading360">加载 6K 全景…</span><div class="spots"><span>拖动环视　滚轮变焦</span><button data-spot="air">空中</button><button data-spot="axis">花坛</button><button data-spot="alley">副食店</button><button data-spot="back">门廊</button></div></dialog><dialog id="cinema" onclose="document.getElementById('film5').pause()"><div class="head"><b>文化宫街区　·　旧址与沿街环境推演</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><video controls playsinline preload="none" style="display:block;width:100%;max-height:79vh;margin-top:10px"  id="film5"></video></dialog><dialog id="archive"><div class="head"><b id="caption"></b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="pair"><img id="reference" hidden alt="实景或原始图纸"><img id="full" alt="地标资料大图"></div><div id="gallery"></div></dialog>
+<script src="data/v3/doors.js"></script><script src="data/v3/field.js"></script><script src="data/v3/outline.js"></script><script src="data/v4/terrain.js"></script><script src="data/v4/history.js"></script><script src="data/v4/slivers.js"></script><script src="data/v4/additions.js"></script><script src="data/v4/sites.js"></script><script src="data/v4/ink.js"></script><script src="data/v5/walls.js"></script><script src="data/v5/fusion.js"></script><script src="data/v5/register.js"></script><script src="data/v7/scene.js"></script><script src="data/v7/footprints.js"></script><script src="data/v7/materials.js"></script><script src="assets/pbr.js"></script><script src="data/v7/leaves.js"></script><script src="assets/air.js"></script><script src="map/gpu.js"></script><script src="data/v7/geod.js"></script><script src="data/v7/geod-data.js"></script><script src="assets/people.js"></script><script src="assets/vehicles.js"></script><script src="assets/forest.js"></script><script src="assets/habitat.js"></script><script src="assets/relief.js"></script><script src="assets/horizon.js"></script><script src="assets/blocks.js"></script><script src="assets/signs.js"></script>
+<!-- assets -->
+<style>
+/* The survey tools remain available in map mode. Walking uses an edge-only HUD. */
+:root{--d11:#142328;--bg11:#15252af0;--gold11:#ffc970;--fog11:#f5f5ed;--dim11:#b3c4c4;--e11:clamp(18px,2.6vw,48px)}
+body.walking{display:block!important;background:#15252a}
+body.walking aside,body.walking main>*:not(#gl):not(#wg7):not(#ui11):not(#stick10):not(dialog):not(#leave7):not(#loading){display:none!important}
+body.walking main{position:absolute;inset:0;width:100%;height:100dvh;display:block;background:#15252a}
+body.walking #gl,body.walking #wg7{inset:0;width:100%;height:100%;touch-action:none}
+body.walking div#ui11,dialog.dialog11,#return11,#loading{font:14px/1.45 "Noto Sans SC","Microsoft YaHei UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.01em}
+#ui11{inset:0;position:absolute;pointer-events:none;z-index:6;user-select:none;color:var(--fog11)}
+#ui11 [hidden],.dialog11 [hidden],#ui11[hidden],body:not(.walking) #ui11,body.walking #return11,body.frame7 #ui11,body.frame7 #stick10,#ui11 i:empty{display:none!important}
+#ui11 :is(button,input,select,a),.pop11{pointer-events:auto}
+#ui11 button,dialog.dialog11 button,#return11{font:inherit;line-height:1.2;display:inline-flex;justify-content:center;align-items:center;gap:9px;box-shadow:none;min-width:unset;background:none;border:0;color:inherit;cursor:pointer;letter-spacing:.02em;white-space:nowrap;padding:0;transition:background .18s,color .18s,transform .16s;min-height:unset}
+#ui11 i,.dialog11 i{display:inline-grid;place-content:center;font-style:normal;flex-shrink:0}
+#ui11 i svg,.dialog11 i svg{width:19px;height:19px;pointer-events:none;display:block}
+#ui11 button:focus-visible,.dialog11 button:focus-visible{outline:2px solid var(--gold11);outline-offset:2px}
+#ui11 button:hover,.dialog11 button:hover{background:#e5f6f116}
+#ui11 button:active,.dialog11 button:active{transform:scale(.96)}
+#ui11 button:disabled,.dialog11 button:disabled{opacity:.43;cursor:default}
+.glass11,#ui11 button.glass11,#return11,.pop11,dialog.dialog11{
+ border:1px solid #f0fff91f;box-shadow:inset 0 .5px 0 #e6f6ef18,0 6px 22px #08101225;
+ background:#132329d1;backdrop-filter:blur(17px) saturate(116%);-webkit-backdrop-filter:blur(17px) saturate(116%);
+ border-radius:17px;color:var(--fog11)
+}
+#ui11 .amber11,#atlas11 .amber11{background:var(--gold11);color:#162225;font-weight:680;border:0}
+#ui11 .amber11:hover,#atlas11 .amber11:hover{background:#ffdb98}
+#top11,#foot11{position:absolute;left:var(--e11);right:var(--e11);display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+#top11{top:max(23px,env(safe-area-inset-top))}
+#ui11 #insignia11{border-radius:16px;gap:13px;padding:11px 15px 11px 13px;text-align:left}
+#ui11 #insignia11:hover{background:#132329e8}
+.seal11{width:31px;height:31px;color:var(--gold11)}
+#insignia11 small,#insignia11 strong{display:block}
+#insignia11 small{font-size:10px;color:#cde1df;letter-spacing:.12em;font-weight:480;margin-bottom:4px}
+#insignia11 strong{font-size:16px;letter-spacing:.041em;font-weight:660;line-height:1.34}
+#ui11 #insignia11>i svg,#ui11 #sky11>i:last-of-type svg{width:13px;opacity:.8}
+#bearing11{display:flex;gap:11px;align-items:center;position:absolute;left:50%;top:4px;transform:translateX(-50%);text-shadow:0 1px 4px #0e1619c2;font-size:11px;color:#f5f9f8;font-weight:570;filter:drop-shadow(0px 1px 2px #16202785)}
+#bearing11 div,#bearing11 div i:empty{display:flex!important;align-items:center;height:10px;gap:5px}
+#bearing11 div i{width:44px;background:repeating-linear-gradient(90deg,#fff 0px,#fff 1px,transparent 1px,transparent 8px);mask-image:linear-gradient(to right,transparent,#fff);height:5px!important}
+#bearing11 div i:last-child{transform:rotate(180deg)}
+#bearing11 b{display:inline-block;width:8px;height:10px;background:#ffcf75;clip-path:polygon(0% 0%,100% 0,50% 100%)}
+#angle11{font-family:Bahnschrift,"Segoe UI",sans-serif;font-size:13px}
+#env11,#actions11,#modes11{display:flex;align-items:center;gap:3px;padding:5px}
+#env11{border-radius:26px}
+#ui11 #env11 button,#ui11 #actions11 button{width:38px;height:38px;border-radius:21px}
+#ui11 #env11 button.on11{color:var(--gold11)}
+#ui11 #env11 button#sky11{width:auto;padding:0 12px;gap:9px;position:relative}
+#skyIcon11{color:var(--gold11)}
+#clock11{font:560 17px Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.025em;margin-top:2px}
+#wx11{font-size:12px;font-weight:520;color:#f0f7f2}
+#sky11::after{content:"";width:1px;height:17px;background:#f1fffa39;position:absolute;right:-1px}
+#foot11{bottom:max(24px,env(safe-area-inset-bottom));align-items:flex-end}
+#cluster11{display:flex;align-items:flex-end;gap:16px}
+#ui11 #mini11{position:relative;width:clamp(137px,12.3vw,194px);aspect-ratio:1;border:1px solid #e4f6ef9c;
+ background:#1c2f33;isolation:isolate;box-shadow:inset 0 0 0 3px #132a2e87,0 0 0 5px #0d1a1b4f,0 5px 17px #05151e4a;border-radius:50%;display:block}
+#ui11 #mini11 canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#mini11 em{font:620 12px Bahnschrift,"Segoe UI",sans-serif;line-height:21px;position:absolute;top:-11px;left:calc(50% - 11px);width:22px;height:22px;border-radius:11px;background:#12252b;color:var(--gold11);border:1px solid #ffdd9f57}
+#mini11 span{width:32px;height:32px;border-radius:50%;background:#12272ce8;position:absolute;bottom:4px;right:1px;display:grid;place-items:center;border:1px solid #dcefeb75}
+#ui11 #mini11 span svg{width:15px}
+#odo11{filter:drop-shadow(0 1px 3px #0007);text-shadow:0 1px 4px #07131591;position:relative;padding:0 6px 6px;min-width:90px}
+#ui11 #cruise11{position:absolute;bottom:calc(100% + 9px);left:4px;font:560 12px/1.3 system-ui;white-space:nowrap;padding:8px 12px;color:#fff2d8;border:1px solid #e3e6ce49;background:rgba(13,32,35,.71);border-radius:20px}
+#ui11 #cruise11:is(:hover,.on11){background:var(--gold11);color:#14272b}
+#ui11 #cruise11[hidden]{display:none}
+#odo11 strong{font:600 43px/.94 Bahnschrift,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#unit11{margin-left:5px;font-size:12px;font-weight:580}
+#trip11{font-size:12px;font-weight:570;letter-spacing:.09em;border-top:1px solid #f1f9f189;padding-top:5px;margin-top:5px}
+#modes11,#hint11{position:absolute;left:50%;transform:translateX(-50%);bottom:0}
+#modes11{border-radius:30px}
+#ui11 #modes11 button{height:42px;padding:0 17px;gap:8px;font-weight:520;font-size:13px;border-radius:24px}
+#ui11 #modes11 i svg{width:21px;height:21px}
+#ui11 #modes11 button.on11{background:var(--gold11);color:#14272b;font-weight:700}
+#ui11 #hint11{bottom:92px;padding:6px 13px;color:#fffceef2;background:#0b191f73;border-radius:22px;backdrop-filter:blur(9px);font-size:11.5px;letter-spacing:.05em;transition:opacity .35s;max-width:70%;opacity:0;pointer-events:none}
+#ui11 #hint11.show11{opacity:1;pointer-events:auto}
+#ui11 #actions11{border-radius:29px}
+#ui11 #actions11 button.on11{color:var(--gold11)}
+#return11{position:absolute;top:63px;right:18px;padding:11px 15px;border-radius:12px;background:#244d45;font-size:13px!important;z-index:3}
+#loading{position:fixed!important;inset:0!important;width:auto;height:auto;background:radial-gradient(100% 145% at 64% 0%,#294d4b,#172c2d 53%,#09191e);border-radius:0;color:#e4eadf;box-shadow:none;display:grid;align-content:center;justify-content:center;z-index:18;text-align:center;letter-spacing:.053em;font-size:13px}
+#loading[hidden]{display:none!important}
+#loading:before{content:"重回湘锰";margin:0 auto 20px;font:700 42px "Noto Serif SC","STSong",serif;letter-spacing:.2em;color:#fff4d6}
+#loading:after{content:"";margin:22px auto 0;width:215px;height:2px;background:linear-gradient(90deg,#d9d5b129,#ffd28f,#d9d5b129);background-size:45% 100%;background-repeat:no-repeat;animation:load11 1.38s ease-in-out infinite alternate}
+@keyframes load11{from{background-position:0%}to{background-position:100%}}
+#loading a{color:#fcc87d}
+#route11{position:absolute;top:65px;left:50%;transform:translateX(-50%);display:flex;gap:14px;padding:11px 13px;align-items:center}
+#route11 b,#route11 small{display:block;white-space:nowrap}
+#route11 small{color:#c3d4cd;font-size:12px}
+#route11>i{width:34px;height:34px;border-radius:20px;color:var(--gold11)}
+#ui11 #route11>i svg{width:28px;height:28px}
+#toast11{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#0b1c20da;border-radius:28px;color:#f6f5e9;opacity:0;transition:opacity .35s;padding:11px 18px}
+#toast11.show11{opacity:1}
+#touch11{display:none}
+#timing11{position:absolute;left:var(--e11);top:96px;padding:7px 13px;border-radius:9px;color:#e4f8ed;background:#0d1f22cf;font:12px Consolas,monospace}
+#thirds11{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 33.29%,#fcfff975 33.3% 33.37%,transparent 33.38% 66.63%,#fcfff975 66.64% 66.71%,transparent 66.72%),linear-gradient(0deg,transparent 33.29%,#fcfff975 33.3% 33.37%,transparent 33.38% 66.63%,#fcfff975 66.64% 66.71%,transparent 66.72%)}
+.pop11{position:absolute;right:var(--e11);top:85px;width:min(337px,calc(100vw - 36px));padding:20px;z-index:8;background:var(--bg11);border-radius:22px;max-height:calc(100dvh - 111px);overflow:auto;scrollbar-width:thin}
+.pophead11,.toggle11,.timeStrip11{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pophead11{margin-bottom:16px}
+.pophead11>b{font-size:19px;letter-spacing:.04em}
+#ui11 .pophead11 button,.dialog11 .pophead11 button,#ui11 #stopRoute11{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f1fff916}
+#ui11 .toggle11,#ui11 .timeStrip11{font:500 13px/1.46 "Noto Sans SC","Microsoft YaHei UI",sans-serif;color:var(--fog11);padding:11px 0;gap:8px}
+#ui11 .toggle11+.toggle11{border-top:1px solid #cedad414}
+#ui11 input[type="range"]{accent-color:var(--gold11);width:100%;height:16px;background:none;margin:0;cursor:pointer}
+#ui11 .toggle11 input[type="range"]{width:54%}
+#ui11 .toggle11 input[type="checkbox"]{appearance:none;padding:0;width:33px;height:19px;border-radius:12px;background:#617172;cursor:pointer;position:relative;flex-shrink:0;border:0}
+#ui11 .toggle11 input[type="checkbox"]:before{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:10px;background:#fff;transition:transform .2s}
+#ui11 .toggle11 input:checked{background:var(--gold11)}
+#ui11 .toggle11 input:checked:before{transform:translateX(14px);background:#233334}
+#ui11 .toggle11 output{font-size:12px;color:#c0cece;min-width:34px;text-align:right}
+#ui11 #readTime11{font:500 34px Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.02em}
+#ui11 #autoTime11,#ui11 #gpuToggle11{font-size:12px;color:#dce4dc;gap:6px;padding:7px 10px;border-radius:21px;background:#dceadc14}
+#ui11 #autoTime11 svg{width:12px;height:12px}
+#ui11 #autoTime11.on11,#ui11 #gpuToggle11.on11{background:#e6ce921a;color:var(--gold11)}
+#ui11 .hours11{display:flex;justify-content:space-between;color:#adbbbd;font:11px Bahnschrift,sans-serif;margin:5px 0 17px}
+#conditions11{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+#ui11 #conditions11 button,#ui11 .split11 button,#ui11 button.wide11,.dialog11 #playAll11{font-size:12px;border:1px solid #eaefed14;border-radius:12px;padding:11px 8px;gap:6px;font-weight:540;background:#d7e8ea0e}
+#ui11 #conditions11 button{height:51px}
+#ui11 #conditions11 button.on11,#ui11 .split11 button.on11{color:#ffda94;background:#d6af5936;border-color:#ffcd76aa}
+#ui11 #conditions11 button:hover,#ui11 .split11 button:hover,#ui11 button.wide11:hover{background:#c3d3d527}
+.split11{display:flex;gap:7px;margin:10px 0 3px}
+.split11 button{flex:1}
+#ui11 .pop11 p,.dialog11 p{color:#bccfcf;font-size:12px;line-height:1.74;margin:12px 0}
+#ui11 .wide11{width:100%;margin-top:5px}
+#ui11 #capture11{background:var(--gold11)}
+#cameraPanel11{top:auto;bottom:96px}
+
+#intro11{position:absolute;inset:0;pointer-events:auto;isolation:isolate;color:#fffcf4;
+ background:linear-gradient(90deg,#091c22ab 0,#0d1c2092 23%,#091c201c 62%,transparent 83%),linear-gradient(0deg,#081414a6,transparent 31%)}
+body.title11 #ui11>*:not(#intro11),body.title11 #stick10{display:none!important}
+#splash11{position:absolute;top:49.5%;transform:translateY(-50%);left:clamp(35px,8vw,170px);text-shadow:0 3px 32px #10140b75}
+#splash11 .edition11{font-size:clamp(12px,1vw,19px);font-weight:560;letter-spacing:.24em;display:flex;gap:16px;align-items:center;color:#f7e8c7}
+#splash11 .edition11 b{display:block;width:40px;height:2px;background:#f8cb83}
+#splash11 h1{color:#fff5dc;font:760 clamp(60px,7.15vw,167px)/1.35 "Noto Serif SC","STSong","SimSun",serif;margin:.224em 0 .084em -.046em;letter-spacing:.07em}
+#splash11 .byline11{font:500 clamp(16px,1.68vw,31px)/1.55 "Noto Serif SC","STSong","Microsoft YaHei",sans-serif;letter-spacing:.46em;margin-left:.13em;color:#fff6de}
+.cta11{display:flex;align-items:center;gap:13px;margin-top:clamp(41px,6vh,82px)}
+#ui11 .cta11 button{padding:0 23px;height:52px;border-radius:13px;letter-spacing:.055em;font-size:15px}
+#ui11 #explore11{gap:24px;box-shadow:0 5px 22px #19131021}
+#ui11 #choose11{border:1px solid #eaf3e65e;backdrop-filter:blur(12px);background:#1627276b}
+#ui11 #choose11:hover{background:#152624aa}
+.introSig11,.introControls11{position:absolute;bottom:clamp(34px,6vh,76px);display:flex;align-items:center;gap:18px;font-weight:520}
+.introSig11{left:clamp(35px,8vw,170px);letter-spacing:.3em;font:520 11px/38px Bahnschrift,"Segoe UI",sans-serif;color:#fffae8d4}
+.introControls11{right:5.6vw;letter-spacing:.1em;text-shadow:0 1px 6px #171a1c}
+#ui11 .introControls11 button,.dialog11 .mapBtns11 button,#atlas11 #exitMap11{width:38px;height:38px;border:1px solid #e5ecea60;background:#10232d52;border-radius:22px;backdrop-filter:blur(12px)}
+#ui11 .introControls11 button:hover{background:#b0c1bd52}
+dialog.dialog11{padding:0;max-width:95.5vw;max-height:94dvh;text-align:left;box-sizing:border-box;overflow:hidden;border-radius:24px;background:#14252af7;box-shadow:0 13px 69px #0209115c;margin:auto}
+dialog.dialog11::backdrop{background:#03111563;backdrop-filter:blur(5px)}
+dialog#atlas11{width:min(1130px,93vw);height:min(732px,89dvh)}
+#atlasShell11{display:flex;flex-direction:row-reverse;width:100%;height:100%}
+.mapContent11{position:relative;flex:1;min-width:0;overflow:hidden;background:#17292d;isolation:isolate}
+#atlas11 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#atlas11 canvas:active{cursor:grabbing}
+.mapTop11{position:absolute;inset:18px 18px auto 23px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 1px 5px #021420;pointer-events:none}
+.mapTop11>span{font-size:14px;font-weight:570;letter-spacing:.06em;background:#142528b3;padding:7px 11px;border-radius:11px}
+.mapTop11 small{display:block;color:#bdd0c9;font:11px/1.6 "Segoe UI",sans-serif;letter-spacing:.03em}
+.mapBtns11{position:absolute;right:18px;bottom:105px;display:flex;flex-direction:column;gap:8px}
+#atlas11 .mapBtns11 button,#atlas11 #exitMap11{background:#102327e6;border:1px solid #f1fff923;pointer-events:auto;font-size:20px}
+#atlas11 .mapBtns11 button:hover,#atlas11 #exitMap11:hover{background:#29484b}
+#goCard11{display:flex;gap:8px;align-items:center;position:absolute;bottom:20px;right:17px;max-width:calc(100% - 40px);padding:10px 11px 10px 17px;border-radius:18px;border:1px solid #dde9db25;background:#0f2024e3;backdrop-filter:blur(17px);box-shadow:0 3px 12px #0213164a}
+#goCard11>div{min-width:133px;flex:1;padding-right:12px}
+#goCard11 strong,#goCard11 span{display:block;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#goCard11 span{font-size:11px;color:var(--dim11);margin-top:3px}
+#atlas11 #goCard11 button{font-weight:580;border-radius:12px;height:41px;padding:0 16px}
+#atlas11 #routeGo11{background:#e9f8f312}
+#mapSide11{width:304px;height:100%;padding:24px 19px 10px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:5px 0 18px #030f191f;z-index:1}
+#atlas11 #audit11{font-size:12px;color:#c9dbd8}
+#atlas11 .search11{display:flex;align-items:center;background:#e0f1f30c;border:1px solid #e0f1f31a;padding:0 12px;gap:10px;height:42px;border-radius:12px;color:#98b0b3;flex-shrink:0}
+#atlas11 .search11:focus-within{border-color:#ffce7cad}
+#atlas11 .search11 input{background:none;width:100%;border:0;outline:0;color:#e8eeeb;font-size:13px;height:auto;min-width:0;padding:0}
+#atlas11 .search11 input::placeholder{color:#92a7a8}
+.switches11{display:flex;gap:3px;align-items:center;margin:19px 0 9px}
+#atlas11 .switches11 button{padding:9px 16px;border-radius:12px;font-size:13px;color:#adbfbe}
+#atlas11 .switches11 button.selected11{background:#ffffff13;color:#efeee4}
+#atlas11 #playAll11{margin-left:auto;padding:8px 9px;color:#efcf93;font-size:12px}
+#atlas11 #playAll11 svg{width:13px;height:13px}
+#sites11{min-height:0;overflow:auto;scrollbar-color:#62787778 transparent;scrollbar-width:thin;overscroll-behavior:contain;display:flex;flex-direction:column;gap:3px;padding:2px 3px 13px 0}
+#atlas11 #sites11 button{flex-shrink:0;display:flex;align-items:center;border-radius:13px;text-align:left;gap:11px;padding:14px 10px;width:100%}
+#atlas11 #sites11 button.selected11{background:#ffce7a17;color:#ffd591}
+#sites11 button>i{color:#9cbbba}
+#sites11 button>span{flex:1;min-width:0}
+#sites11 button :is(b,small){display:block;font-weight:560;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sites11 button small{font-weight:400;color:#91abac;font-size:11px;margin-top:5px}
+#sites11 button.selected11>i{color:#ffcc7b}
+#sites11 button em{font:500 12px Bahnschrift,"Segoe UI",sans-serif;color:#b9c8c4}
+#instructions11{width:min(440px,94vw);max-height:91dvh;overflow:auto;padding:24px 26px}
+.kb11{display:grid;grid-template-columns:max-content 1fr;gap:12px 18px;align-items:center;font-size:13px}
+.kb11 kbd{padding:4px 9px;min-width:48px;background:#f0f6ef0c;border-radius:7px;border:1px solid #ffffff21;text-align:center;color:#ffda9a;font:540 12px "Segoe UI",sans-serif}
+#instructions11 p{margin:19px 0 2px;font-size:11px}
+@media(max-width:1040px){
+ #ui11 #modes11 button{padding:0 10px}
+ #ui11 #insignia11{gap:8px}
+ #ui11 #mini11{width:119px}
+ #cluster11{gap:8px}
+ #odo11 strong{font-size:35px}
+ #bearing11{display:none}
+}
+@media(max-width:896px),(pointer:coarse){
+ :root{--e11:15px}
+ #ui11 #top11{top:max(14px,env(safe-area-inset-top))}
+ #ui11 #foot11{bottom:max(14px,env(safe-area-inset-bottom))}
+ #ui11 #modes11 button span,#ui11 #insignia11>i,#ui11 #sky11>i:last-of-type,#trip11{display:none}
+ #ui11 #modes11 button{padding:0;width:38px;height:38px}
+ #ui11 #actions11 button,#ui11 #env11 button{width:33px;height:33px}
+ #cluster11{position:fixed;left:var(--e11);top:89px;flex-direction:column;align-items:flex-start}
+ #ui11 #mini11{width:94px}
+ #odo11{padding:4px 1px}
+ #ui11 #cruise11{bottom:auto;top:100%;left:0;padding:8px 10px;font-size:11px}
+ #odo11 strong{font-size:24px}
+ #ui11 #sound11{display:none}
+ #ui11 #env11 button#sky11{padding:0 8px}
+ #timing11{top:68px;right:15px;left:auto}
+ #route11{top:72px;padding:8px;gap:5px;font-size:12px}
+ #mapSide11{width:247px;padding:17px 12px}
+ #atlas11 #goCard11 button{padding:0 11px}
+ #goCard11{bottom:12px;right:11px;max-width:calc(100% - 23px);gap:5px}
+ #goCard11>div{min-width:73px;max-width:min(33vw,154px);padding-right:3px}
+ #atlas11 #goCard11 :is(span,strong){max-width:100%}
+ #ui11 #hint11{display:none}
+}
+@media(pointer:coarse){
+ body.walking.free7 #stick10,body.walking.manual11 #stick10{display:block!important;bottom:76px;left:17px}
+ body.title11.walking #stick10,body.frame7.walking #stick10{display:none!important}
+ #touch11{position:absolute;bottom:84px;right:17px;display:flex;gap:7px}
+ #ui11 #touch11 button{border-radius:30px;background:#102d32b3;color:white;font-size:12px;border:1px solid #d8dcd536;touch-action:none;min-width:55px;height:55px}
+ #ui11 #modes11{left:0;transform:none}
+ #ui11 #actions11{margin-left:auto}
+ #ui11 #person11{order:-1}
+}
+@media(max-width:650px){
+ #splash11 h1{font-size:clamp(45px,13vw,75px)}
+ .introSig11,#ui11 #help11,#wx11,#ui11 #insignia11 .seal11{display:none}
+ #splash11{left:7vw}
+ .cta11{gap:8px}
+ #ui11 .cta11 button{padding:0 13px;font-size:13px;height:47px}
+ #ui11 #explore11{gap:11px}
+ #ui11 #insignia11{padding:9px 12px}
+ #insignia11 strong{font-size:14px}
+ #insignia11 small{font-size:9px}
+ #ui11 #modes11{left:0;transform:none}
+ #ui11 #actions11{margin-left:auto}
+ #ui11 #modes11 button{width:35px}
+ #route11{left:auto;right:14px;transform:none;max-width:calc(100vw - 137px)}
+ #route11>span{min-width:0}
+ #route11 :is(b,small){text-overflow:ellipsis;overflow:hidden}
+ #atlasShell11{flex-direction:column}
+ #mapSide11{width:100%;height:43%;padding:12px 14px 5px}
+ #mapSide11 .pophead11{display:none}
+ .switches11{margin:7px 0 1px}
+ #goCard11{left:9px}
+ #atlas11 #goCard11>div{max-width:43vw}
+ #atlas11 #goCard11 button{padding:0 9px}
+ #atlas11 #sites11 button{padding:10px}
+}
+@media(max-height:570px){
+ #splash11 h1{font-size:clamp(39px,13vh,60px)}
+ .cta11{margin-top:24px}
+ .introSig11{display:none}
+ .introControls11{bottom:18px;gap:9px;font-size:12px}
+ #ui11 #mini11{width:66px}
+ #cluster11{top:83px}
+ #ui11 #modes11 button,#ui11 #actions11 button{height:30px}
+ #ui11 #stick10{transform:scale(.8)}
+ body.walking #stick10{bottom:49px!important}
+ #ui11 #touch11{bottom:64px}
+ #atlas11 .switches11{margin:4px 0}
+ #mapSide11 .pophead11{display:none}
+ #mapSide11{padding-top:11px}
+}
+#solarRead11{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.008em;gap:6px;padding-top:2px;color:#b7c9ca}
+#solarStatus11{font-size:12px;color:var(--fog11)}
+#solarChoice11{margin:8px 0 15px}
+#ui11 #solarChoice11 button{padding:8px 5px}
+#ui11 #weatherPanel11 .toggle11{padding:8px 0}
+@media(max-height:731px){#ui11 #weatherPanel11 .toggle11{padding:6px 0}#ui11 #weatherPanel11{padding:14px 18px}#ui11 #conditions11 button{height:38px}.pophead11{margin-bottom:6px}}
+body:has(#kickInfo11:not([hidden])) #hint11{visibility:hidden}
+#pitch11{position:absolute;top:76px;left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:6px;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ui11 #strike11{font-size:13px;border-radius:24px;min-width:108px;min-height:40px;background:#ffd38c;color:#1b2929;padding:9px 14px;touch-action:none;user-select:none;font-weight:700}
+#ui11 #strike11:hover{background:#ffe3b4}
+#ui11 #quitKick11{padding:7px}
+#kickInfo11{min-width:154px;padding:5px 11px}
+#kickInfo11 small{display:block;font-size:11px;color:#d1e7df;margin:2px 0 6px}
+#kickInfo11 b{color:white;font-size:13px}
+.power11{background:#ecfffa2b;border-radius:3px;overflow:hidden}
+#force11{height:4px;transform-origin:left;transform:scaleX(0)}
+@media(max-width:650px),(max-height:570px){
+ #pitch11{top:66px;padding:3px;gap:1px}
+ #ui11 #strike11{font-size:11px;padding:7px 8px;min-width:86px}
+ #kickInfo11{padding:3px 5px;min-width:134px}
+ #kickInfo11 b,#kickInfo11 small{font-size:10px}
+ #ui11 #quitKick11{padding:5px}
+}
+
+#ui11 #thaw11{position:absolute;top:88px;left:50%;transform:translate(-50%);padding:10px 17px;background:var(--bg11);color:var(--gold11);border-radius:22px;font-size:13px}
+#focused11{position:absolute;left:50%;top:50%;width:26px;height:26px;border-radius:6px;border:1px solid #fcf6e7b8;box-shadow:0 0 2px #17181896;transform:translate(-50%,-50%)}
+#depthGroup11 output{min-width:42px;text-align:right;font:12px system-ui;color:var(--gold11)}
+#depthGroup11 :disabled{opacity:.36}
+#ui11 #depthGroup11 input[type=range]{min-width:35px;width:47%}
+#ui11 #capture4k11[disabled]{opacity:.66}
+.hoops11 .power11{height:7px;position:relative;border-radius:5px}
+.hoops11 #force11{height:7px}
+.hoops11 .power11::after{content:"";position:absolute;inset:0 30.8% 0 62%;background:#38ef9b8a;border-inline:1px solid #adffd2}
+@media(max-width:380px){
+ #pitch11.hoops11{top:86px}
+ .hoops11 #kickInfo11{min-width:117px}
+}
+@media(min-width:840px){
+ #pitch11.hoops11{left:25px;transform:none;top:116px}
+}
+@media(max-width:839px){
+ #pitch11.hoops11{top:auto;bottom:calc(97px + env(safe-area-inset-bottom))}
+}
+body:has(.hoops11 #kickInfo11:not([hidden])) #bearing11{visibility:hidden}
+dialog#detail7{width:min(1000px,94vw);border:1px solid #c4e8ea3b;color:var(--fog11);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#132429f7}
+#detail7 .storybar11,#detail7 .actStory11,.bookSwitch11,.sealText11,#altRefs11{display:flex;align-items:center;gap:9px}
+#detail7 .storybar11{padding:15px 24px;justify-content:space-between;border-bottom:1px solid #d6f9f31c;position:relative}
+.sealText11{font-weight:670;letter-spacing:.15em;color:var(--gold11)}
+#detail7 button{padding:10px 17px;border-radius:22px;background:#effdf90e;min-height:38px}
+#detail7 button:hover{background:#effdf921}
+#detail7 .storybar11>button:last-child{padding:0;min-height:32px;width:32px}
+#detail7 .bookSwitch11{position:absolute;left:50%;transform:translateX(-50%);gap:2px;border-radius:23px;background:#08191f83;padding:3px;white-space:nowrap}
+#detail7 .bookSwitch11 button{background:transparent;font-size:13px;min-height:30px;padding:8px 16px;color:#a8bdbb}
+#detail7 .bookSwitch11 button.isRead11{color:#fcf7ea;background:#ffffff16}
+#bookCount11{font:12px system-ui;color:var(--gold11)}
+#diptych11{display:flex;gap:2px;height:min(36vh,323px);background:#122027}
+#diptych11>div{position:relative;flex:1 1 45%;min-width:0;background:#071216}
+#diptych11 img,#diptych11 a{width:100%;height:100%;display:block;object-fit:contain}
+#diptych11>div>div{position:absolute;bottom:12px;left:14px;background:#0a131cbf;border:1px solid #ffffff25;border-radius:14px;padding:4px 11px;font-size:11px;color:#fff;pointer-events:none}
+#diptych11 #capGame11{left:auto;right:14px}
+#diptych11 #snapBox11{flex-basis:55%}
+#detail7 .recordInfo11{display:grid;grid-template-columns:1fr minmax(228px,31%);gap:30px;padding:22px 28px 16px}
+#detail7 .placeText11:only-child,#detail7 .placeText11:has(+ [hidden]){grid-column:span 2}
+#detail7 h2{font-size:clamp(20px,2vw,27px);color:var(--fog11);font-weight:650;margin:4px 0 8px;letter-spacing:.036em;line-height:1.32}
+#sheetCode11{font:12px/1.6 system-ui;color:var(--gold11);letter-spacing:.07em}
+#detail7 p{font-size:14px;line-height:1.8;color:#c7d3d1;letter-spacing:.015em;margin:6px 0}
+#detail7 #altRefs11{margin-top:12px;flex-wrap:wrap;gap:8px}
+#detail7 #altRefs11 button{min-height:26px;padding:6px 10px;font-size:12px;color:#afc1c4}
+#detail7 #altRefs11 .isRead11{color:var(--gold11);background:#ffc97017}
+#bookHouse11{background:#030f132a;border-radius:15px;border:1px solid #dbece710;padding:13px 18px;align-self:start;font-size:12px}
+#bookHouse11 b{color:#f2eee4;letter-spacing:.046em;font-weight:600}
+#bookHouse11 div{display:flex;justify-content:space-between;gap:14px;line-height:1.93;font-variant-numeric:tabular-nums}
+#bookHouse11 span{color:#92a8ac}
+#bookHouse11 small{display:block;color:#90acaf;margin-top:6px;line-height:1.6;font-size:11px}
+#detail7 .actStory11{border-top:1px solid #eafaf316;justify-content:flex-end;padding:16px 28px 20px}
+#detail7 .actStory11 #record7{margin-right:auto;padding-left:0;background:none;color:#bed5da}
+#detail7 button.amber11{background:var(--gold11);color:#122328;font-weight:640}
+#detail7 button.amber11:hover{background:#ffdd99}
+#albumPane11{padding:16px 28px 27px;min-height:51vh}
+#albumGrid11{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:14px;margin-top:16px}
+#detail7 #albumGrid11 button{display:flex;flex-direction:column;align-items:flex-start;border-radius:14px;text-align:left;white-space:normal;overflow:hidden;padding:0 0 12px;color:#a6b8ba;gap:3px;line-height:1.5}
+#albumGrid11 button img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px}
+#albumGrid11 button b,#albumGrid11 button span{margin:0 12px}
+#albumGrid11 button span{font-size:12px}
+#albumGrid11 button.visited11{color:var(--fog11)}
+#albumGrid11 .visited11 span,#sites11 button.stamped11 em{color:var(--gold11)}
+@media(max-width:690px) {
+ #detail7 .storybar11{padding:11px 13px}
+ #detail7 .bookSwitch11 button{font-size:12px;padding:6px 10px}
+ #detail7 .recordInfo11{grid-template-columns:1fr;padding:15px;gap:15px}
+ #detail7 .placeText11:has(+ [hidden]){grid-column:auto}
+ #detail7 .sealText11{font-size:12px;letter-spacing:.04em;gap:4px}
+ #detail7 .sealText11 i{display:none}
+ #diptych11{height:auto;flex-direction:column}
+ #diptych11>div{flex:none!important;height:min(26vh,229px)}
+ #diptych11>div>div{bottom:6px;left:6px;font-size:10px;padding:3px 7px}
+ #detail7 .actStory11{padding:13px;gap:6px;position:sticky;bottom:0;background:#132429fa;flex-wrap:wrap}
+ #detail7 .actStory11 button{padding:8px 12px;font-size:12px}
+ #detail7 .actStory11 #record7 i{display:none}
+ #detail7 p{font-size:13px}
+ #albumPane11{padding:15px}
+ #albumGrid11{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+@media(max-width:360px){#detail7 .sealText11{width:1.1em;line-height:1.15}#detail7 .actStory11 button{padding:8px}}
+#matchControls11{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px;color:#9aafb0}
+#detail7 #match11{font-weight:610;padding:6px 15px;min-height:32px;border:1px solid #dfb6795e;color:#efc691;background:#ffcf7913}
+#detail7 #match11:disabled{cursor:progress;opacity:.65}
+#aligned11{padding:10px 0 0;background:#091719}
+#matchField11{--split11:50%;position:relative;width:min(100%,max(56vh,(94vh - 398px)*1.7778));margin:auto;aspect-ratio:16/9;overflow:hidden}
+#matchField11 img{display:block;position:absolute;width:100%;height:100%;object-fit:contain;inset:0;user-select:none;pointer-events:none}
+#matchRef11{clip-path:inset(0 calc(100% - var(--split11)) 0 0)}
+#edge11{position:absolute;top:0;bottom:0;width:2px;background:#f7f4e9;left:var(--split11);transform:translateX(-1px);box-shadow:0 0 3px #0007}
+#edge11:after{content:'‹　›';letter-spacing:-.1em;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:#fcf7ef;color:#223334;font-style:normal;font-size:20px;padding-bottom:2px;width:36px;height:34px;white-space:nowrap;border-radius:50%;box-shadow:0 3px 13px #0004}
+#matchField11:focus-within #edge11:after{outline:3px solid #e9ac4a}
+#matchField11 span{position:absolute;border-radius:14px;background:#152528d4;color:#fff;padding:4px 11px;top:12px;font-size:12px}
+#matchField11 .original11{left:12px}
+#matchField11 .rebuilt11{right:12px}
+#matchField11 #matchCut11{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;pointer-events:auto;touch-action:pan-y}
+#matchNote11{font-size:12px;text-align:center;padding:8px;color:#bac9c9}
+#detail7 [hidden]{display:none!important}
+
+</style>
+<script src="map/view.js"></script></body></html>

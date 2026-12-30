@@ -1,0 +1,42 @@
+<dialog id="detail7" class="dialog11" aria-labelledby="name7">
+ <div class="storybar11"><span class="sealText11"><i data-icon="pin"></i> 鹤岭手记</span>
+  <span class="bookSwitch11"><button id="readTab11">现场对照</button><button id="albumTab11">足迹 <span id="bookCount11">0</span></button></span>
+  <button data-exit title="关闭" aria-label="关闭手记"><i data-icon="x"></i></button>
+ </div>
+ <div id="readPanel11">
+  <div id="diptych11">
+   <div id="videoBox11"><a id="sourceLink11" target="_blank" rel="noopener" title="查看原始参考帧"><img id="evidence7" alt="原始参考资料"></a><div id="capOrig11"></div></div>
+   <div id="snapBox11"><img id="snapshot11" alt="本次漫游的画面"><div id="capGame11"></div></div>
+  </div>
+  <div id="aligned11" hidden>
+   <div id="matchField11">
+    <img id="matchLens11" alt="三维场景的同机位取景">
+    <img id="matchRef11" alt="拍摄参考">
+    <span class="original11">实拍原片</span><span class="rebuilt11">三维复原</span>
+    <i id="edge11"></i>
+    <input type="range" min="0" max="100" value="50" id="matchCut11" aria-label="水平拖动分界，左为实拍，右为三维场景">
+   </div>
+   <div id="matchNote11"></div>
+  </div>
+  <div class="recordInfo11">
+   <div class="placeText11">
+    <span id="sheetCode11"></span>
+    <h2 id="name7"></h2>
+    <p id="desc7"></p>
+    <div id="altRefs11" aria-label="相关取景"></div>
+    <div id="matchControls11" hidden><button id="match11" type="button">对齐机位</button><span>拖动分界线核对轮廓</span></div>
+   </div>
+   <div id="bookHouse11"></div>
+  </div>
+  <div class="actStory11">
+   <button id="record7"><i data-icon="house"></i> 核对轮廓</button>
+   <button id="trail11">去下一站</button>
+   <button id="stamp11" class="amber11"><i data-icon="pin"></i><span id="stampLabel11">收录此刻</span></button>
+  </div>
+ </div>
+ <div id="albumPane11" hidden>
+  <h2>我的鹤岭足迹</h2>
+  <p id="albumDesc11"></p>
+  <div id="albumGrid11"></div>
+ </div>
+</dialog>
