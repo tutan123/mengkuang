@@ -1,6 +1,8 @@
 const vert=`#version 300 es
 precision highp float;
 layout(location=0)in vec3 vert;
+uniform highp sampler2D joints15;
+vec4 joint15(int j,int row){return texelFetch(joints15,ivec2(j,row),0);}
 layout(location=1)in vec2 ext;
 layout(location=2)in vec4 instance;
 layout(location=3)in vec3 vehicleNormal;
@@ -68,7 +70,7 @@ in vec3 localPos11;uniform sampler2D console11;
 uniform int part,pass,sel,mode,check;
 uniform float shadowSize;
 uniform vec3 sunlight;
-uniform sampler2D imageTex,coverTex,atlas,signboard,contact11,habitat11;
+uniform sampler2D imageTex,coverTex,atlas,signboard,contact11,habitat11,faces15;
 uniform vec2 contactOrigin11;
 uniform sampler2DShadow depthTex;
 out vec4 color;
@@ -272,7 +274,23 @@ void main(){
    vec3 n=normalize(normalT);if(dot(normal,n)<0.)n=-n;normal=n;
    int k=int(data.x+.5),key11=int(data.y+.5)%32;
    // Perspective interpolation can place a 4096 tag a fraction below the exact integer.
-   if(data.y>=4095.5){
+   if(data.y<4095.5&&(k==1||k==16)){
+    vec3 viewDir=normalize(origin-pos),R=reflect(-viewDir,normal);
+    float f=pow(1.-clamp(abs(dot(viewDir,normal)),0.,1.),3.),range15=distance(origin,pos);
+    vec3 env=mix(vec3(.085,.109,.124)*(.26+.74*sun7.x),sky7(R),smoothstep(-.145,.22,R.z));
+    if(eye7.w>.5&&range15<64.)env=urban12(pos,normal,R,env,.115);
+    color=vec4(vec3(.054,.087,.113)+env*(.51+.36*f),((k==1?.415:.597)+.31*f)*(.45+.55*smoothstep(.77,1.28,range15)));return;
+   }else if(data.x>299.){
+    col=localPos11;
+    vec2 uv=vec2(data.x-300.,(data.y-4096.)/256.);
+    if(uv.y>.001){
+     vec2 xy=fract(uv*4.);
+     float side=abs(xy.x-.5)+.067*smoothstep(.738,.928,xy.y);
+     float ink=(1.-smoothstep(.195,.34,side))*smoothstep(.063,.26,xy.y)*(1.-smoothstep(.806,.953,xy.y));
+     vec3 skin=textureLod(faces15,clamp(uv,.001,.999)*vec2(1.,1254./1942.),clamp(log2(max(.8,distance(origin,pos)*.573)),0.,4.)).rgb;
+     col=mix(col,skin,ink);
+    }
+   }else if(data.y>=4095.5){
     if(k==70){
      vec3 viewDir=normalize(origin-pos);float f=pow(1.-clamp(abs(dot(normal,viewDir)),0.,1.),3.);
      bool coach=data.y>4351.;
@@ -289,6 +307,11 @@ void main(){
     if(key11>0&&k==0)k=46+key11;
     col=texelFetch(atlas,ivec2(k,143),0).rgb;
     if(k==100&&key11>0)col=mix(col,texelFetch(atlas,ivec2(46+key11%12,143),0).rgb,.78);
+   }else if(k==9||k==10){
+    int plate=int(localPos11.z+.5);
+    vec2 offset=vec2(float(plate%4)*313.,1254.+86.*float(k==10?6+(plate/4)%2:plate/4));
+    vec2 uv=(offset+1.+vec2(311.,84.)*localPos11.xy)/vec2(1254.,1942.);
+    col=textureLod(faces15,uv,clamp(log2(max(1.,.9*distance(origin,pos))),.0,4.)).rgb;
    }else col=texelFetch(atlas,k==0?ivec2(key11,142):ivec2(k,141),0).rgb;
  }else if(part==12){col=mod(floor(data.x/vec3(65536.,256.,1.)),256.)/255.;}else if(part==1){
    bool roof=normal.z>.32;
@@ -404,6 +427,18 @@ void main(){
  }
  float d7=distance(origin,pos);
  vec3 V=walking==1?normalize(origin-pos):normalize(transpose(view)*vec3(0.,0.,1.));
+ if(part==18){
+  vec3 N=dot(normal,V)<0.?-normal:normal;
+  vec3 ray=reflect(-V,N);
+  vec2 q=vec2(pos.x+pos.y,pos.z);
+  float dirt=smoothstep(.37,.84,noise(q*vec2(11.,.64))*.62+.38*noise(q*137.));
+  float f=pow(1.-clamp(dot(N,V),0.,1.),5.);
+  vec3 env=mix(vec3(.139,.156,.169)*(.31+.69*sun7.x),sky7(ray),smoothstep(-.18,.21,ray.z));
+  if(eye7.w>.5&&distance(origin,pos)<78.)env=mix(env,urban12(pos,N,ray,env,.119),.89*(1.-smoothstep(39.,78.,distance(origin,pos))));
+  float peak=pow(max(dot(ray,sunlight),0.),380.)*sun7.x*(1.-sun7.z);
+  vec3 tint=vec3(.041,.092,.101)*(.13+.87*sun7.x)+env*vec3(.66,.76,.78)+vec3(1.5,1.33,1.17)*peak;
+  color=vec4(tint,clamp((data.x>100.?.177:.137)+.64*f+.042*dirt+.108*peak,.09,.87));return;
+ }
  if(part==3&&abs(pos.y+486.86-.06*(pos.x+336.))<4.51&&abs(pos.x+336.)<78.&&(int(data.x+.5)<=1||int(data.x+.5)==66||int(data.x+.5)==67))col=vec3(.421,.42,.426);
  float rough=.76,metal=0.,relief12=0.;
  vec3 geom12=normal;

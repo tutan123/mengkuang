@@ -1,6 +1,9 @@
 // Rigid segments share one normal-aware instancing pipeline with the car meshes.
 // This is the local X-forward, Y-left, Z-up armature, never a screen-space sprite.
 const bodyMap11=new Map(PEOPLE11.units.map((o,i)=>[o.id,i+wheelInfo11.length]));
+const windowIndex15=wheelInfo11.map(o=>bodyMap11.get('mh15_glass'+o.body+'_'+Math.min(1,o.level)));
+const glassMeshes15=new Set(windowIndex15);
+for(let i=0;i<wheelInfo11.length;i++)if(wheelInfo11[i].alias==null)queue11[windowIndex15[i]]=queue11[i];
 const X11=[1,0,0],Y11=[0,1,0],Z11=[0,0,1],I11=[X11,Y11,Z11];
 const plus11=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
 const minus11=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -27,7 +30,8 @@ function skeleton11(){
   const origin=[x,y,z];
   function put(name,p,r=I11,j=0,thumb=0){
    const pos=plus11(origin,rotate11(axes,p)),[a,b,c]=compose11(axes,r);
-   queue11[bodyMap11.get(name)].push(...pos,style,...a,j,...b,thumb,...c,1)
+   const control=name.startsWith('mh15_')?portrait15(name):1;
+   queue11[bodyMap11.get(name)].push(...pos,style,...a,j,...b,thumb,...c,control)
   }
   function limb(name,start,end,length){
    const z=unit11(minus11(start,end)),x=unit11(cross11(Y11,z)),y=cross11(z,x);
@@ -65,6 +69,9 @@ function skeleton11(){
  }
  function machine(ob,bike,walk,phase,i,player){
   const shooting=player&&!bike&&!!hoops11.phase,taking=shooting||player&&!bike&&!!kick11.state,athlete=!!ob.jog||taking;
+  if(!bike&&!taking&&(!player||rig11.third&&!rig11.frame.hidden)){
+   walker15(ob,phase,walk,i,player);return
+  }
   const a=actor(ob.x,ob.y,ob.z,ob.face,ob.scale,taking?11:i,ob.slope,bike?.092*ob.lean:.0);
   const sports={body:taking?'playerTop':'runTop',upper:'runSleeve',lower:'bareArm',thigh:'shorts',shin:'runCalf',shoe:taking?'boots':'shoe'};
   const name11=s=>athlete?sports[s]||s:s;
@@ -98,11 +105,9 @@ function skeleton11(){
    if(inside)digits(put,ride10.v*3.6,turnPoint([.622,0,1.132]),true)
   }
   if(!inside){
-   put('body',pivot,spine);put('face',head,gaze);
+   put('body',pivot,spine);put('mh15_head',head,gaze);
    if(!taking&&!jog&&!watching&&!motor&&(player||i%3===2))put('sack',pivot,spine);
    if(bike)put('helmet',head,gaze);
-   else if(!taking&&(player||i%4===0))put('cap',head,gaze);
-   else if(i%2)put('hair',head,gaze)
   }
   for(let e of [-1,1]){
    let ankle,foot,hand;
@@ -164,7 +169,8 @@ function skeleton11(){
   }
  }
  function sinIdle(t,i){return Math.sin(t*.87+i*1.101)}
- if(!walking||!$('showB').checked||rail8())return;
+ if(!$('showB').checked||rail8())return;
+ if(!walking){if(span<218)passers15();return}
  coachDraw11(actor,machine);
  for(const [x,y,a,style]of courtyardVehicles11[+fused]){
   if(Math.hypot(x-cx,y-cy)>89||!visible(x,y,2))continue;
@@ -221,7 +227,7 @@ function skeleton11(){
  if(live7&&climate10.rain<.32&&itsSun11().Z>-.031)for(let j=0;j<DISTRICT11.seats.length;j++){
   const [x,y,z,a]=DISTRICT11.seats[j];if((cx-x)**2+(cy-y)**2+(cz-z)**2>[23,41,58][quality7]**2||j%4===3)continue;
   const n=.33*Math.sin(j*321);
-  machine({x:x+n*Math.cos(a),y:y+n*Math.sin(a),z,scale:1,face:a+PI*.5,slope:0,idle:rig11.idle,seat:true},false,0,0,1+(j*19)%14,false)
+  machine({x:x+n*Math.cos(a),y:y+n*Math.sin(a),z,scale:1,face:a+PI*.5,slope:0,idle:rig11.idle,seat:true,person15:j*7+8},false,0,0,1+(j*19)%14,false)
  }
  if(live7)for(const [x,y,a,i,work]of DISTRICT11.vendors||[]){
   if((cx-x)**2+(cy-y)**2>[25,45,73][quality7]**2||Math.hypot(cx-x,cy-y)<.37)continue;
@@ -229,11 +235,14 @@ function skeleton11(){
   const face=a+.112*Math.sin(idle*.631+1.732);
   machine({x,y,z:surface7(x,y)[0]+.003,scale:.918+.024*(i%5),face,idle,booth:true,trader:!!work,slope:0},false,0,0,i,false)
  }
+ passers15();
+ function passers15(){
  if(live7)for(const p of people7){
   const d=Math.hypot(p.x-cx,p.y-cy,cz-surface7(p.x,p.y)[0]-1);
-  if(d>[27,43,79][quality7])continue;
+  if(d>(walking?[27,43,79]:[38,60,95])[quality7])continue;
   const i=p.i+1;
-  machine({jog:p.jog,x:p.x,y:p.y,z:surface7(p.x,p.y)[0]+.003,scale:.899+.031*(i%5),face:p.yaw11??p.angle,slope:0,idle:rig11.idle},false,p.stride11??1,p.s*(p.jog?3.15:4.77),1+i%14,false)
+  machine({person15:i,jog:p.jog,x:p.x,y:p.y,z:surface7(p.x,p.y)[0]+.003,scale:.899+.031*(i%5),face:p.yaw11??p.angle,slope:0,idle:rig11.idle},false,p.stride11??1,p.s*(p.jog?3.15:4.77),1+i%14,false)
+ }
  }
 }
 
@@ -274,7 +283,7 @@ function rideManhattan13(actor,f){
   const nod=.026+.014*effort+.44*slope+.011*effort*Math.sin(phase*2-.46);
   const look=clamp(-.235*ride10.steer-.3*lean,-.59,.59)+.022*effort*Math.sin(phase+.38);
   const bank=clamp(-.68*lean,-.28,.28)+.019*effort*Math.sin(phase-.26);
-  put('mh_portrait',MHRide13.head,compose11(yaw11(look),compose11(pitch11(nod),roll11(bank))))
+  put('mh15_cycleHead',MHRide13.head,compose11(yaw11(look),compose11(pitch11(nod),roll11(bank))))
  }
  for(const e of [1,-1]){
   const dx=e*.163*Math.sin(phase),dz=e*.163*Math.cos(phase);

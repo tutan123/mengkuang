@@ -16,6 +16,7 @@ async function buildGPU7(){
  }
  const u=buffer7(new Float32Array(48),B.UNIFORM),flora=buffer7(streamTrees11,B.VERTEX);let drawnGPU11=-1;
  const wheels11=buffer7(units11,B.VERTEX);
+ const bones15=buffer7(poseRows15,B.STORAGE);
  const moving=dev.createBuffer({size:arr7.byteLength,usage:B.VERTEX|B.COPY_DST});
  const vp=new Map(),ip=new Map();
  function cache(pool,key,how){
@@ -46,6 +47,12 @@ async function buildGPU7(){
    ct.drawImage(im,0,0,size,size);q.copyExternalImageToTexture({source:c},{texture:skins,mipLevel:m,origin:[0,0,i]},[size,size]);im=c
   }
  }
+ const faces15=texture(1254,1942,'rgba8unorm',1,9);
+ for(let i=0;i<9;i++){
+  const w=1254>>i,h=1942>>i;
+  const c=new OffscreenCanvas(w,h);c.getContext('2d').drawImage(MHStreet15.image,0,0,w,h);
+  q.copyExternalImageToTexture({source:c},{texture:faces15,mipLevel:i},[w,h])
+ }
  const horizonTex11=texture(2048,2048);
  q.writeTexture({texture:horizonTex11},HORIZON11.sky,{bytesPerRow:8192},[2048,2048]);
  const horizonView11=horizonTex11.createView();
@@ -53,8 +60,8 @@ async function buildGPU7(){
  let shadow7=texture(2048,2048,'depth32float');
  const sampler=dev.createSampler({addressModeU:'repeat',addressModeV:'repeat',magFilter:'linear',minFilter:'linear',mipmapFilter:'linear',maxAnisotropy:4});
  const comparison=dev.createSampler({compare:'less-equal',minFilter:'linear',magFilter:'linear'});
- const uniforms=dev.createBindGroupLayout({entries:[{binding:0,visibility:st.VERTEX|st.FRAGMENT,buffer:{}}]});
- const textures7=dev.createBindGroupLayout({entries:[0,1,2,3,4,5,6,7,8,9,10,11,12].map(binding=>({binding,visibility:st.FRAGMENT,...(binding<5||binding>=7?{texture:{viewDimension:binding===3?'2d-array':'2d',sampleType:binding===4?'depth':'float'}}:{sampler:{type:binding===5?'filtering':'comparison'}})}))});
+ const uniforms=dev.createBindGroupLayout({entries:[{binding:0,visibility:st.VERTEX|st.FRAGMENT,buffer:{}},{binding:1,visibility:st.VERTEX,buffer:{type:"read-only-storage"}}]});
+ const textures7=dev.createBindGroupLayout({entries:[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(binding=>({binding,visibility:st.FRAGMENT,...(binding<5||binding>=7?{texture:{viewDimension:binding===3?'2d-array':'2d',sampleType:binding===4?'depth':'float'}}:{sampler:{type:binding===5?'filtering':'comparison'}})}))});
  const layout=dev.createPipelineLayout({bindGroupLayouts:[uniforms,textures7]}),shadowLayout=dev.createPipelineLayout({bindGroupLayouts:[uniforms]});
  function bind(layout,r){return dev.createBindGroup({layout,entries:r.map((resource,binding)=>({binding,resource}))})}
  // Preintegrate light and transmittance. Reuse optical depth until cloud cover or the sun moves.
@@ -70,7 +77,7 @@ async function buildGPU7(){
  let previousSky=[-5,-5,-5,-5,-1],lastSkyTick=-999;
  const rearColor=texture(608,192,'rgba16float'),rearNormal=texture(608,192),rearZ=texture(608,192,'depth32float');
  const backU=buffer7(new Float32Array(48),B.UNIFORM);
- const gu=bind(uniforms,[{buffer:u}]),guBack=bind(uniforms,[{buffer:backU}]),worldIn11=[atlas.createView(),cover7.createView(),sign.createView(),skins.createView({dimension:'2d-array'}),shadow7.createView(),sampler,comparison,dome11.createView()];
+ const gu=bind(uniforms,[{buffer:u},{buffer:bones15}]),guBack=bind(uniforms,[{buffer:backU},{buffer:bones15}]),worldIn11=[atlas.createView(),cover7.createView(),sign.createView(),skins.createView({dimension:'2d-array'}),shadow7.createView(),sampler,comparison,dome11.createView()];
  const contactView11=texture(1152,1152).createView();
  const maskVbo11=buffer7(sheet11.points,B.VERTEX);
  const maskShader11=dev.createShaderModule({code:MASK11});
@@ -81,7 +88,7 @@ async function buildGPU7(){
   fragment:{module:maskShader11,entryPoint:'fs',targets:[{format:'rgba8unorm',blend:{color:add11,alpha:add11}}]}});
  const dashScreen11=dev.createTexture({size:[640,400],format:'rgba8unorm',usage:T.TEXTURE_BINDING|T.COPY_DST|T.RENDER_ATTACHMENT});
  let dashEpoch11=-1;
- let gt=bind(textures7,[...worldIn11,rearColor.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11]),gtBack=bind(textures7,[...worldIn11,atlas.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11]);
+ let gt=bind(textures7,[...worldIn11,rearColor.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11,faces15.createView()]),gtBack=bind(textures7,[...worldIn11,atlas.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11,faces15.createView()]);
  const pipes={},building11=[];
  const pipeline11=(slot,spec)=>building11.push(dev.createRenderPipelineAsync(spec).then(pipe=>{pipes[slot]=pipe}));
  for(let depth of [false,true])for(let k of [0,3,4,5,6,8]){
@@ -93,9 +100,9 @@ async function buildGPU7(){
    buffers[0].attributes.push({shaderLocation:3,format:'float32x3',offset:20});
    buffers.push({arrayStride:64,stepMode:'instance',attributes:[4,5,6,7].map(shaderLocation=>({shaderLocation,format:'float32x4',offset:(shaderLocation-4)*16}))})
   }
-  if(k===8&&!depth)pipeline11(23,{layout,
-    vertex:{module:mod,entryPoint:'vehicle',buffers},
-    fragment:{module:mod,entryPoint:'windscreen',targets:[
+  if((k===4||k===8)&&!depth)pipeline11(k===4?24:23,{layout,
+    vertex:{module:mod,entryPoint:k===4?'vs':'vehicle',buffers},
+    fragment:{module:mod,entryPoint:k===4?'shopGlass14':'windscreen',targets:[
       {format:'rgba16float',writeMask:7,blend:{color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'zero',dstFactor:'one'}}},
       {format:'rgba8unorm',writeMask:0}]},
     depthStencil:{format:'depth32float',depthWriteEnabled:false,depthCompare:'less-equal'}});
@@ -116,8 +123,8 @@ async function buildGPU7(){
   if(shadow7.width!==shadowSide11){
    shadow7.destroy();shadow7=texture(shadowSide11,shadowSide11,'depth32float');
    worldIn11[4]=shadow7.createView();
-   gt=bind(textures7,[...worldIn11,rearColor.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11]);
-   gtBack=bind(textures7,[...worldIn11,atlas.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11]);
+   gt=bind(textures7,[...worldIn11,rearColor.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11,faces15.createView()]);
+   gtBack=bind(textures7,[...worldIn11,atlas.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11,faces15.createView()]);
    update=true;prev11=null
   }
   if(canvas.width!==w||canvas.height!==h){
@@ -158,6 +165,7 @@ async function buildGPU7(){
    v.set([608,192,climate10.clock,1],24);v.set([0,0,-2,0],40);q.writeBuffer(backU,0,v)
   }
   prev11={season:season11,site:spot6,cam:eye11,day,time:minutes7,cloud:climate10.cloud,quality:quality7};
+  if(poseCount15)q.writeBuffer(bones15,0,poseRows15,0,poseCount15*256);
   if(carCount11)q.writeBuffer(wheels11,0,units11,0,carCount11*16);
   let dyn=actorsDraw7(true);
   if(dyn?.length)q.writeBuffer(moving,0,dyn);
@@ -181,13 +189,14 @@ async function buildGPU7(){
   }
   draws=0;
   function pass7(sh,mirror=false){
+   const traffic15=sh?trafficCast15:mirror?trafficRear15:trafficDraw11;
    const include11=volumeFilter11(mirror,sh,extent11,eye11[3]*h/w,w,h);
    const clip11=ultra11?2475:([1008,1408,1932][quality7]);
    const rp=cmd.beginRenderPass({colorAttachments:sh?[]:[attachment((mirror?rearColor:color).createView()),attachment((mirror?rearNormal:normals).createView())],depthStencilAttachment:{view:(sh?shadow7:mirror?rearZ:zbuf).createView(),depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});
    rp.setBindGroup(0,mirror?guBack:gu);if(!sh)rp.setBindGroup(1,mirror?gtBack:gt);
    let last,kind;
    function mesh(v,part,n,off=0,count=1,base=0){
-    const m=sources7.get(v),k=(part===5?6:m.stride)+(sh?10:0);
+    const m=sources7.get(v),k=part===18?24:(part===5?6:m.stride)+(sh?10:0);
     if(k!==kind){kind=k;rp.setPipeline(pipes[k])}
     if(last!==v){
      rp.setVertexBuffer(0,cache(vp,m.a,B.VERTEX));
@@ -219,7 +228,7 @@ async function buildGPU7(){
    const showB=$('showB').checked;
    const local=Number(rail8());
    if(!local&&$('showB').checked)for(let [x,y,r,off,n,far,mode,j]of streetTiles11){
-    if(mode===2&&fused||mode===3&&!fused||mode===1&&!walking)continue;
+    if(mode===4||mode===2&&fused||mode===3&&!fused||mode===1&&!walking)continue;
     if(streetVisible11(x,y,r,far)&&include11(x,y,r)){
      const tile=cityPool11.get(cityKey11[j]);if(tile)range(tile.vao,17,n,off)
     }
@@ -234,7 +243,7 @@ async function buildGPU7(){
    if(showB){
     if(carCount11){
      rp.setPipeline(pipes[sh?18:8]);
-     for(const [i,offset,n]of trafficDraw11){
+     for(const [i,offset,n]of traffic15){
        if(clearUnits11.has(i))continue;
        const [vao,amount]=trafficMesh11[sh&&i<wheelInfo11.length&&i%3===0?i+1:i],m=sources7.get(vao);
        rp.setVertexBuffer(0,cache(vp,m.a,B.VERTEX));
@@ -265,7 +274,11 @@ async function buildGPU7(){
    flushRanges();
    if(!sh){
     rp.setPipeline(pipes[0]);rp.draw(3);
-    for(const [i,offset,n]of trafficDraw11)if(clearUnits11.has(i)){
+    if(!local&&showB)for(const [x,y,r,off,n,far,,j]of glazedTiles14){
+     if(!streetVisible11(x,y,r,far)||!include11(x,y,r))continue;
+     const o=cityPool11.get(cityKey11[j]);if(o)mesh(o.vao,18,n,off)
+    }
+    for(const [i,offset,n]of traffic15)if(clearUnits11.has(i)){
      const [vao,amount]=trafficMesh11[i],m=sources7.get(vao);
      rp.setPipeline(pipes[23]);rp.setVertexBuffer(0,cache(vp,m.a,B.VERTEX));
      rp.setVertexBuffer(1,wheels11,offset*64);rp.setIndexBuffer(cache(ip,m.i,B.INDEX),'uint32');

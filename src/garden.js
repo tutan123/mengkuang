@@ -104,6 +104,8 @@ landscaping11();
 const treeCells11=new Map();
 function assign11(x,y,z,h,tip=false){
  if(h<.066)return;
+ // One V7 shrub intersects the front stair on the north return.
+ if(x> -307.3&&x< -306.94&&y> -497.54&&y< -497.1&&h<1.05)return;
  const a=Math.floor(x/48),b=Math.floor(y/48),key=4096*a+b;
  let cell=treeCells11.get(key);
  if(!cell){cell=[48*a+24,48*b+24,[]];treeCells11.set(key,cell)}

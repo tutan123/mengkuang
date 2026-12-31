@@ -1,7 +1,7 @@
  boot7=buildGPU7;
  function additions(pass,include11){
  if(!pass)actorsDraw7();
- if(pass!==2)fleetGL11();
+ if(pass!==2)fleetGL11(false,pass===1);
  if(pass!==2&&$('showB').checked&&span<1900){
    G.uniform1i(loc.part,11);G.bindVertexArray(sixMesh);
    for(const [x,y,r,off,n] of SIX.ranges)if((!include11||include11(x,y,r))&&visible(x,y,r)&&!(r<5&&Math.hypot(cx-x,cy-y)>[62,95,145][quality7]&&walking))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
@@ -73,7 +73,7 @@
    const local=Number(rail8());
    if(!local&&$('showB').checked){
     G.uniform1i(loc.part,17);let bound=null;
-    for(let [x,y,r,off,n,far,play,j]of streetTiles11)if((play===3?fused:play===2?!fused:!play||walking)&&streetVisible11(x,y,r,far)&&(!include11||include11(x,y,r))){
+    for(let [x,y,r,off,n,far,play,j]of streetTiles11)if(play!==4&&(play===3?fused:play===2?!fused:!play||walking)&&streetVisible11(x,y,r,far)&&(!include11||include11(x,y,r))){
      const o=cityPool11.get(cityKey11[j]);if(!o)continue;
      if(o.vao!==bound){G.bindVertexArray(o.vao);bound=o.vao}
      G.drawElements(G.TRIANGLES,n,o.small?G.UNSIGNED_SHORT:G.UNSIGNED_INT,off*(o.small?2:4))
@@ -98,6 +98,19 @@
     }else G.drawElements(G.TRIANGLES,full?(historic?clean.length:triangles.length):(historic?histIndex.length:mainIndex.length),G.UNSIGNED_INT,0);
   }
   additions(pass,include11);
+  if(!pass&&walking&&!rail8()&&$('showB').checked&&glazedTiles14.length){
+   let blending=false;
+   for(const [x,y,r,off,n,far,,j]of glazedTiles14){
+    if(!streetVisible11(x,y,r,far)||(include11&&!include11(x,y,r)))continue;
+    const o=cityPool11.get(cityKey11[j]);if(!o)continue;
+    if(!blending){
+     G.enable(G.BLEND);G.blendFuncSeparate(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA,G.ZERO,G.ONE);
+     G.depthMask(false);G.uniform1i(loc.part,18);blending=true
+    }
+    G.bindVertexArray(o.vao);G.drawElements(G.TRIANGLES,n,o.small?G.UNSIGNED_SHORT:G.UNSIGNED_INT,off*(o.small?2:4))
+   }
+   if(blending){G.depthMask(true);G.disable(G.BLEND)}
+  }
   if(pass===0&&carCount11&&trafficDraw11.some(([i])=>clearUnits11.has(i))){
    G.enable(G.BLEND);G.blendFuncSeparate(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA,G.ZERO,G.ONE);
    G.depthMask(false);fleetGL11(true);G.depthMask(true);G.disable(G.BLEND)

@@ -121,10 +121,22 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
  let R=reflect(-V,N);
  let direct=pow(max(.0,dot(R,s.sun.xyz)),351.)*s.sky.x*(1.-s.sky.z);
  let fres=pow(1.-clamp(abs(dot(N,V)),0.,1.),3.);
- let reflected=sky(R);
+ var reflected=sky(R);
+ let sedan=v.data.y<128.;
+ if(sedan){
+   reflected=mix(vec3f(.061,.081,.096)*(.23+.77*s.sky.x),reflected,smoothstep(-.145,.22,R.z));
+   if(s.screen.w>.5&&distance(s.eye.xyz,v.w)<64.){
+    reflected=reflectedStreet11(v.w,N,R,reflected);
+   }
+ }
  let inside=1.-smoothstep(.77,1.28,distance(s.eye.xyz,v.w));
  var tint=vec3f(.042,.073,.104)+reflected*(.288+.43*fres)+vec3f(2.49,2.21,1.95)*direct;
  var a=(.305+.422*fres+.23*direct)*(1.-.651*inside);
+ if(sedan){
+  let dark=v.data.x>10.;
+  tint=vec3f(.017,.028,.036)+reflected*(.326+.52*fres)+direct*vec3f(1.61,1.47,1.22);
+  a=clamp(select(.379,.557,dark)+.38*fres+.22*direct,.0,.93)*(1.-.55*inside);
+ }
  // Accumulate droplets in pane space. The local phase follows the articulated
  // blades, so moving the camera cannot make water slide over the glass.
  if(v.data.y>=255.){
@@ -168,6 +180,30 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
   }
  }
  return Pixel(vec4f(tint,a),vec4f(0.));
+}
+// Transparent shopfront. The physical objects behind the pane already own
+// depth and normals. Tint and street reflection affect only the color target.
+@fragment fn shopGlass14(v:Out)->Pixel{
+ let p=v.w;
+ let V=normalize(s.eye.xyz-p);
+ let face=normalize(cross(dpdy(p),dpdx(p)));
+ let N=select(face,-face,dot(V,face)<0.);
+ let q=vec2f(p.x+p.y,p.z);
+ let dirt=smoothstep(.37,.84,noise(q*vec2f(11.,.64))*.62+.38*noise(q*137.));
+ let ray=reflect(-V,N);
+ let f=pow(1.-clamp(dot(N,V),0.,1.),5.);
+ let day=s.sky.x;
+ let dist=distance(p,s.eye.xyz);
+ var env=mix(vec3f(.038,.046,.053)*(.09+.91*day),sky(ray),smoothstep(-.18,.21,ray.z));
+ if(s.screen.w>.5&&dist<78.){
+  let urban=reflectedStreet11(p,N,ray,env);
+  env=mix(env,urban,.89*(1.-smoothstep(39.,78.,dist)));
+ }
+ let peak=pow(max(dot(ray,s.sun.xyz),0.),380.)*day*(1.-s.sky.z);
+ let coating=select(.115,.169,v.data.x>100.);
+ let tint=vec3f(.026,.064,.076)*(.11+.89*day)+env*vec3f(.51,.62,.66)+vec3f(3.,2.67,2.18)*peak;
+ let opacity=clamp(coating+.66*f+.042*dirt+.108*peak,.09,.87);
+ return Pixel(vec4f(tint,opacity),vec4f(0.));
 }
 @fragment fn paint(v:Out)->Pixel{
  let p=v.w;
@@ -266,6 +302,17 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
     if(d>84.&&span<.247&&a<.123){discard;}
     n=normalize(mix(n,v.norm,.648));
    }
+ }else if(part==19){
+   let nn=normalize(v.norm);
+   n=select(nn,-nn,dot(nn,nd)<0.);
+   col=v.local;
+   if(v.data.y>.001){
+    let xy=fract(v.data*4.);
+    let side=abs(xy.x-.5)+.067*smoothstep(.738,.928,xy.y);
+    let ink=(1.-smoothstep(.195,.34,side))*smoothstep(.063,.26,xy.y)*(1.-smoothstep(.806,.953,xy.y));
+    let skin=textureSampleLevel(faces15,tex,clamp(v.data,vec2f(.001),vec2f(.999))*vec2f(1.,1254./1942.),clamp(log2(max(.8,d*.573)),0.,4.)).rgb;
+    col=mix(col,skin,ink);
+   }
  }else if(part==16){
    let nn=normalize(v.norm);n=select(nn,-nn,dot(nd,nn)<.0);
    let style=i32(v.data.y+.5)%32;
@@ -281,6 +328,12 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
    let nn=normalize(v.norm);
    n=select(nn,-nn,dot(nd,nn)<.0);
    col=select(pal(k,141),pal(i32(v.data.y+.5)%32,142),k==0);
+   if(k==9||k==10){
+    let plate=i32(v.local.z+.5);
+    let offset=vec2f(f32(plate%4)*313.,1254.+86.*f32(select(plate/4,6+(plate/4)%2,k==10)));
+    let uv=(offset+vec2f(1.)+vec2f(311.,84.)*v.local.xy)/vec2f(1254.,1942.);
+    col=textureSampleLevel(faces15,tex,uv,clamp(log2(max(1.,.9*d)),.0,4.)).rgb;
+   }
  }else if(part==12){
    col=vec3f(f32((k>>16)&255),f32((k>>8)&255),f32(k&255))/255.;
  }else{

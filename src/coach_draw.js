@@ -1,6 +1,6 @@
 // Same instanced vehicle pass as the other road users. Keep aperture glass in the
 // transparent pass so shadows, pedestrians and shopfronts remain visible through it.
-const clearUnits11=new Set(['mopedGlass','coachGlass','coachDoorGlass'].map(n=>bodyMap11.get(n)));
+const clearUnits11=new Set(['mopedGlass','coachGlass','coachDoorGlass',...FLEET11.glass.map(v=>v.id)].map(n=>bodyMap11.get(n)));
 function coachDraw11(actor,machine){
  for(const [x,y,z,a,i] of coach11.boards){
   if(Math.hypot(cx-x,cy-y)<75&&visible(x,y,2))actor(x,y,z,a,1,0,0).put('coachBoard'+i,[0,0,0])

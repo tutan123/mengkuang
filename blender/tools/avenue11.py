@@ -1,5 +1,5 @@
 """Frontage orthogonal to Heling Tower. Local +Y is always the outward normal."""
-start('37b · 鹤岭大厦｜北端门市与楼顶字','221006 第 1 秒可见惠民大药房与百姓鞋园、屋顶红字、门前石雕，门窗与尺寸推演')
+start('37b · 鹤岭大厦｜正面檐口与楼顶字','221006 第 1 秒可见惠民大药房与百姓鞋园、屋顶红字、门前石雕，门窗与尺寸推演')
 def row(x):return -486.86+.06*(x+336)
 def transform(a,b,c,loc,az):
  return (loc[0]+a*cos(az)-b*sin(az),loc[1]+a*sin(az)+b*cos(az),loc[2]+c)
@@ -12,75 +12,6 @@ def board_sign(label,x,y,z,w,h,base,font,loc=(0,0,0),rot=0,sub='',corner=0):
   box(x+u*(w-.038)*.5,y+.023,z,.045,.055,h,corner or 7)
  line_sign(label,x,y+.06,z+h*(.092 if sub else .0),w*.804,h*(.482 if sub else .615),font,loc,rot,.023)
  if sub:line_sign(sub,x,y+.047,z-h*.279,w*.63,h*.124,font,loc,rot,.016,75)
-def medicine():
- # Align directly to the near corner of the street wing in 08. The assumed rear never crosses the OSM way.
- az=pi*.5+.014304
- loc=transform(29.40,10.84,0,(-335.940506,-509.600392,0),.014304)
- box(0,-1.652,11.12,18.26,2.127,11.681,63)
- for e in [-1,1]:
-  box(e*9.097,-.823,11.42,.201,1.7,11.476,14)
-  for j in range(3):box(e*9.212,-1.226,9.681+3.044*j,.109,1.596,2.137,12)
- box(0,-1.242,16.971,18.6,3.174,.238,1)
- for x in [-8.99,-5.986,-2.96,.071,3.115,6.09,9.01]:
-  box(x,.037,12.996,.29,.374,8.49,63)
-  for j in range(26):box(x,.234,9.56+j*.29,.289,.017,.015,14)
-  box(x,.20,16.94,.46,.196,.421,1)
- for h in [10.14,13.16,16.06]:
-  for j in range(6):
-   x=-7.49+3.025*j
-   box(x,.178,h,2.665,.16,2.27,pick([11,12,12,77,78]))
-   for i in range(4):
-    box(x+(i-1.5)*.869,.273,h,.051,.126,2.349,9)
-   for n in [-1.154,.394,1.15]:box(x,.29,h+n,2.701,.117,.057,9)
-   box(x,.19,h-1.256,2.8,.357,.112,61)
-  box(0,.14,h+1.307,18.39,.288,.097,63)
- for k in range(3):
-  x=-5.805+k*5.857
-  box(x,-.746,17.761,5.908,.109,1.27,74 if k!=1 else 15)
-  for sign in [-1,1]:
-   box(x,-.631,17.761+sign*.612,5.793,.08,.038,61)
-   segment((x+sign*2.694,-.83,18.306),(x+sign*2.694,-2.,17.),.033,8)
-  for i in range(4):
-   box(x+(i-1.5)*1.431,-.456,17.125,.248,.288,.102,9)
-   box(x+(i-1.5)*1.431,-.351,17.171,.216,.122,.041,22)
- board_sign('百 姓 鞋 园',-2.199,.48,8.479,6.33,1.36,16,19,loc,az)
- board_sign('皮 鞋',-6.858,.475,8.47,2.949,1.351,56,20,loc,az)
- box(4.566,.32,8.408,7.599,.129,1.352,18)
- box(4.54,.54,9.676,3.951,.218,5.755,10)
- box(4.54,.702,9.676,3.858,.136,5.63,18)
- for side in [-1,1]:
-  box(4.54+side*1.831,.821,9.676,.039,.044,5.37,19)
-  box(4.54,.821,9.676+side*2.675,3.69,.036,.047,19)
- line_sign('惠 民',4.54,.87,10.56,2.94,1.21,19,loc,az,.065)
- line_sign('大药房',4.54,.87,9.059,3.04,.918,19,loc,az,.065)
- line_sign('药品零售',4.54,.862,7.866,2.067,.299,19,loc,az,.04,72)
- for k in range(6):
-  x=-7.49+3.018*k
-  X,Y,_=transform(x,.67,0,loc,az);z=zroad(X,Y)+.057
-  top=7.82
-  for j in [-1,0,1]:
-   box(x+j*1.458,.254,(z+top)/2,.097,.165,top-z,7 if k%2 else 61)
-  for j in [-1,1]:
-   box(x+j*.715,.147,(z+top)*.5,1.335,.054,top-z,78 if k%3 else 12)
-   box(x+j*.098,.382,z+.917,.036,.066,.571,7)
-   box(x+j*.71,.242,z+.58,1.28,.095,.097,16 if k<3 else 18)
-  box(x,.217,z-.042,3.084,1.033,.142,3)
-  if k in [0,2,5]:
-   for i in range(3):
-    yy=.58;h=z+.295+.367*i
-    box(x,yy,h,2.416,.474,.044,10)
-    for j in range(10):
-     if U(0,1)<.099:continue
-     box(x+(j-4.5)*.219,yy+U(-.04,.05),h+.129,.197,.26,.209,pick([19,47,9,24,59,55,37,33,63]),rot=U(-.11,.11))
- for i in range(7):
-  x=-7.55+2.38*i
-  segment((x,.208,9.127),(x,.854,9.344),.034,8)
-  box(x,.871,9.286,.247,.223,.112,9)
-  box(x,.871,9.222,.222,.196,.016,22)
-  if i%2==0:lightmap.append([*transform(x,.84,9.091,loc,az),1,.75,.46,3.4])
- finish('大厦北端｜回角、四联窗、栏板、落地橱窗及展架',176,loc,az)
- a,b,_=transform(0,-1.19,0,loc,az);coll(a,b,18.9,3.23,az)
- refs['corner11']=['221006-1','惠民大药房 · 百姓鞋园','门头颜色和排布见航拍。建筑进深与橱窗内部为推演。']
 def tower():
  origin=(-335.940506,-509.600392,0);rot=.014304
  # Red freestanding roof letters, independently editable.
@@ -110,7 +41,7 @@ def tower():
  for x in [-8.576,8.576,-27.784,27.782]:
   for j in range(23):box(x,1.341,7.328+j*.55,.767,.012,.013,64)
  finish('鹤岭大厦｜女儿墙钢架、屋面标志、分缝及檐线',244,origin,rot)
-medicine();tower()
+tower()
 
 # Rebuild the former single nine-tent batch. Keep aerial masts and wires.
 disabled.extend([20508,72024,72336,77856,81012,84264,85812,89784,92592,97056])

@@ -28,59 +28,6 @@ function actorsDraw7(native=false){
    ring(0,0,2.06,.107,.114,2.34,.107,.114,signal7()===3?0x36cfaa:0xd84128,8,0,0,.86);
   }
  }
- if(!walking&&live7&&$('showB').checked)for(let o of people7){
-  let d=Math.hypot(o.x-cx,o.y-cy);if(d>[38,60,95][quality7])continue;
-  let i=o.i;ox=o.x;oy=o.y;oz=surface7(ox,oy)[0]+.011;c=Math.cos(o.angle);s=Math.sin(o.angle);h=.912+.031*(i%5);
-  let coat=[0x3e586d,0x8f4036,0xd4bf96,0x343c3e,0x485854,0xd1d8d1,0x785233][i%7],pants=[0x283238,0x35465c,0x4e4539][i%3],skin=[0xc69979,0xbf9270,0xd8a381][i%3],hair=0x292624;
-  shadows(.28,.182);
-  const swing=Math.sin(o.s*4.76),bounce=.025*Math.abs(swing);
-  ring(0,0,.765+bounce,.129,.165,1.14+bounce,.117,.175,coat,11,.016);
-  ring(.016,0,1.14+bounce,.117,.175,1.398+bounce,.122,.202,coat,11,.021);
-  ring(.037,0,1.398+bounce,.122,.202,1.456+bounce,.085,.082,coat,11);
-  ring(.037,0,1.45+bounce,.061,.065,1.521+bounce,.058,.062,skin);
-  const rf=d<12?20:10;
-  ring(.064,0,1.476+bounce,.045,.051,1.51+bounce,.088,.071,skin,rf,.014);
-  ring(.078,0,1.51+bounce,.088,.071,1.564+bounce,.096,.087,skin,rf,-.009);
-  ring(.069,0,1.564+bounce,.096,.087,1.63+bounce,.103,.086,skin,rf,-.006);
-  ring(.063,0,1.63+bounce,.103,.086,1.674+bounce,.087,.082,skin,rf,-.009);
-  ring(.046,0,1.642+bounce,.124,.098,1.688+bounce,.108,.093,hair,rf,-.006);
-  ring(.04,0,1.688+bounce,.108,.093,1.724+bounce,.068,.062,hair,rf,-.006);
-  ring(.034,0,1.724+bounce,.068,.062,1.738+bounce,.001,.001,hair,rf);
-  ring(-.011,0,1.516+bounce,.041,.064,1.666+bounce,.067,.096,hair,rf,-.002);
-  if(i%3===1)ring(-.034,0,1.39+bounce,.065,.101,1.633+bounce,.061,.102,hair,rf);
-  if(i%4===3) {
-   ring(.063,0,1.636+bounce,.125,.098,1.697+bounce,.111,.09,0x384152,rf);
-   ring(.132,0,1.647+bounce,.114,.101,1.659+bounce,.107,.095,0x384152,rf);
-   ring(.132,0,1.659+bounce,.108,.096,1.66+bounce,.001,.001,0x384152,rf);
-  }
-  if(d<18){
-   for(let e of [-1,1]){
-    ring(.054,e*.082,1.538+bounce,.012,.009,1.593+bounce,.018,.017,skin,9);
-    ring(.154,e*.036,1.588+bounce,.009,.014,1.597+bounce,.009,.015,0x4b3931,9);
-    ring(.153,e*.037,1.606+bounce,.012,.019,1.611+bounce,.01,.018,0x513628,9);
-    ring(.139,e*.073,1.206+bounce,.012,.041,1.264+bounce,.012,.043,coat,7);
-    ring(.042,e*.074,1.415+bounce,.08,.029,1.458+bounce,.055,.027,coat,8,-.017);
-    ring(.008,e*.125,.808+bounce,.088,.047,.967+bounce,.064,.046,coat,7);
-    if(i%3===2)ring(.126,e*.126,1.007+bounce,.015,.026,1.414+bounce,.019,.029,0x4d4036,6,-.061);
-   }
-   ring(.163,0,1.548+bounce,.017,.016,1.591+bounce,.009,.009,skin,9,.001);
-   ring(.161,0,1.526+bounce,.006,.022,1.531+bounce,.006,.023,0x995f53,9);
-   for(let j=0;j<6;j++)ring(.15,0,.946+.076*j+bounce,.006,.008,.955+.076*j+bounce,.007,.008,0x877d67,6);
-   ring(0,0,.812+bounce,.14,.173,.841+bounce,.139,.171,0x393636,11);
-  }
-  if(i%3===2)ring(-.137,0,.968+bounce,.079,.162,1.34+bounce,.081,.13,0x53483b);
-  for(let e of [-1,1]){
-   let a=e*swing*.257,b=Math.max(0,-e*Math.cos(o.s*4.76))*.092;
-   ring(a+.062,e*.104,b,.125,.058,.084+b,.102,.058,i%2?0x262b29:0xc7b8a1,7);
-   ring(a,e*.104,.067+b,.052,.059,.438+b,.075,.074,pants,8,-a*.45+.062);
-   ring(a*.55+.062,e*.104,.438+b,.075,.074,.81+bounce,.11,.083,pants,8,-a*.55-.062);
-   ring(.019,e*.191,1.41+bounce,.041,.039,1.356+bounce,.081,.076,coat,10,-.019);
-   ring(0,e*.191,1.356+bounce,.081,.076,1.1+bounce,.065,.052,coat,10,-a*.49,e*.01);
-   ring(a+.062,e*.104,b,.13,.064,.022+b,.13,.064,0x383537,9);
-   ring(-a*.49,e*.201,1.1+bounce,.065,.052,.878+bounce,.044,.043,i%2?coat:skin,7,-a*.42+.055);
-   ring(-a*.91+.055,e*.201,.878+bounce,.039,.042,.777+bounce,.028,.029,skin);
-  }
- }
  // Roadside cycle racks use the same instance batches as the courtyards.
  if(kick11.state)n=ballDraw11(arr7,n);
  if(hoops11.phase)n=hoopDraw11(arr7,n);
@@ -136,7 +83,7 @@ function playerKeeper11(actor){
  const {put,limb}=actor(x,y,22.977+k.dive*.289,k.axis+PI,1.021,8,0);
  const z=.782+.022*Math.sin(k.touch*6.73)+k.dive*.098;
  const hip=[0,0,z],axis=compose11(roll11(k.lean*.605),pitch11(.254)),torso=a=>plus11(hip,rotate11(axis,a));
- put('keeperTop',hip,axis);put('face',torso([.031,0,.596]),pitch11(-.074));put('hair',torso([.031,0,.596]),pitch11(-.074));
+ put('keeperTop',hip,axis);put('mh15_keeper',torso([.031,0,.596]),pitch11(-.074));
  for(let e of [-1,1]){
    const pelvis=plus11(hip,[0,.095*e,0]),h=[-.071,.323*e+k.lean*.27,.083+.181*k.dive];
    const knee=joint11(pelvis,h,.433,.432,[1,e*.39,.0]);

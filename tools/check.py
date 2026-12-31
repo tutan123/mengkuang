@@ -20,11 +20,19 @@ for path,count in zip(pairs,[12,14,4]):
   raw=base64.b64decode(url,validate=True)
   assert raw.startswith(b'\xff\xd8') or raw[8:12]==b'WEBP',path
 import gzip,struct
-assert 'assets/ride13.js?' in html
+for asset in ('ride13', 'street15', 'vehicles'):
+ assert 'assets/'+asset+'.js?v=' in html,asset
+ # A local preview can succeed while the public checkout lacks an ignored bundle.
+ if (R/'.git').exists():
+  assert subprocess.run(['git','check-ignore','-q','--no-index','assets/'+asset+'.js'],cwd=R).returncode==1,asset
 def mesh_json(file):
  s=read(file)
  return json.JSONDecoder().raw_decode(s[s.index('{'):])[0]
 ride=mesh_json('assets/ride13.js')
+street=mesh_json('assets/street15.js')
+assert len(street['motion'])==9
+assert len([m for m in street['units'] if 0<=m.get('skin',-1)<9])==27
+assert all((R/p).is_file() for p in json.loads(read('src/home11.json')))
 assert len(mesh_json('assets/people.js')['colors'])==100
 limit=100+len(ride['colors'])
 assert limit<=256 and len(ride['units'])==25

@@ -26,7 +26,7 @@
  let groundPlane=slab&&upSat>.78;
  var pond=.0;
  var damp=.0;
- if(close>.0&&part!=16&&part!=15&&!(green||glass||pool||ad||enamel||(part==17&&k==148))&&(part!=12||v.data.y<.0)){
+ if(close>.0&&part!=19&&part!=16&&part!=15&&!(green||glass||pool||ad||enamel||(part==17&&k==148))&&(part!=12||v.data.y<.0)){
   let brick=(part==17&&(k==42||k==43||(k>=117&&k<=120)||(k>=179&&k<=182)))||(part==10&&(k==70||k==139||k==207))||((part==1||part==14)&&!slab&&col.r>col.g*1.2&&col.r<.81);
   let worn=(part==1&&k%5==1)||(part==14&&k>=128&&k%3==1)||part==4;
   var layer=select(select(5,select(2,4,worn),!slab),3,brick);

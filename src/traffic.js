@@ -87,7 +87,7 @@ function makeTraffic11(){
  coachBuild11();traffic7=[];
  function add(r,m,speed){
   const i=traffic7.length;
-  const car={i,route11:r,speed,v:speed*.716,m,dist:i*.31,brake:false,turn:0,body:[0,1,2,3,0,2,0,1,0,3,1,0,1][i%13],color:[1,0,2,3,0,6,4,7,0,5,1,2][i%12]};
+  const car={i,route11:r,speed,v:speed*.716,m,dist:i*.31,brake:false,turn:0,body:[0,1,2,3,4,2,5,1,0,3,1,6,1][i%13],color:[1,0,2,3,0,6,4,7,0,5,1,2][i%12]};
   snapLane11(car);traffic7.push(car)
  }
  for(let [i,[x,r]]of [[-392,0],[-346,0],[-313,0],[-299,1],[-352,1],[-563,0],[-604,1],[-524,1],[-475,0],[-411,1],[-243,1],[-163,0],[-639,0],[-222,0],[-182,1]].entries()){
@@ -185,7 +185,8 @@ function hitsCar11(x,y,padding){
   const u=x-c.x,v=y-c.y;
   if(Math.abs(u)>4.41||Math.abs(v)>4.41)continue;
   const a=Math.cos(c.angle),b=Math.sin(c.angle);
-  if(Math.abs(u*a+v*b)<(c.body===2?2.071:2.333)+padding&&Math.abs(v*a-u*b)<.94+padding)return true
+  const shape=FLEET11.units[3*c.body];
+  if(Math.abs(u*a+v*b)<shape.length*.5+.049+padding&&Math.abs(v*a-u*b)<shape.width*.5+.023+padding)return true
  }
  return false
 }

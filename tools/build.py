@@ -8,7 +8,7 @@ def publish(p,s):
  tmp=dst.with_suffix(dst.suffix+'.building')
  tmp.write_text(s,encoding='utf8')
  tmp.replace(dst)
-modules='third_party/mh_quality third_party/mh_hoopPhysics main sun optics shaders visibility scene stream garden fleet skeleton coach_draw trains actors contact device render controls boot gis places drone collision traffic coach city input ride motion archive navigation sidewalks relief chart mini13 instruments icons rails audio travel excursion notebook compare basketball athletics deck'.split()
+modules='third_party/mh_quality third_party/mh_hoopPhysics main sun optics shaders visibility scene stream garden fleet people15 skeleton coach_draw trains actors contact device render controls boot gis places drone collision traffic coach city input ride motion archive navigation sidewalks relief chart mini13 instruments icons rails audio travel excursion notebook compare basketball athletics deck'.split()
 # Reference stills may be restored locally by stem. They are never bundled.
 pictures={p.stem:'sources/'+p.name for p in sorted((R/'sources').glob('*.jpg'))}
 (R/'map').mkdir(exist_ok=True)

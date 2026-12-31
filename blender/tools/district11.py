@@ -175,7 +175,7 @@ def save():
    unique,back=np.unique(keys.ravel(),return_inverse=True)
    V=np.column_stack([pts[unique//256],unique%256]).astype('<f4')
   a,b=V[:,:2].min(0),V[:,:2].max(0);x,y=(a+b)*.5
-  ranges.append([round(float(x),3),round(float(y),3),round(float(np.linalg.norm(a-b))*.5+1,2),tally,len(back),ob['显示半径'],3 if ob.users_collection[0].name.startswith('43h') else 2 if ob.users_collection[0].name.startswith('43a') else int(ob.users_collection[0].name.startswith('42'))])
+  ranges.append([round(float(x),3),round(float(y),3),round(float(np.linalg.norm(a-b))*.5+1,2),tally,len(back),ob['显示半径'],4 if ob.users_collection[0].name.startswith('49z') else 3 if ob.users_collection[0].name.startswith('43h') else 2 if ob.users_collection[0].name.startswith('43a') else int(ob.users_collection[0].name.startswith('42'))])
   verts.append(V);inds.append((back+vertexBase).astype('<u4'))
   tally+=len(back);vertexBase+=len(V);q.to_mesh_clear()
  pack=lambda a:base64.b64encode(gzip.compress(a.tobytes(),compresslevel=5,mtime=0)).decode()
@@ -193,7 +193,7 @@ def runpartial(file,startAt,end):
  exec(compile(src[i:j],file+'.py','exec'),globals())
 if packname not in [None,'core']:
  root.name='47 · '+PACKS[packname][0]
- runpartial('avenue11','def transform(','def medicine(')
+ runpartial('avenue11','def transform(','def tower(')
  runpartial('factory11',None,'def factory_front(')
  runpartial('quarter11',None,None);retired11.clear()
  runpartial('square11','def blockmass11(','def oldcap11(')

@@ -268,6 +268,9 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
  const sixMesh=vao(v6,4,f6);
 
  const streetTiles11=DISTRICT11.ranges;
+ // The clear storefront panes have no shadow or picking pass. They share their
+ // block's residency with the jambs and the goods behind them.
+ const glazedTiles14=streetTiles11.filter(row=>row[6]===4);
  // Save the survey's 14453 packed top heights and storey counts before inserting
  // vehicle body and clothing swatches in rows 141 through 143.
  pal.copyWithin(198*1024,140*1024,197*1024);

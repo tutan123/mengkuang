@@ -32,7 +32,7 @@
    let footprint=mix(.891,1.,smoothstep(.21,1.8,h.y-h.x));
    let exposure=mix(1.,.11,smoothstep(1.16,23.,z));
    skyOcclusion11=support11*exposure*clamp(h.w*footprint,0.,.923);
-   if(!slab&&part!=15&&part!=16&&part!=12&&part!=5){
+   if(!slab&&part!=19&&part!=15&&part!=16&&part!=12&&part!=5){
     falloff11=(1.-smoothstep(.05,1.613,z))*support11;
    }
    let far=max(abs(uvw.x),abs(uvw.y));
@@ -60,6 +60,22 @@
   let sunBack=pow(clamp(dot(-V,L),0.,1.),4.);
   color*=vec3f(.914,.948,.997)*(.77+.23*lift);
   color+=albedo*direct*vec3f(.76,.652,.263)*(.139+.327*sunBack)*(.5+.5*shadow);
+ }
+ if(part==19&&d<14.){
+  // A soft wrap for the face, a grazing thread sheen on fabric. The atlas
+  // is already in display space and needs no stucco albedo or relief.
+  let portrait=v.data.y>.001;
+  let rim=pow(clamp(1.-NoV,0.,1.),3.);
+  if(portrait||v.data.y< -3.65){
+   let wrap=clamp((dot(n,L)+.31)/1.31,.0,1.);
+   color+=albedo*(lightDir*vec3f(1.,.653,.457)*.447*(wrap-NoL)+ambient*.124);
+   if(portrait){color+=vec3f(.021,.016,.014)*lightDir*pow(max(0.,dot(n,normalize(V+L))),37.);}
+  }else{
+   let close15=1.-smoothstep(1.5,4.7,d);
+   let seam=.023*(noise(v.data*121.)-.5)*close15;
+   color*=1.+seam-.073*rain;
+   color+=ambient*(.024+.058*albedo)*rim;
+  }
  }
  let coated12=roofSteel||galvanized||ironRust;
  if(glass||enamel||pool||iron||coated12||damp>.0){

@@ -16,7 +16,7 @@ function carPatch11(x,y,a,body,moving,lit,stop){
  patch11(x,y,a,len*1.345,width*1.721,.535,.32);
  patch11(x,y,a,len*1.062,width*1.081,.525,.58);
  for(let dir of [-1,1])for(let side of [-1,1]){
-  const u=info.axle*dir,v=(width-.123)*side;
+  const u=info.axle*dir+info.bias,v=info.track*side;
   patch11(x+u*c-v*s,y+u*s+v*c,a,.56,.325,.62,.11)
  }
  if(!moving||!lit)return;
@@ -54,6 +54,7 @@ function buildSheet11(){
    patch11(x,y,a,1.28,.638,.522,.14);
    for(const u of [-.697,.748])patch11(x+u*Math.cos(a),y+u*Math.sin(a),a,.29,.171,.872,.27)
   }
+  for(const f of shadeDoves15)patch11(f.x,f.y,f.a,.183,.096,.671,.19);
   if(live7)for(let p of people7)footPatch11(p.x,p.y,p.angle,p.s);
   if(free7()&&!drive11.active&&rig11.frame){
    let f=rig11.frame;

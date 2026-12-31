@@ -12,6 +12,7 @@ PACKS={
  'square':('老广场 · 球场与集市','northface11 ballcourts11 covered11 stalls11 daystalls11 treesQ11 eastQ11'),
  'works':('合力 · 焦化厂','coking11 bunkers11 wharf11 worksentry11 slag11'),
  'club':('矿区 · 机关与食堂','minehall11 canteen11'),
+ 'arcade':('鹤岭大厦 · 药房与沿街橱窗','arcade14'),
  'market':('锰矿 · 老街菜场','rainmarket11 booth11'),
 }
 def combine():

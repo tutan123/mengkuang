@@ -57,22 +57,11 @@ def tuck11(x,y,sz):
  return True
 def putseat11(x,y,a,s=1.):
  z=zroad(x,y)
- mark=len(v)
- # Fastened slats, joints and two return legs.
- for side in [-1,1]:
-  u=side*.717*s
-  for d in [-1,1]:
-   X,Y=coords11(u,d*.174,(x,y,0),a);q=zroad(X,Y)-z
-   if q>.336:q=.308
-   box(u,.174*d,(.4+q)*.5-.036,.083,.081,.49-q,8)
-  box(u,0,.381,.081,.491,.083,8)
-  segment((u,-.176,.352),(u,-.29,.853),.033,9)
- for j in range(5):
-  box(0,(j-2)*.099,.441,1.92*s,.085,.05,pick([31,89,58]))
- for j in range(3):
-  box(0,-.224-j*.024,.592+.119*j,1.87*s,.044,.092,89)
-  for side in [-.717,.717]:segment((side*s,-.221-j*.024,.592+.119*j),(side*s,-.196-j*.024,.592+.119*j),.012,7,5)
- to_site11(mark,(x,y,z),a);coll(x,y,1.921*s,.547,a)
+ # Preserve the five existing colour draws so unrelated layout seeds remain identical.
+ slats=[pick([31,89,58])for _ in range(5)]
+ kind=['fair','seven','dot','seven','fair'][len(chairs11)%5]
+ install15(x,y,z,a,1.92*s,kind,slats+[89,89,89,89])
+ coll(x,y,1.921*s,.547,a)
  protect11('bench',[solids[-1]]);chairs11.append([x,y,z,a])
 def yardlight11(x,y,a):
  z=zroad(x,y)-.02;mark=len(v)
@@ -86,16 +75,9 @@ def yardlight11(x,y,a):
  to_site11(mark,(x,y,z),a);coll(x,y,.13,.13,a)
  lightmap.append([*transform(0,.416,3.481,(x,y,z),a),.729,.618,.398,5.131])
 def rubbish11(x,y,a):
- mark=len(v)
- for i in range(2):
-  m=[18,26][i];u=(i-.5)*.616
-  for n in [-1,1]:segment((u+.211*n-.026,-.176,.103),(u+.211*n+.026,-.176,.103),.094,41,10)
-  box(u,0,.514,.497,.481,.783,m)
-  box(u,0,.898,.528,.52,.055,9)
-  box(u,-.065,.946,.524,.596,.051,m)
-  box(u,.041,.348,.541,.491,.05,m)
-  box(u,.247,.638,.176,.032,.179,10)
- to_site11(mark,(x,y,zroad(x,y)),a)
+ for side,name in [(-1,'green'),(1,'blue')]:
+  X,Y=coords11(side*.308,0,(x,y,0),a)
+  fixture15(name,(X,Y,zroad(X,Y)-.018),a,(.851,.851,1.))
  coll(x,y,1.163,.568,a);protect11('bins',[solids[-1]])
 def weatherbox11(x,y,a,w=2.18):
  mark=len(v)

@@ -39,18 +39,9 @@ def rail11(a,b,h=.99,k=84,studs=3):
   r=.032 if not j%studs else .012
   A=x+(u-x)*q;B=y+(w-y)*q;H=z+(t-z)*q
   box(A,B,H+h*.5,2*r,2*r,h+.034,k)
+exec((R/'tools/furniture15.py').read_text(encoding='utf-8'))
 def bench11(x,y,z,a):
- def place(t,d,h,w,v,b,k):
-  r,s,c=transform(t,d,h,(x,y,z),a)
-  box(r,s,c,w,v,b,k,rot=a)
- for side in [-1,1]:
-  for e in [-1,1]:place(side*.71,e*.185,.218,.074,.082,.433,8)
-  place(side*.708,0,.41,.082,.567,.056,8)
-  place(side*.71,.255,.66,.057,.057,.54,8)
-  place(side*.764,.03,.666,.052,.537,.067,8)
-  place(side*.764,-.191,.56,.049,.051,.21,8)
- for j in range(5):place(0,(j-2)*.102,.453,1.84,.087,.041,89 if j!=2 else 31)
- for j in range(3):place(0,.211,.644+j*.108,1.84,.049,.094,89)
+ install15(x,y,z,a+pi,1.84,'fair',[89,89,31,89,89,89],False)
  barrier11(x,y,1.83,.518,a)
 def p_light(x,y,z,h=5):
  box(x,y,z+.147,.526,.526,.291,3);box(x,y,z+.522,.344,.344,.579,7)
