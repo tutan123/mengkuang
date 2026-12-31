@@ -58,7 +58,7 @@ function start10(bike,motor=false){
  }
  if(!free7())return;
  rig11.bearing=rig11.facing=heading;
- ride10.motor=!!(bike&&motor);ride10.bike=bike;ride10.steer=0;ride10.v=0;ride10.phase=0;
+ ride10.pull13=0;ride10.motor=!!(bike&&motor);ride10.bike=bike;ride10.steer=0;ride10.v=0;ride10.phase=0;
  cz=surface7(cx,cy)[0]+(ride10.motor?1.502:bike?1.43:1.66);
  if(bike){elev=ride10.motor?.231:.155;if(spot6==='row10'&&ride10.odometer<.1)heading=.060;}else if(spot6==='standTop11')elev=.167;else if(spot6==='gStone11')elev=.239;else if(spot6==='bus11')elev=.137;else elev=Math.min(.08,elev);
  $('switch10').textContent=bike?'下车 B':'骑车 B';
@@ -138,6 +138,7 @@ function rideTick10(dt){
   rig11.step=mix11(rig11.step,Math.min(1,r.v),13.77,dt);
   if(d<.0001&&rig11.step>.001)redraw();
  }else{
+  r.pull13=mix11(r.pull13||0,r.brake||f<0?1:0,21,dt);
   rig11.lean=mix11(rig11.lean,r.steer*clamp(r.v/6,0,1),7.9,dt);
   if(f>.12&&d>.0)rig11.spin+=d*1.188;
  }

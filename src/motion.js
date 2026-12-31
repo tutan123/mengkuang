@@ -161,7 +161,7 @@ function beginCamera11(){
   cx+=dx*reach;cy+=dy*reach;
   if(kick11.state){cx+=.714*Math.sin(aim);cy-=.714*Math.cos(aim)}
   cz=Math.max(height+dz*reach,surface7(cx,cy)[0]+.35);
-  elev=r.tilt+(auto?-.027:ride10.motor?.014:-.038);
+  elev=r.tilt+(auto?-.027:ride10.motor?.014:bike?Math.atan2(.36,Math.max(1.7,reach)):-.038);
   r.frame.hidden=reach<(auto?2.382:bike?1.196:.575);
   if(auto)drive11.visible=!r.frame.hidden;
   if(r.frame.hidden){cx=original[0];cy=original[1];cz=original[2]+r.air+travel;elev=original[4]}
@@ -173,9 +173,9 @@ function beginCamera11(){
    cy-=.108*Math.sin(face)-.063*r.lean*Math.cos(face);
    cz-=.061
   }else if(bike){
-   cx-=.015*Math.cos(face)+.043*r.lean*Math.sin(face);
-   cy-=.015*Math.sin(face)-.043*r.lean*Math.cos(face);
-   cz-=.027
+   cx-=.094*Math.cos(face)+.097*r.lean*Math.sin(face);
+   cy-=.094*Math.sin(face)-.097*r.lean*Math.cos(face);
+   cz+=.059
   }
   elev-=slope*.73
  }

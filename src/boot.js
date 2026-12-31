@@ -46,6 +46,9 @@ async function main(){
   const a=new Float32Array(v.length);for(let j=0;j<v.length;j++)a[j]=v[j]/23800;
   m.v=m.i='';return [a,i instanceof Uint32Array?i:new Uint32Array(i)]
  }));
+ if(PEOPLE11.colors.length!==100||MHRide13.colors.length>156)throw Error('骑行材质表版本不匹配');
+ PEOPLE11.colors.push(...MHRide13.colors);
+ PEOPLE11.units.push(...MHRide13.units);
  const vehicles=await Promise.all([...FLEET11.units,...PEOPLE11.units].map(async m=>{
    const [v,i]=await Promise.all([unpack(m.v,Int16Array),unpack(m.i,Uint32Array)]);
    m.v=m.i='';const a=new Float32Array(v.length),metric=m.scale||8000;
@@ -53,6 +56,7 @@ async function main(){
     a[j]=v[j]/metric;a[j+1]=v[j+1]/metric;a[j+2]=v[j+2]/metric;
     a[j+3]=v[j+6];a[j+4]=v[j+7];a[j+5]=v[j+3]/30000;a[j+6]=v[j+4]/30000;a[j+7]=v[j+5]/30000;
    }
+   if(m.flex)for(const [k,delta]of m.flex)a[k*8+4]=delta;
    return [a,i]
  }));
  loadBox.textContent='正在准备街景与光照…';

@@ -5,6 +5,7 @@ instruments11.screen.width=640;instruments11.screen.height=400;
 instruments11.map.width=instruments11.map.height=896;
 function instrumentUpdate11(){
  const d=drive11,r=rig11.frame,screen=instruments11;
+ if(r&&ride10.bike&&!ride10.motor){cycleScreen13(r,screen);return}
  const motor=ride10.motor&&!rig11.third;
  if(!r||!motor&&(!d.active||d.visible))return;
  const x=r.x,y=r.y,angle=motor?r.face:d.angle,t=performance.now();
@@ -70,4 +71,103 @@ function instrumentUpdate11(){
  label(speed,105,196,113,ink,550);label('km/h',106,234,25,sub,560);
  square(37,264,141,8,5,'#496369');square(37,264,Math.max(9,Math.min(62,speed)/62*141),8,4,aqua);
  label('鹤 岭 镇',109,332,31,aqua,620);label('XIANGMENG',110,368,18,sub,650)
+}
+
+// The handset and the bike's computer share the existing 640 x 400 dashboard.
+// Left 384 pixels are the cycle display, right 188 the portrait map.
+function cycleScreen13(f,s){
+ const {x,y,face}=f,now=performance.now(),speed=Math.min(99,Math.round(Math.abs(ride10.v)*3.6));
+ const nav=nav11,goal=nav.target,night=itsSun11().Z<.091;
+ const key=['cycle',speed,Math.round(x),Math.round(y),Math.round(face*64),goal?.id,nav.cursor,Math.floor(minutes7),night,ride10.brake,movingMap13.stats.zoom,nav.arrived,nav.gaps?.length,$('slivers').checked].join('/');
+ if(s.key===key||s.key.startsWith('cycle/')&&now-s.time<(rig11.third?250:80)&&last7!==Infinity)return;
+ s.key=key;s.time=now;s.epoch++;
+ const c=s.screen.getContext('2d',{alpha:false});
+ c.fillStyle='#0d1a20';c.fillRect(0,0,640,400);
+ const label=(text,x,y,size,color,weight=600)=>{
+  c.fillStyle=color;c.font=weight+' '+size+'px "Bahnschrift","Microsoft YaHei UI",sans-serif';
+  c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y)
+ };
+ function panel(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+ const digits=[63,6,91,79,102,109,125,7,127,111];
+ for(let j=0;j<2;j++){
+  const mask=digits[j?speed%10:Math.floor(speed/10)];
+  c.save();c.translate(125+j*130,181);c.transform(1,0,-.064,1,0,0);
+  for(const [i,[a,b,angle]] of [[0,-89,0],[49,-44,1],[49,44,1],[0,89,0],[-49,44,1],[-49,-44,1],[0,0,0]].entries()){
+   c.save();c.translate(a,b);c.rotate(angle*PI/2);
+   c.fillStyle=(mask>>i)&1?'#daffff':'#1c343d';c.beginPath();
+   const l=angle?41:47;
+   for(const [u,v]of [[-l,0],[-l+11,-12],[l-11,-12],[l,0],[l-11,12],[-l+11,12]])c.lineTo(u,v);
+   c.closePath();c.fill();c.restore()
+  }
+  c.restore()
+ }
+ label('KM/H',192,43,30,'#9adcd4');
+ for(let i=0;i<5;i++)panel(71+i*50,328,41,26,5,ride10.brake?'#ff9863':i<Math.max(1,speed/5)?'#5aefb6':'#294945');
+ const scale=1.45*1.38**movingMap13.stats.zoom,center=543;
+ if(!s.cyclePlate||s.bScale!==scale||Math.hypot(x-s.bx,y-s.by)*scale>113||s.bSlivers!==$('slivers').checked){
+  s.cyclePlate??=new OffscreenCanvas(768,768);
+  chartBase11(s.cyclePlate.getContext('2d'),x,y,768,768,scale,false);
+  s.bx=x;s.by=y;s.bScale=scale;s.bSlivers=$('slivers').checked
+ }
+ c.save();c.beginPath();c.rect(448,0,192,400);c.clip();
+ c.translate(center,243);c.rotate(face);c.translate((y-s.by)*scale,(x-s.bx)*scale);
+ c.drawImage(s.cyclePlate,-384,-384);
+ if(goal&&nav.path.length>1&&!nav.arrived){
+  c.lineCap='round';c.lineJoin='round';
+  for(const gap of [false,true]){
+   if(gap&&!nav.gaps.length)break;
+   c.beginPath();c.setLineDash(gap?[5,14]:[]);let contiguous=false;
+   for(let j=nav.cursor;j<nav.path.length-1;j++){
+    if(nav.gaps.includes(j)!==gap){contiguous=false;continue}
+    const [a,b]=nav.path[j+1];
+    if(!contiguous){
+     const [u,v]=j===nav.cursor?[x,y]:nav.path[j];
+     c.moveTo((s.by-v)*scale,(s.bx-u)*scale)
+    }
+    c.lineTo((s.by-b)*scale,(s.bx-a)*scale);contiguous=true
+   }
+   c.strokeStyle='#0c2331';c.lineWidth=18;c.stroke();
+   c.strokeStyle=gap?'#ffcb78':'#51defb';c.lineWidth=10;c.stroke()
+  }
+ }
+ c.restore();
+ panel(449,0,191,73,9,night?'#12473e':'#116957');
+ label((goal?.title||nearestPlace11(x,y)[0]?.title||'鹤岭镇').slice(0,6),center,41,25,'#f3ffef');
+ c.beginPath();c.moveTo(center,215);c.lineTo(center+22,263);c.lineTo(center,254);c.lineTo(center-22,263);c.closePath();
+ c.fillStyle='#18e8d3';c.strokeStyle='#fff';c.lineWidth=5;c.fill();c.stroke();
+ panel(451,336,187,64,9,'#11242c');
+ const hr=Math.floor(minutes7/60)%24,min=Math.floor(minutes7)%60;
+ label(goal?meters11(nav.distance):[hr,min].map(n=>String(n).padStart(2,'0')).join(':'),center,365,30,'#e1fff7')
+}
+
+// Hit-test the displayed 3D controls only on a short tap, using the last frame's
+// rigid transform and camera including handlebar turns, lean, slopes and zoom.
+function cycleControls13(){
+ const eye=rig11.frame?.cockpit13;
+ if(!eye||!walking||rig11.third||!ride10.bike||ride10.motor||drive11.active)return [];
+ const [bar,phone,x,y,z,co,si,ce,se,lens]=eye,rect=canvas.getBoundingClientRect();
+ const focal=Math.max(1.12*rect.height,lens*rect.width)*.5;
+ const hits=[];
+ function hit(id,m,a,b,c,w,h){
+  if(!m?.length)return;
+  const dx=m[0]+m[4]*a+m[8]*b+m[12]*c-x,dy=m[1]+m[5]*a+m[9]*b+m[13]*c-y,dz=m[2]+m[6]*a+m[10]*b+m[14]*c-z;
+  const u=co*dx+si*dy,depth=u*ce-dz*se;
+  if(depth<.09)return;
+  const s=focal/depth;
+  hits.push({id,x:rect.left+.5*rect.width+s*(dx*si-dy*co),y:rect.top+.5*rect.height-s*(u*se+dz*ce),w:Math.max(11,w*s),h:Math.max(11,h*s)})
+ }
+ hit('map',phone,0,0,.004,.045,.079);
+ hit('bell',bar,.033,-.095,1.164,.038,.036);
+ for(const side of [1,-1])hit(side>0?'+':'-',bar,-.010,.021+side*.016,1.169,.016,.015);
+ return hits
+}
+function tapCycle13(x,y){
+ let item=null,best=Infinity;
+ for(const h of cycleControls13()){
+  const dx=Math.abs(h.x-x),dy=Math.abs(h.y-y);
+  if(dx<=h.w&&dy<=h.h&&dx+dy<best){best=dx+dy;item=h.id}
+ }
+ if(item==='map')openAtlas11();
+ else if(item==='bell')bell11();
+ else if(item){movingMap13.command(item);redraw(true)}
 }

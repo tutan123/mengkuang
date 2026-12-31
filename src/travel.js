@@ -102,7 +102,7 @@ function openSurvey11(t){
 }
 function setupTravel11(){
  bindChart11();
- for(let k of ['mini11','insignia11','choose11'])$(k).onclick=openAtlas11;
+ for(let k of ['mini-open','insignia11','choose11'])$(k).onclick=openAtlas11;
  $('exitMap11').onclick=()=>$('atlas11').close();
  $('locate11').onclick=()=>centerChart11(cx,cy,Math.max(atlas11.factor,.942));
  $('larger11').onclick=()=>chartZoom11(1.61);

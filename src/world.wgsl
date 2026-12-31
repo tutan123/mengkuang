@@ -180,6 +180,14 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
  let span=max(length(dpdx(p)),length(dpdy(p)));
  if(d>1495.){discard;}
 
+ if(part==16&&(k==101||k==102)){
+   let dial=vec2f((.5+(.021-v.local.y)/.064)*.6,.5-(dot(v.local.xz-vec2f(.028,1.179),vec2f(.9297765,.3681246))-.007)/.060);
+   let uv=select(dial,vec2f(.849-.290*v.local.y/.068,.5-.982*v.local.x/.1432),k==102);
+   let led=textureSampleLevel(dash11,tex,clamp(uv,vec2f(.002),vec2f(.998)),0.).rgb;
+   let glare=.012+.084*pow(1.-clamp(abs(dot(nd,V)),0.,1.),4.);
+   let reflection=sky(reflect(-V,nd));
+   return Pixel(vec4f(pow(led,vec3f(1.91))*mix(.54,1.36,s.sky.x)+reflection*glare,0.),vec4f(nd*.5+.5,.18));
+ }
  if(part==16&&k==78&&abs(v.local.y)>.301&&v.data.y>95.&&s.j.z>=0.){
    let corner=sign(v.local.y);
    let uv=vec2f(.5+corner*.247+(v.local.y-.404*corner)*2.74,.502-(v.local.z-1.173)*9.16);
@@ -262,6 +270,7 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
    let nn=normalize(v.norm);n=select(nn,-nn,dot(nd,nn)<.0);
    let style=i32(v.data.y+.5)%32;
    col=pal(k,143);
+   if(k==100&&style>0){col=mix(col,pal(46+style%12,143),.78);}
    if(k==9&&v.data.y>95.){col=vec3f(.139,.177,.228);}
    if(style>0&&k==0){col=pal(46+style,143);}
    if(style>0&&k==1){col=pal(46+style,143)*.77;}

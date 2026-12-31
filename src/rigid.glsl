@@ -1,7 +1,17 @@
  if(part==15&&carControls.w>.5){
    mat3 axes=mat3(carGrade.xyz,carWheel.xyz,carControls.xyz);
-   p=carOffset.xyz+axes*p;normalT=normalize(axes*vehicleNormal);
-   data=vec2(ext.x,4096.+carOffset.w+32.*carGrade.w);
+   vec3 localN=vehicleNormal;
+   if(ext.x>=100.&&abs(ext.y)>255.){
+    uint bits=uint(abs(ext.y));
+    vec3 dp=vec3(uvec3(bits,bits>>8u,bits>>16u)&uvec3(255u))-128.;
+    p+=.001*dp*(ext.y<0.?carWheel.w:carGrade.w);
+   }
+   if(ext.x>=100.&&ext.y==45.){
+    mat2 bend=rot11((1.-carGrade.w)*smoothstep(-.139,.219,p.x)*.258);
+    p.xy=vec2(.323,0.)+bend*(p.xy-vec2(.323,0.));localN.xy=bend*localN.xy;
+   }
+   p=carOffset.xyz+axes*p;normalT=normalize(axes*localN);
+   data=vec2(ext.x,4096.+carOffset.w+(ext.x<100.?32.*carGrade.w:0.));
  }else if(part==15){
   vec3 n=vehicleNormal;
   int id=int(ext.y+.5);

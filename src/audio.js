@@ -57,6 +57,7 @@ function tap11(hz,d,vol,when=0){
  n.connect(f).connect(g).connect(a.out);n.start(t,3*Math.random());n.stop(t+d+.006)
 }
 async function bell11(){
+ if(ride10.bike&&!ride10.motor)ride10.bell13=performance.now();
  if(!audio11.on)await startSound11(true);
  const c=audio11.ctx,t=c.currentTime;
  if(t<audio11.ring)return;

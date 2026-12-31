@@ -126,7 +126,7 @@
     try{wg7.draw(dirty)}catch(e){failGPU7(e);doGPU=active7=false;dirty=true}
    }
    if(!doGPU){
-    if((drive11.active&&!drive11.visible||ride10.motor&&!rig11.third)&&instrumentEpochGL11!==instruments11.epoch){
+    if((drive11.active&&!drive11.visible||ride10.bike)&&instrumentEpochGL11!==instruments11.epoch){
      G.activeTexture(G.TEXTURE8);G.bindTexture(tex,consoleGL11);
      G.texSubImage2D(tex,0,0,0,G.RGBA,G.UNSIGNED_BYTE,instruments11.screen);
      instrumentEpochGL11=instruments11.epoch;G.activeTexture(G.TEXTURE0)

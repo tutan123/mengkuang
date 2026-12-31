@@ -591,8 +591,18 @@ void main(){
  }
  if(part==15&&carControls.w>.5){
    mat3 axes=mat3(carGrade.xyz,carWheel.xyz,carControls.xyz);
-   p=carOffset.xyz+axes*p;normalT=normalize(axes*vehicleNormal);
-   data=vec2(ext.x,4096.+carOffset.w+32.*carGrade.w);
+   vec3 localN=vehicleNormal;
+   if(ext.x>=100.&&abs(ext.y)>255.){
+    uint bits=uint(abs(ext.y));
+    vec3 dp=vec3(uvec3(bits,bits>>8u,bits>>16u)&uvec3(255u))-128.;
+    p+=.001*dp*(ext.y<0.?carWheel.w:carGrade.w);
+   }
+   if(ext.x>=100.&&ext.y==45.){
+    mat2 bend=rot11((1.-carGrade.w)*smoothstep(-.139,.219,p.x)*.258);
+    p.xy=vec2(.323,0.)+bend*(p.xy-vec2(.323,0.));localN.xy=bend*localN.xy;
+   }
+   p=carOffset.xyz+axes*p;normalT=normalize(axes*localN);
+   data=vec2(ext.x,4096.+carOffset.w+(ext.x<100.?32.*carGrade.w:0.));
  }else if(part==15){
   vec3 n=vehicleNormal;
   int id=int(ext.y+.5);
@@ -755,7 +765,7 @@ vec3 urban12(vec3 p,vec3 n,vec3 r,vec3 env,float rough){
  return env;
 }
 vec3 rain7(vec3 c){
- if(sun7.w<.025||walking!=1||part==15&&data.y>=4096.)return c;
+ if(sun7.w<.025||walking!=1||part==15&&data.y>=4095.5)return c;
  vec2 p=gl_FragCoord.xy;p.x+=p.y*(.016+weather10.y*.16);
  float st=floor(p.x*.089),s=hash(vec2(st,3.));
  float i=fract((p.y+eye7.z*(435.+240.*s))/188.+s);
@@ -770,6 +780,12 @@ void main(){
  }
 
 
+ if(part==15&&data.y>=4095.5&&(int(data.x+.5)==101||int(data.x+.5)==102)){
+   vec2 dial=vec2((.5+(.021-localPos11.y)/.064)*.6,.5-(dot(localPos11.xz-vec2(.028,1.179),vec2(.9297765,.3681246))-.007)/.060);
+   vec2 uv=int(data.x+.5)==102?vec2(.849-.290*localPos11.y/.068,.5-.982*localPos11.x/.1432):dial;
+   vec3 led=texture(console11,clamp(uv,.002,.998)).rgb;
+   color=vec4(led*(.82+.22*sun7.x)+.021,1.);return;
+ }
  if(part==15&&data.y>=4191.&&(int(data.x+.5)==81||int(data.x+.5)==82)){
    bool phone=int(data.x+.5)==81;
    vec3 q=localPos11-(phone?vec3(.32,.167,1.122):vec3(.455,0.,1.143));
@@ -777,7 +793,7 @@ void main(){
    vec2 uv=phone?vec2(.672-q.y*4.639,.5-h/.148):vec2(.171875-q.y*5.055,.5-h/.052);
    color=vec4(texture(console11,uv).rgb,1.);return;
  }
- if(part==15&&data.y>=4096.&&int(data.x+.5)==64){
+ if(part==15&&data.y>=4095.5&&int(data.x+.5)==64){
    vec2 uv=clamp(vec2(.5-(localPos11.y+.144)/.305,.5-(localPos11.z-.941)/.19),vec2(.004),vec2(.996));
    color=vec4(texture(console11,uv).rgb,1.);return;
  }
@@ -830,7 +846,8 @@ void main(){
  }else if(part==15){
    vec3 n=normalize(normalT);if(dot(normal,n)<0.)n=-n;normal=n;
    int k=int(data.x+.5),key11=int(data.y+.5)%32;
-   if(data.y>=4096.){
+   // Perspective interpolation can place a 4096 tag a fraction below the exact integer.
+   if(data.y>=4095.5){
     if(k==70){
      vec3 viewDir=normalize(origin-pos);float f=pow(1.-clamp(abs(dot(normal,viewDir)),0.,1.),3.);
      bool coach=data.y>4351.;
@@ -846,6 +863,7 @@ void main(){
     if(data.y>4191.&&k==9)k=13;
     if(key11>0&&k==0)k=46+key11;
     col=texelFetch(atlas,ivec2(k,143),0).rgb;
+    if(k==100&&key11>0)col=mix(col,texelFetch(atlas,ivec2(46+key11%12,143),0).rgb,.78);
    }else col=texelFetch(atlas,k==0?ivec2(key11,142):ivec2(k,141),0).rgb;
  }else if(part==12){col=mod(floor(data.x/vec3(65536.,256.,1.)),256.)/255.;}else if(part==1){
    bool roof=normal.z>.32;
@@ -971,7 +989,7 @@ void main(){
  bool pool=part==11&&key==62||part==3&&key==64;
  bool roof12=part==17&&(key==91||key==99||key==125||key==133);
  bool steel12=roof12||part==17&&(key==62||key==116||key==110||key==124||key==32||key==85||key==86||key==84||key==8)||part==14&&(key==10||key==13);
- bool auto12=part==15&&data.y>=4096.&&(key==65||key==71||key==72||key==73||key==74||key==76||key==79||key==80||key==87||key==88||key==92);
+ bool auto12=part==15&&data.y>=4095.5&&(key==100||key>=106&&key<=111||key==65||key==71||key==72||key==73||key==74||key==76||key==79||key==80||key==87||key==88||key==92);
  bool isAd=part==17&&(key>=16&&key<=23||key==73||key==80||key==88||key>=138&&key<=149)||part==11&&key>=67&&key<=79;
  if((part==17&&!glass&&!isAd||part==14||part==1||part==3&&key!=64||part==11&&!isAd&&!glass&&!pool||part>=6&&part<=10)&&closeup>.02&&d7<185.){
   bool brick=(part==10&&(key==70||key==139||key==207))||(part==17&&(key>=117&&key<=120||key>=179&&key<=182))||(part==1||part==14)&&!slab&&col.r>col.g*1.28;
@@ -1093,7 +1111,7 @@ void main(){
   }
   if(clay==1)col=vec3(.798,.792,.766);
  vec3 a=col*shade;
- if(part==15&&clay==0&&data.y<4096.){
+ if(part==15&&clay==0&&data.y<4095.5){
    int l11=int(data.y+.5)/32;
    vec3 R=reflect(-V,normal);float f11=pow(1.-abs(dot(V,normal)),4.);
    vec3 env=mix(vec3(.117,.142,.148)*(.24+.76*day),sky7(R),smoothstep(-.163,.23,R.z));
@@ -1146,6 +1164,7 @@ void main(){
    float rad10=light10.x/(.66+.25*max(0.,along));
    a+=night*vec3(.88,.84,.69)*(.085+col)*exp(-rad10*rad10-.023*(along-5.)*(along-5.))*smoothstep(1.,2.,along);
  }
+ if(part==15&&data.y>=4095.5&&key>=103&&key<=105)a+=col*(.27+.85*night);
  if(part==15&&data.y>=4255.&&(key==72||key==73||key==74||key==15&&localPos11.z>2.29))a+=col*.584;
  if(part==15&&data.y>=4128.&&data.y<4191.&&(key<65||key==72||key==73))a+=col*.57;
  if(part==12&&data.y>0.)a+=data.y*col;
@@ -2099,13 +2118,14 @@ function joint11(a,b,l1,l2,pole){
  const bend=unit11(minus11(pole,times11(n,dot11(pole,n))));
  return plus11(plus11(a,times11(n,u)),times11(bend,v))
 }
+const cycleStands13=[...(DISTRICT11.cycles||[]),[-322,-475.93,.21],[-319,-476.12,.09],[-600,-342,1.7],[164,-454,.91]];
 function skeleton11(){
  function actor(x,y,z,facing,size,style,slope,lean=0){
   const axes=compose11(yaw11(facing),compose11(pitch11(-slope),roll11(lean))).map(t=>times11(t,size));
   const origin=[x,y,z];
-  function put(name,p,r=I11,j=0){
+  function put(name,p,r=I11,j=0,thumb=0){
    const pos=plus11(origin,rotate11(axes,p)),[a,b,c]=compose11(axes,r);
-   queue11[bodyMap11.get(name)].push(...pos,style,...a,j,...b,0,...c,1)
+   queue11[bodyMap11.get(name)].push(...pos,style,...a,j,...b,thumb,...c,1)
   }
   function limb(name,start,end,length){
    const z=unit11(minus11(start,end)),x=unit11(cross11(Y11,z)),y=cross11(z,x);
@@ -2222,7 +2242,7 @@ function skeleton11(){
      ankle=[.424+.037*e,e*.164,.082];foot=yaw11(e*.087);
      hand=[.357+.012*e,.064*e,.788+.011*sinIdle(ob.idle,i)];
      if(ob.driver)hand=[.441,e*.176-.023,.827];
-     else if(e===-1)put('phone',hand,compose11(yaw11(1.57),roll11(.411)));
+     else if(e===-1)put('mh_handset',plus11(hand,[.038,0,.031]),pitch11(-.51));
     }else if(covered&&e===1){
      hand=[.247,.216,1.278+.017*gait];put('umbrella',hand,compose11(pitch11(-.107+.05*gait),roll11(.127+.023*gait)));
     }else if(bag&&e===-1){
@@ -2255,7 +2275,8 @@ function skeleton11(){
  const frame=rig11.frame,ride=ride10;
  if(frame&&!frame.auto){
   const bike=frame.bike;
-  machine({...frame,scale:1,lean:rig11.lean,idle:rig11.idle},bike,rig11.step,bike?rig11.spin:ride.phase,0,true)
+  if(bike&&!ride10.motor)rideManhattan13(actor,frame);
+  else machine({...frame,scale:1,lean:rig11.lean,idle:rig11.idle},bike,rig11.step,bike?rig11.spin:ride.phase,0,true)
  }
  if(frame&&frame.auto&&(!rig11.third||frame.hidden)){
   const {put,limb}=actor(frame.x,frame.y,frame.foot,frame.face,1,0,frame.slope);
@@ -2287,14 +2308,13 @@ function skeleton11(){
   }
  }
  // Full bicycle rig retained at street level, including the pedal, fork and brake geometry.
- for(const [x,y,a]of DISTRICT11.cycles||[]){
+ for(const [x,y,a]of cycleStands13){
   const d=(x-cx)**2+(y-cy)**2+(cz-surface7(x,y)[0])**2;
   if(d>[15,27,42][quality7]**2)continue;
   const height=l=>surface7(x+l*Math.cos(a),y+l*Math.sin(a))[0];
-  const back=height(-.478),front=height(.664),slope=Math.atan((front-back)/1.142);
-  const {put}=actor(x,y,back+.478*Math.tan(slope)+.006,a,1,1+Math.floor(Math.abs(x*7+y))%12,slope,.097);
-  put('bicycle',[0,0,0]);put('fork',[.554,0,0]);put('wheelBack',[-.478,0,.346]);put('wheelFront',[.664,0,.346]);put('crank',[.114,0,.284]);
-  for(const side of [-1,1])put('pedal',[.114-side*.162,.128*side,.284])
+  const back=height(-.533),front=height(.533),slope=Math.atan((front-back)/1.066);
+  const {put}=actor(x,y,(back+front)*.5+.002,a,1,1+Math.floor(Math.abs(x*7+y))%12,slope,.097);
+  put(d<10**2?'mh_parked':d<23**2?'mh_curb':'mh_far',[0,0,0])
  }
  if(live7&&climate10.rain<.32&&itsSun11().Z>-.031)for(let j=0;j<DISTRICT11.seats.length;j++){
   const [x,y,z,a]=DISTRICT11.seats[j];if((cx-x)**2+(cy-y)**2+(cz-z)**2>[23,41,58][quality7]**2||j%4===3)continue;
@@ -2312,6 +2332,61 @@ function skeleton11(){
   if(d>[27,43,79][quality7])continue;
   const i=p.i+1;
   machine({jog:p.jog,x:p.x,y:p.y,z:surface7(p.x,p.y)[0]+.003,scale:.899+.031*(i%5),face:p.yaw11??p.angle,slope:0,idle:rig11.idle},false,p.stride11??1,p.s*(p.jog?3.15:4.77),1+i%14,false)
+ }
+}
+
+// Manhattan 88bd649 pilot geometry and two-link crank constraints (MIT).
+// Manhattan +Z forward, +X left, +Y up were permuted once in manhattan13.js.
+function rideManhattan13(actor,f){
+ if(!rig11.third)f.cockpit13=[queue11[bodyMap11.get('mh_bar')],queue11[bodyMap11.get('mh_navigator')],cx,cy,cz,Math.cos(heading),Math.sin(heading),Math.cos(elev),Math.sin(elev),rig11.zoom*(spot6?SIX.poses[spot6][5]/18:1.58)];
+ const offset=.154,co=Math.cos(f.face),si=Math.sin(f.face);
+ const x=f.x+co*offset,y=f.y+si*offset;
+ const z=t=>surface7(x+co*t,y+si*t)[0];
+ const back=z(-.533),front=z(.533);
+ const slope=clamp(Math.atan2(front-back,1.066),-.26,.26);
+ const lean=.092*rig11.lean,inside=!rig11.third||f.hidden;
+ const {put}=actor(x,y,(back+front)*.5+.002+rig11.air,f.face,1,0,slope,lean);
+ const frontAxis=[.323,0,0],turn=yaw11(-ride10.steer*.258);
+ const steer=p=>plus11(frontAxis,rotate11(turn,minus11(p,frontAxis)));
+ const phase=rig11.spin,roll=pitch11(ride10.odometer/.337),crank=pitch11(phase);
+ put('mh_frame',[0,0,0]);put('mh_rear',[-.533,0,.337],roll);
+ put('mh_front',steer([.533,0,.337]),compose11(turn,roll));
+ put('mh_crank',[-.05,0,.306],crank);
+ const age=(performance.now()-(ride10.bell13??-1000))*.001;
+ const thumb=clamp(age/.077,0,1)*clamp((.26-age)/.132,0,1);
+ const squeeze=ride10.pull13||0;
+ for(const id of ['mh_bar','mh_glove'])put(id,frontAxis,turn,squeeze,thumb);
+ put('mh_mount',frontAxis,turn);
+ put('mh_navigator',steer(MHRide13.loc),compose11(turn,pitch11(MHRide13.tilt)));
+ const tap=clamp((age-.063)/.031,0,1)*clamp((.146-age)/.04,0,1);
+ put('mh_bell',steer([.356,-.095,0]),compose11(turn,yaw11(-.335*tap)));
+ const seconds=minutes7*60+(sec7%60);
+ for(const [key,period] of [['handH',43200],['handM',3600],['handS',60]]){
+  put('mh_'+key,steer([.206,.244,0]),compose11(turn,yaw11(-2*PI*seconds/period)))
+ }
+ put('mh_sleeve',[0,0,0],I11,1+ride10.steer);
+ if(!inside){
+  put('mh_jacket',[0,0,0]);
+  // cyclePortrait.js: head pivots inside the collar and counter-rolls in bends.
+  const pace=clamp((Math.abs(ride10.v)-.18)/4.42,0,1),effort=pace*pace*(3-2*pace);
+  const nod=.026+.014*effort+.44*slope+.011*effort*Math.sin(phase*2-.46);
+  const look=clamp(-.235*ride10.steer-.3*lean,-.59,.59)+.022*effort*Math.sin(phase+.38);
+  const bank=clamp(-.68*lean,-.28,.28)+.019*effort*Math.sin(phase-.26);
+  put('mh_portrait',MHRide13.head,compose11(yaw11(look),compose11(pitch11(nod),roll11(bank))))
+ }
+ for(const e of [1,-1]){
+  const dx=e*.163*Math.sin(phase),dz=e*.163*Math.cos(phase);
+  put(e>0?'mh_left':'mh_right',[-.05+dx,.108*e,.306+dz]);
+  const hip=[-.23,0,.953],hinge=[.10,0,.61],heel=[-.13,0,.225],ankle=[-.13+dx,0,.398+dz];
+  const knee=joint11(hip,ankle,.454,.454,[1,0,0]);
+  function link(name,old,end,next,to){
+   const a=minus11(end,old),b=minus11(to,next),L=Math.hypot(...a);
+   const A=unit11(a),B=unit11(b),X=times11(b,1/L);
+   const m=[[X[0]*A[0]+B[2]*A[2],0,X[2]*A[0]-B[0]*A[2]],Y11,
+    [X[0]*A[2]-B[2]*A[0],0,X[2]*A[2]+B[0]*A[0]]];
+   put(name+(e>0?'L':'R'),minus11(next,rotate11(m,old)),m)
+  }
+  link('mh_thigh',hip,hinge,hip,knee);link('mh_calf',hinge,heel,knee,ankle)
  }
 }
 
@@ -2463,53 +2538,7 @@ function actorsDraw7(native=false){
    ring(-a*.91+.055,e*.201,.878+bounce,.039,.042,.777+bounce,.028,.029,skin);
   }
  }
- // Bicycle in world metres, projected with the same depth buffer and lighting as the street.
-function bikeMesh10(ride){
- let dark=0x283235,chrome=0xa6afab,paint=0x1b615b,leather=0x623c2a,tire=0x202326;
- const a=ride?ride10.steer*-.22:0;
- function tube(A,B,r,k,m=8,r2=r){
-   let [x,y,z]=A,u=B[0]-x,v=B[1]-y,w=B[2]-z,L=Math.hypot(u,v,w)||1,D=Math.hypot(u,v),i=D?v/D:1,j=D?-u/D:0;
-   const e=-j*w/L,f=i*w/L,g=(u*j-v*i)/L;
-   function vert(t,b){let r0=b?r2:r,C=Math.cos(t)*r0,S=Math.sin(t)*r0;
-    point(x+b*u+i*C+e*S,y+b*v+j*C+f*S,z+b*w+g*S,k)}
-   for(let l=0;l<m;l++){let t=l*2*PI/m,t2=t+2*PI/m;vert(t,0);vert(t2,0);vert(t2,1);vert(t,0);vert(t2,1);vert(t,1)}
- }
- function turn(x,y,z){return [.72+(x-.72)*Math.cos(a)-y*Math.sin(a),(x-.72)*Math.sin(a)+y*Math.cos(a),z]}
- function rim(x,y,z,r,k,width,m=32){
-  let t0=[x+r,y,z];for(let i=1;i<=m;i++){let b=i*2*PI/m,t1=[x+r*Math.cos(b),y,z+r*Math.sin(b)];tube(t0,t1,width,k,5);t0=t1}
- }
- for(const x of ride?[.84]:[-.29,.84]){
-  rim(x,0,.346,.321,tire,.026);rim(x,0,.346,.29,chrome,.009);
-  for(let i=0;i<16;i++){let t=i*PI/8+(ride?ride10.odometer/.346:0);tube([x,.028*(i%2?1:-1),.346],[x+.289*Math.cos(t),0,.346+.289*Math.sin(t)],.002,chrome,3)}
- }
- for(let side of [-1,1]){
-  tube([.84,side*.055,.346],[.70,side*.038,.811],.018,paint);
-  if(!ride){tube([-.29,side*.057,.346],[.18,0,.28],.014,paint);tube([-.29,side*.057,.346],[.084,0,.799],.012,paint)}
-  let p=turn(.71,.24*side,1.061),q=turn(.67,.363*side,1.074);
-  tube([.73,0,1.035],p,.014,chrome,12);tube(p,q,.023,leather,14);
-  for(let i=0;i<9;i++)tube(turn(.71-i*.004,.244*side+.012*i*side,1.061+.0013*i),turn(.71-i*.004,.249*side+.012*i*side,1.061+.0013*i),.024,0x89583e,10);
-  tube(q,turn(.663,.369*side,1.075),.024,dark,12,.001);
-  tube(p,turn(.785,.24*side,1.047),.012,dark);
-  tube(turn(.785,.24*side,1.047),turn(.75,.348*side,1.044),.008,chrome);
-  let prev=p;for(let j=1;j<=14;j++){let t=j/14,q1=turn(.71+.21*Math.sin(t*PI),side*(.24-.21*t),1.061-.39*t);tube(prev,q1,.003,dark,5);prev=q1}
- }
- tube([.67,0,.72],[.73,0,1.04],.021,chrome,12);
- tube([.73,-.055,1.035],[.73,.055,1.035],.025,dark,16);
- tube([.73,0,1.03],[.73,0,1.058],.018,chrome,10,.001);
- tube([.73,.165,1.04],[.73,.165,1.104],.037,dark,12,.028);
- tube([.73,.165,1.1],[.73,.165,1.118],.033,0xd1af60,12,.002);
- tube([.18,0,.28],[.68,0,.74],.025,paint);
- if(!ride){
-  tube([.1,0,.74],[.696,0,.797],.021,paint);tube([.18,0,.28],[.057,0,.914],.019,paint);
-  tube([.0,0,.909],[.191,0,.916],.068,leather,10,.024);rim(.18,-.069,.28,.086,dark,.008,15);
-  tube([.18,0,.28],[.03,.13,.012],.01,dark);tube([.18,.12,.28],[.18,-.12,.28],.012,chrome)
- }
-}
-for(const [x,y,ang]of [[-322,-475.93,.21],[-319,-476.12,.09],[-600,-342,1.7],[164,-454,.91]]){
- if(Math.hypot(x-cx,y-cy)>52)continue;
- ox=x;oy=y;oz=surface7(x,y)[0];c=Math.cos(ang);s=Math.sin(ang);h=1;bikeMesh10(false)
-}
-
+ // Roadside cycle racks use the same instance batches as the courtyards.
  if(kick11.state)n=ballDraw11(arr7,n);
  if(hoops11.phase)n=hoopDraw11(arr7,n);
  if(!n)return;
@@ -2932,11 +2961,11 @@ async function buildGPU7(){
   uniforms11[15]=sheet11.x;uniforms11[19]=sheet11.y;
   q.writeBuffer(u,0,uniforms11);
   const mirrors=!!(rig11.frame&&(drive11.active&&!drive11.visible||ride10.motor&&!rig11.third));
-  if(mirrors){
-   if(dashEpoch11!==instruments11.epoch){
+  if((mirrors||ride10.bike)&&dashEpoch11!==instruments11.epoch){
     q.copyExternalImageToTexture({source:instruments11.screen},{texture:dashScreen11},[640,400]);
     dashEpoch11=instruments11.epoch
    }
+  if(mirrors){
    const r=rig11.frame,dx=-Math.cos(r.face),dy=-Math.sin(r.face),v=uniforms11.slice();
    if(ride10.motor)v.set([r.x+dx*1.09,r.y+dy*1.09,r.foot+1.261-r.slope,2.12,dx,dy,Math.cos(.051),Math.sin(.051)]);
    else v.set([r.x+dx*1.86,r.y+dy*1.86,r.foot+1.367-r.slope*1.86,2.525,dx,dy,Math.cos(.065),Math.sin(.065)]);
@@ -3205,7 +3234,7 @@ async function buildGPU7(){
     try{wg7.draw(dirty)}catch(e){failGPU7(e);doGPU=active7=false;dirty=true}
    }
    if(!doGPU){
-    if((drive11.active&&!drive11.visible||ride10.motor&&!rig11.third)&&instrumentEpochGL11!==instruments11.epoch){
+    if((drive11.active&&!drive11.visible||ride10.bike)&&instrumentEpochGL11!==instruments11.epoch){
      G.activeTexture(G.TEXTURE8);G.bindTexture(tex,consoleGL11);
      G.texSubImage2D(tex,0,0,0,G.RGBA,G.UNSIGNED_BYTE,instruments11.screen);
      instrumentEpochGL11=instruments11.epoch;G.activeTexture(G.TEXTURE0)
@@ -3356,7 +3385,11 @@ canvas.onpointermove=e=>{
  redraw(true);
 };
 canvas.onpointerup=e=>{
- const f=fingers.get(e.pointerId);if(ready&&!walking&&f&&f.delta<5)pick(e.clientX,e.clientY);
+ const f=fingers.get(e.pointerId);
+ if(ready&&f&&f.delta<5){
+  if(!walking)pick(e.clientX,e.clientY);
+  else if(!f.move&&ride10.bike&&!ride10.motor&&!rig11.third)tapCycle13(e.clientX,e.clientY)
+ }
  fingers.delete(e.pointerId);
 };
 canvas.onpointercancel=e=>fingers.delete(e.pointerId);
@@ -3435,6 +3468,9 @@ async function main(){
   const a=new Float32Array(v.length);for(let j=0;j<v.length;j++)a[j]=v[j]/23800;
   m.v=m.i='';return [a,i instanceof Uint32Array?i:new Uint32Array(i)]
  }));
+ if(PEOPLE11.colors.length!==100||MHRide13.colors.length>156)throw Error('骑行材质表版本不匹配');
+ PEOPLE11.colors.push(...MHRide13.colors);
+ PEOPLE11.units.push(...MHRide13.units);
  const vehicles=await Promise.all([...FLEET11.units,...PEOPLE11.units].map(async m=>{
    const [v,i]=await Promise.all([unpack(m.v,Int16Array),unpack(m.i,Uint32Array)]);
    m.v=m.i='';const a=new Float32Array(v.length),metric=m.scale||8000;
@@ -3442,6 +3478,7 @@ async function main(){
     a[j]=v[j]/metric;a[j+1]=v[j+1]/metric;a[j+2]=v[j+2]/metric;
     a[j+3]=v[j+6];a[j+4]=v[j+7];a[j+5]=v[j+3]/30000;a[j+6]=v[j+4]/30000;a[j+7]=v[j+5]/30000;
    }
+   if(m.flex)for(const [k,delta]of m.flex)a[k*8+4]=delta;
    return [a,i]
  }));
  loadBox.textContent='正在准备街景与光照…';
@@ -4819,7 +4856,7 @@ function start10(bike,motor=false){
  }
  if(!free7())return;
  rig11.bearing=rig11.facing=heading;
- ride10.motor=!!(bike&&motor);ride10.bike=bike;ride10.steer=0;ride10.v=0;ride10.phase=0;
+ ride10.pull13=0;ride10.motor=!!(bike&&motor);ride10.bike=bike;ride10.steer=0;ride10.v=0;ride10.phase=0;
  cz=surface7(cx,cy)[0]+(ride10.motor?1.502:bike?1.43:1.66);
  if(bike){elev=ride10.motor?.231:.155;if(spot6==='row10'&&ride10.odometer<.1)heading=.060;}else if(spot6==='standTop11')elev=.167;else if(spot6==='gStone11')elev=.239;else if(spot6==='bus11')elev=.137;else elev=Math.min(.08,elev);
  $('switch10').textContent=bike?'下车 B':'骑车 B';
@@ -4899,6 +4936,7 @@ function rideTick10(dt){
   rig11.step=mix11(rig11.step,Math.min(1,r.v),13.77,dt);
   if(d<.0001&&rig11.step>.001)redraw();
  }else{
+  r.pull13=mix11(r.pull13||0,r.brake||f<0?1:0,21,dt);
   rig11.lean=mix11(rig11.lean,r.steer*clamp(r.v/6,0,1),7.9,dt);
   if(f>.12&&d>.0)rig11.spin+=d*1.188;
  }
@@ -5073,7 +5111,7 @@ function beginCamera11(){
   cx+=dx*reach;cy+=dy*reach;
   if(kick11.state){cx+=.714*Math.sin(aim);cy-=.714*Math.cos(aim)}
   cz=Math.max(height+dz*reach,surface7(cx,cy)[0]+.35);
-  elev=r.tilt+(auto?-.027:ride10.motor?.014:-.038);
+  elev=r.tilt+(auto?-.027:ride10.motor?.014:bike?Math.atan2(.36,Math.max(1.7,reach)):-.038);
   r.frame.hidden=reach<(auto?2.382:bike?1.196:.575);
   if(auto)drive11.visible=!r.frame.hidden;
   if(r.frame.hidden){cx=original[0];cy=original[1];cz=original[2]+r.air+travel;elev=original[4]}
@@ -5085,9 +5123,9 @@ function beginCamera11(){
    cy-=.108*Math.sin(face)-.063*r.lean*Math.cos(face);
    cz-=.061
   }else if(bike){
-   cx-=.015*Math.cos(face)+.043*r.lean*Math.sin(face);
-   cy-=.015*Math.sin(face)-.043*r.lean*Math.cos(face);
-   cz-=.027
+   cx-=.094*Math.cos(face)+.097*r.lean*Math.sin(face);
+   cy-=.094*Math.sin(face)-.097*r.lean*Math.cos(face);
+   cz+=.059
   }
   elev-=slope*.73
  }
@@ -6005,7 +6043,8 @@ function paintChart11(canvas,full){
    const on=t.id===state.focus?.id;
    state.points.push([a,b,t]);
    const active=on||nav.target?.id===t.id;
-   circle(a,b,active?9:5.2,active?'#ffc55b':'#b8d5d3','#162a2a',2.7);
+   if(active||factor<.32)circle(a,b,active?9:5.2,active?'#ffc55b':'#b8d5d3','#162a2a',2.7);
+   else movingMap13.symbol(ctx,t,a,b,factor>.77?9:7);
    if(active)circle(a,b,3,'#1e302d');
    if(!on&&cells.some(([X,Y])=>Math.abs(b-Y)<24&&Math.abs(a-X)<112))continue;
    cells.push([a,b]);
@@ -6071,6 +6110,264 @@ function bindChart11(){
  }
 }
 
+// Manhattan city/minimap.js, Blendi (MIT). Local projection is east = -Y, south = -X.
+// See src/third_party/Manhattan-LICENSE.txt. Reuse the original symbols, clipping,
+// field of view, player and destination marks, compass and control behaviour.
+const movingMap13=(()=>{
+const {min,max,abs,cos,sin,atan2,hypot,round,floor,ceil,PI}=Math,TAU=2*PI
+const clamp=(n,a,b)=>max(a,min(n,b))
+
+const styles={
+  place:['#ffd992','M-5 -2L0 -5 5 -2M-5 4H5M-4 -1H4M-3 0V2.5 M0 0V2.5 M3 0V2.5'],
+  garden:['#a7edb9','M0 -5L-3 -1H-2L-4 2.5H4L2 -1H3Z M0 2V5'],
+  train:['#b6dafa','M-3 3H3Q4 3 4 1V-3Q4 -5 2 -5H-2Q-4 -5 -4 -3V1Q-4 3 -3 3 M-4 -1H4 M-2 1H-1.8M2 1H1.8 M-2 3L-3.5 5 M2 3L3.5 5'],
+  bike:['#9be2ff','M-3.7 .2a2.35 2.35 0 1 0 .1 0 M3.8 .2a2.35 2.35 0 1 0 .1 0 M-3.8 2.4L-1.6 -1.8 1 2.4H-3.7M1 2.4L2.5 -2M2 -4H3L4 2M-2.8 -2H2.6'],
+  pier:['#9be8ef','M0 -5V-3 M-3 -1V-3H3V-1 M-3 3L-5 0L0 -1L5 0L3 3 M-5 4Q-3 5 -1 4Q1 3 3 4L5 4'],
+  tower:['#ffd992','M-4 5H4 M-3 5V-1H-1.5V-3H1.5V-1H3V5 M0 -3V-6 M0 1V3'],
+  camera:['#ffcf9a','M-5 4V-3H-2L-1 -4H1L2 -3H5V4Z M0 -1.7a2.4 2.4 0 1 0 .1 0']
+}
+
+ const root=$('mini11'),canvas=$('compass11'),c=canvas.getContext('2d',{alpha:false})
+ const compass=$('mini-north'),size=$('mini-size'),stats={north:null,zoom:0},paths={},texts=new Map(),occupied=[]
+ let width,height,ratio,large=false,zoom=0,orientSetting='auto',turn=0,current=null
+ for(const key in styles)paths[key]=new Path2D(styles[key][1])
+ const font='600 11.5px "Microsoft YaHei UI",sans-serif'
+ function toggleSize(){
+   large=!large
+   root.classList.toggle('big',large)
+   size.setAttribute('aria-label',large?'收起小地图':'展开小地图')
+   size.setAttribute('aria-pressed',String(large))
+   size.title=large?'收起小地图 (O)':'展开小地图 (O)'
+ }
+ function toggleNorth(){
+   orientSetting=stats.north?'follow':'north'
+ }
+ function magnify(direction){
+   zoom=clamp(zoom+direction,-3,3)
+   stats.zoom=zoom
+ }
+ function dot(x,y,r,fill,stroke,line=1){
+   c.beginPath();c.arc(x,y,r,0,TAU)
+   if(fill){c.fillStyle=fill;c.fill()}
+   if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}
+ }
+ function textw(s){
+   let w=texts.get(s)
+   if(w===undefined){if(texts.size>320)texts.clear();w=c.measureText(s).width;texts.set(s,w)}
+   return w
+ }
+ function free(x,y,w,h,mark=true){
+   if(x-w<2||x+w>width-2||y-h<2||y+h>height-2)return false
+   for(const box of occupied)if(abs(box[0]-x)<w+box[2]&&abs(box[1]-y)<h+box[3])return false
+   if(mark)occupied.push([x,y,w,h])
+   return true
+ }
+ function label(s,x,y,a,col='#f4f5ee',edge='#102228ee'){
+   c.save();c.translate(x,y);c.rotate(a)
+   c.strokeStyle=edge;c.lineWidth=3.55;c.strokeText(s,0,0)
+   c.fillStyle=col;c.fillText(s,0,0);c.restore()
+ }
+ function display(x,z,a,n,scale,guide,heading,cam,journey,sea){
+   const d=current,follow=!n
+   const lookAhead=follow?(journey==='drive'?.156:.092):0
+   const X=width*.5,Y=height*(.5+lookAhead)
+   const cs=cos(a),sn=sin(a),sx=scale*cs,sz=scale*sn
+   // Same affine projection for streets, the route, field of view and
+   // destination. The chase camera may be well behind the vehicle.
+   const u=(A,B)=>X+sx*(A-x)-sz*(B-z)
+   const v=(A,B)=>Y+sz*(A-x)+sx*(B-z)
+   c.setTransform(ratio,0,0,ratio,0,0);c.globalAlpha=1;c.setLineDash([])
+   c.lineCap='round';c.lineJoin='round'
+   c.fillStyle=sea?'#143a4a':'#253a40';c.fillRect(0,0,width,height)
+   const visible=d&&max(abs(d.x-x),abs(d.z-z))*d.scale<d.size*.38&&d.scale/scale<1.5
+   if(visible){
+      c.save();c.translate(X,Y);c.rotate(a)
+      const w=d.size*scale/d.scale
+      c.drawImage(d.image,(d.x-x)*scale-w*.5,(d.z-z)*scale-w*.5,w,w)
+      c.restore()
+   }
+   c.font=font;c.textAlign='center';c.textBaseline='middle'
+   occupied.length=0
+   occupied.push([X,Y,17,17],[18,18,20,21],[width-16,16,16,16],[35,height-12,36,12])
+   if(large)occupied.push([width-16,height-33,16,35])
+   const stamp=guide&&guide.goal
+
+   const tone='#54deff'
+   const pt=(b,a)=>[u(-a,-b),v(-a,-b)]
+   if(!rail8()){
+    trainInk11(c,pt,scale)
+    if(live7&&nav11.drawTraffic){
+     for(const t of traffic7)dot(...pt(t.x,t.y),1.74,'#dbe9ea','#233d44',.65)
+     for(const t of people7)dot(...pt(t.x,t.y),1.08,'#a4d3ae')
+    }
+   }
+   if(stamp&&nav11.path.length>1&&!nav11.arrived){
+    c.beginPath()
+    for(let j=nav11.cursor;j<nav11.path.length-1;j++){
+     c.moveTo(...(j===nav11.cursor?[X,Y]:pt(...nav11.path[j])))
+     c.lineTo(...pt(...nav11.path[j+1]))
+    }
+    c.strokeStyle='#061e33';c.lineWidth=6.8;c.stroke()
+    for(let gap=0;gap<=1;gap++){
+     c.beginPath();c.setLineDash(gap?[3,5]:journey==='walk'?[1,5.2]:[])
+     c.lineWidth=4.25;c.strokeStyle=gap?'#ffcb78':tone
+     for(let j=nav11.cursor;j<nav11.path.length-1;j++)if(Number(nav11.gaps.includes(j))===gap){
+       c.moveTo(...(j===nav11.cursor?[X,Y]:pt(...nav11.path[j])))
+       c.lineTo(...pt(...nav11.path[j+1]))
+     }
+     c.stroke()
+    }
+    c.setLineDash([])
+    if(nav11.next)dot(...pt(...nav11.next),4.1,'#f2fbff','#077799',1.45)
+   }
+   if(stamp){
+      const goal=stamp
+      const px=u(goal.x,goal.z),py=v(goal.x,goal.z),rx=px-X,ry=py-Y
+      const mx=rx<0?X-11:width-X-11,my=ry<0?Y-19:height-Y-10
+      let edge=min(1,mx/(abs(rx)+.01),my/(abs(ry)+.01))
+      let tx=X+edge*rx,ty=Y+edge*ry
+      if(ty<32&&(tx<34||tx>width-32)){edge*=.70;tx=X+rx*edge;ty=Y+ry*edge}
+      if(large&&ty>height-65&&tx>width-33){edge*=.82;tx=X+rx*edge;ty=Y+ry*edge}
+      if(hypot(rx,ry)>9){
+        occupied.push([tx,ty-4,13,14])
+        if(edge<.996){
+          c.save();c.translate(tx,ty);c.rotate(atan2(rx,-ry))
+          c.beginPath();c.moveTo(0,-9);c.lineTo(6.5,2);c.lineTo(-6.5,2);c.closePath()
+          c.lineWidth=2.4;c.strokeStyle='#102a35';c.stroke();c.fillStyle=tone;c.fill();c.restore()
+        }else{
+          dot(tx,ty,3,tone,'#1a2e31',1.45)
+          c.strokeStyle='#122425';c.lineWidth=2.75;c.beginPath();c.moveTo(tx,ty);c.lineTo(tx,ty-10);c.stroke()
+          dot(tx,ty-9,7.27,tone,'#13262f',1.91);dot(tx,ty-9,3.19,'#173642')
+        }
+      }
+   }
+   let points=0,labeled=false,cap=large?10:width<156?2:5
+   function pin(x,z,type,title,small=false){
+     const px=u(x,z),py=v(x,z),r=small?7.45:9.32
+     if(!free(px,py,r+2,r+2))return
+     const color=styles[type][0]
+     dot(px,py,r+1.32,'#15232ad9')
+     dot(px,py,r,color,'#071c2c',1.52)
+     c.save();c.translate(px,py)
+     c.lineWidth=1.32;c.strokeStyle='#132d37';c.stroke(paths[type])
+     c.restore()
+     points++
+     if(title&&(!labeled||large)&&width>175){
+        const w=textw(title),lx=px>width*.54?px-r-w*.5-4:px+r+w*.5+4
+        if(free(lx,py,w*.5+1,8)){
+          label(title,lx,py,0,color);labeled=true
+        }
+     }
+   }
+
+   if(!rail8()){
+    for(const p of targets11){
+     if(points>=cap)break
+     if(p.id!==nav11.target?.id)pin(-p.y,-p.x,kind(p),p.title)
+    }
+    if(large&&points<cap)for(const [a,b]of DISTRICT11.cycles||[]){
+     if(points>=cap)break
+     pin(-b,-a,'bike','',true)
+    }
+   }
+   // Field of view is independent of the direction of travel. An orbit
+   // or rear-facing check keeps the arrow pointing down the road.
+   c.save();c.translate(X,Y)
+   c.rotate(cam+a)
+   const spread=clamp((68/Math.max(.75,rig11.zoom))*.0095,.32,.86),radius=clamp(width*.256,31,74)
+   const g=c.createRadialGradient(0,0,3,0,0,radius)
+   g.addColorStop(0,'#b1ffff94');g.addColorStop(1,'#7cffff00')
+   c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.arc(0,0,radius,-PI*.5-spread,-PI*.5+spread);c.fill();c.restore()
+   c.save();c.translate(X,Y);c.rotate(heading+a)
+   const halo=c.createRadialGradient(0,0,7,0,0,20)
+   halo.addColorStop(0,'#102a3ccc');halo.addColorStop(1,'#102a3c00');dot(0,0,20,halo)
+   c.beginPath();c.moveTo(0,-11);c.lineTo(7.6,7);c.lineTo(0,4);c.lineTo(-7.6,7);c.closePath()
+   c.lineWidth=5;c.strokeStyle='#10212a';c.stroke();c.lineWidth=2.29;c.strokeStyle='#fffef4';c.stroke()
+   c.fillStyle='#16c8cc';c.fill()
+   c.beginPath();c.moveTo(0,-10.2);c.lineTo(0,4);c.lineTo(7.32,6.51);c.closePath();c.fillStyle='#038693';c.fill()
+   c.restore()
+   // Plotted scale in local units, true north from the rotated city grid.
+   if(width>152){
+     const n=[5,10,20,25,50,100,200,500,1000,2000].filter(m=>m*scale<=54).pop()||5
+     let dist=meters11(n)
+     c.save();c.font='600 9.5px "Segoe UI", sans-serif'
+     const w=round(n*scale),pad=c.measureText(dist).width
+     c.beginPath();c.roundRect(6,height-20,13+w+pad,15,6)
+     c.fillStyle='#102124cf';c.fill()
+     c.fillStyle=c.strokeStyle='#e3edeb';c.textAlign='left';c.lineWidth=1.3
+     c.fillText(dist,10,height-12.2);c.beginPath()
+     c.moveTo(14+pad,height-14);c.lineTo(14+pad,height-11);c.lineTo(14+pad+w,height-11)
+     c.lineTo(14+pad+w,height-14);c.stroke();c.restore()
+   }
+   const spin=round((a-0)*1800/PI)/10
+   if(spin!==turn){turn=spin;compass.style.setProperty('--needle',spin+'deg')}
+   if(stats.north!==n){
+     compass.title=n?'跟随方向 (Y)':'北向朝上 (Y)'
+     compass.setAttribute('aria-label',n?'跟随方向':'北向朝上')
+     compass.setAttribute('aria-pressed',String(n));stats.north=n
+   }
+ }
+
+ function kind(p){
+  const s=p.title+p.type
+  if(/站|铁路|列车|轨道|机车/.test(s))return 'train'
+  if(/园|树|林|绿|草|田|山/.test(s))return 'garden'
+  if(/单车|自行车/.test(s))return 'bike'
+  if(/水|湖|塘/.test(s))return 'pier'
+  if(/塔|井架|烟囱|大厦|门吊/.test(s))return 'tower'
+  if(/航拍|视角|全景/.test(s))return 'camera'
+  return 'place'
+ }
+ function symbol(ctx,p,a,b,r){
+  const type=kind(p)
+  ctx.save();ctx.translate(a,b);ctx.scale(r/9,r/9)
+  ctx.fillStyle=styles[type][0];ctx.strokeStyle='#132d37';ctx.lineWidth=1.6
+  ctx.beginPath();ctx.arc(0,0,9.3,0,TAU);ctx.fill();ctx.stroke()
+  ctx.lineWidth=1.35;ctx.stroke(paths[type]);ctx.restore()
+ }
+ function draw(){
+  if(!nav11.mini||!walking||deck11.intro)return
+  width=canvas.clientWidth;height=canvas.clientHeight
+  if(width<8||height<8)return
+  ratio=clamp((devicePixelRatio||1)*1.55,1.2,2)
+  const w=round(width*ratio),h=round(height*ratio)
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const mode=motionMode11(),follow=ride10.bike||drive11.active||coach11.aboard
+  const north=orientSetting==='north'||orientSetting==='auto'&&!follow
+  const yaw=drive11.active?-drive11.angle:-heading
+  const cam=-(heading+(rig11.orbit||0))
+  const a=north?0:-yaw,x=-cy,z=-cx
+  const normal=rig11.drone?clamp(126/(max(0,cz-ground(cx,cy))+230),.065,.54):drive11.active?.522:ride10.bike?.784:1.04
+  const scale=clamp(normal*1.46**zoom,.045,2.6)
+  // Keep the corner pixels valid at every bearing. Snapping aerial scale
+  // avoids repainting thousands of outlines on every metre of ascent.
+  const s=rig11.drone?2**(round(Math.log2(scale)*5)/5):scale
+  const key=[!!rail8(),$('slivers').checked,!!fused,large,width,height,s,ratio].join('/')
+  if(!current||current.key!==key||max(abs(current.x-x),abs(current.z-z))*s>59){
+   const size=ceil(hypot(width,height)+152+height*.34)
+   const image=new OffscreenCanvas(ceil(size*ratio),ceil(size*ratio))
+   const ctx=image.getContext('2d',{alpha:false});ctx.scale(ratio,ratio)
+   chartBase11(ctx,cx,cy,size,size,s,false)
+   current={image,x,z,size,scale:s,key}
+  }
+  const goal=nav11.target
+  const guide=!rail8()&&goal?{goal:{x:-goal.y,z:-goal.x}}:null
+  display(x,z,a,north,s,guide,yaw,cam,mode,false)
+ }
+ function command(key){
+  if(!nav11.mini)return
+  if(key==='y')toggleNorth()
+  else if(key==='o')toggleSize()
+  else magnify(key==='-'?-1:1)
+  draw()
+ }
+ compass.onclick=()=>command('y')
+ size.onclick=()=>command('o')
+ const controls=root.querySelectorAll('#mini-zoom button')
+ controls[0].onclick=()=>command('-');controls[1].onclick=()=>command('+')
+ return {draw,command,symbol,kind,stats}
+})();
+
 // Original car navigation drawn to a physical screen in the cockpit. Map and
 // current position share the same metre-based geometry as the main HUD.
 const instruments11={screen:document.createElement('canvas'),map:document.createElement('canvas'),key:'',epoch:0,cx:1e6,cy:1e6,time:0};
@@ -6078,6 +6375,7 @@ instruments11.screen.width=640;instruments11.screen.height=400;
 instruments11.map.width=instruments11.map.height=896;
 function instrumentUpdate11(){
  const d=drive11,r=rig11.frame,screen=instruments11;
+ if(r&&ride10.bike&&!ride10.motor){cycleScreen13(r,screen);return}
  const motor=ride10.motor&&!rig11.third;
  if(!r||!motor&&(!d.active||d.visible))return;
  const x=r.x,y=r.y,angle=motor?r.face:d.angle,t=performance.now();
@@ -6143,6 +6441,105 @@ function instrumentUpdate11(){
  label(speed,105,196,113,ink,550);label('km/h',106,234,25,sub,560);
  square(37,264,141,8,5,'#496369');square(37,264,Math.max(9,Math.min(62,speed)/62*141),8,4,aqua);
  label('鹤 岭 镇',109,332,31,aqua,620);label('XIANGMENG',110,368,18,sub,650)
+}
+
+// The handset and the bike's computer share the existing 640 x 400 dashboard.
+// Left 384 pixels are the cycle display, right 188 the portrait map.
+function cycleScreen13(f,s){
+ const {x,y,face}=f,now=performance.now(),speed=Math.min(99,Math.round(Math.abs(ride10.v)*3.6));
+ const nav=nav11,goal=nav.target,night=itsSun11().Z<.091;
+ const key=['cycle',speed,Math.round(x),Math.round(y),Math.round(face*64),goal?.id,nav.cursor,Math.floor(minutes7),night,ride10.brake,movingMap13.stats.zoom,nav.arrived,nav.gaps?.length,$('slivers').checked].join('/');
+ if(s.key===key||s.key.startsWith('cycle/')&&now-s.time<(rig11.third?250:80)&&last7!==Infinity)return;
+ s.key=key;s.time=now;s.epoch++;
+ const c=s.screen.getContext('2d',{alpha:false});
+ c.fillStyle='#0d1a20';c.fillRect(0,0,640,400);
+ const label=(text,x,y,size,color,weight=600)=>{
+  c.fillStyle=color;c.font=weight+' '+size+'px "Bahnschrift","Microsoft YaHei UI",sans-serif';
+  c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y)
+ };
+ function panel(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+ const digits=[63,6,91,79,102,109,125,7,127,111];
+ for(let j=0;j<2;j++){
+  const mask=digits[j?speed%10:Math.floor(speed/10)];
+  c.save();c.translate(125+j*130,181);c.transform(1,0,-.064,1,0,0);
+  for(const [i,[a,b,angle]] of [[0,-89,0],[49,-44,1],[49,44,1],[0,89,0],[-49,44,1],[-49,-44,1],[0,0,0]].entries()){
+   c.save();c.translate(a,b);c.rotate(angle*PI/2);
+   c.fillStyle=(mask>>i)&1?'#daffff':'#1c343d';c.beginPath();
+   const l=angle?41:47;
+   for(const [u,v]of [[-l,0],[-l+11,-12],[l-11,-12],[l,0],[l-11,12],[-l+11,12]])c.lineTo(u,v);
+   c.closePath();c.fill();c.restore()
+  }
+  c.restore()
+ }
+ label('KM/H',192,43,30,'#9adcd4');
+ for(let i=0;i<5;i++)panel(71+i*50,328,41,26,5,ride10.brake?'#ff9863':i<Math.max(1,speed/5)?'#5aefb6':'#294945');
+ const scale=1.45*1.38**movingMap13.stats.zoom,center=543;
+ if(!s.cyclePlate||s.bScale!==scale||Math.hypot(x-s.bx,y-s.by)*scale>113||s.bSlivers!==$('slivers').checked){
+  s.cyclePlate??=new OffscreenCanvas(768,768);
+  chartBase11(s.cyclePlate.getContext('2d'),x,y,768,768,scale,false);
+  s.bx=x;s.by=y;s.bScale=scale;s.bSlivers=$('slivers').checked
+ }
+ c.save();c.beginPath();c.rect(448,0,192,400);c.clip();
+ c.translate(center,243);c.rotate(face);c.translate((y-s.by)*scale,(x-s.bx)*scale);
+ c.drawImage(s.cyclePlate,-384,-384);
+ if(goal&&nav.path.length>1&&!nav.arrived){
+  c.lineCap='round';c.lineJoin='round';
+  for(const gap of [false,true]){
+   if(gap&&!nav.gaps.length)break;
+   c.beginPath();c.setLineDash(gap?[5,14]:[]);let contiguous=false;
+   for(let j=nav.cursor;j<nav.path.length-1;j++){
+    if(nav.gaps.includes(j)!==gap){contiguous=false;continue}
+    const [a,b]=nav.path[j+1];
+    if(!contiguous){
+     const [u,v]=j===nav.cursor?[x,y]:nav.path[j];
+     c.moveTo((s.by-v)*scale,(s.bx-u)*scale)
+    }
+    c.lineTo((s.by-b)*scale,(s.bx-a)*scale);contiguous=true
+   }
+   c.strokeStyle='#0c2331';c.lineWidth=18;c.stroke();
+   c.strokeStyle=gap?'#ffcb78':'#51defb';c.lineWidth=10;c.stroke()
+  }
+ }
+ c.restore();
+ panel(449,0,191,73,9,night?'#12473e':'#116957');
+ label((goal?.title||nearestPlace11(x,y)[0]?.title||'鹤岭镇').slice(0,6),center,41,25,'#f3ffef');
+ c.beginPath();c.moveTo(center,215);c.lineTo(center+22,263);c.lineTo(center,254);c.lineTo(center-22,263);c.closePath();
+ c.fillStyle='#18e8d3';c.strokeStyle='#fff';c.lineWidth=5;c.fill();c.stroke();
+ panel(451,336,187,64,9,'#11242c');
+ const hr=Math.floor(minutes7/60)%24,min=Math.floor(minutes7)%60;
+ label(goal?meters11(nav.distance):[hr,min].map(n=>String(n).padStart(2,'0')).join(':'),center,365,30,'#e1fff7')
+}
+
+// Hit-test the displayed 3D controls only on a short tap, using the last frame's
+// rigid transform and camera including handlebar turns, lean, slopes and zoom.
+function cycleControls13(){
+ const eye=rig11.frame?.cockpit13;
+ if(!eye||!walking||rig11.third||!ride10.bike||ride10.motor||drive11.active)return [];
+ const [bar,phone,x,y,z,co,si,ce,se,lens]=eye,rect=canvas.getBoundingClientRect();
+ const focal=Math.max(1.12*rect.height,lens*rect.width)*.5;
+ const hits=[];
+ function hit(id,m,a,b,c,w,h){
+  if(!m?.length)return;
+  const dx=m[0]+m[4]*a+m[8]*b+m[12]*c-x,dy=m[1]+m[5]*a+m[9]*b+m[13]*c-y,dz=m[2]+m[6]*a+m[10]*b+m[14]*c-z;
+  const u=co*dx+si*dy,depth=u*ce-dz*se;
+  if(depth<.09)return;
+  const s=focal/depth;
+  hits.push({id,x:rect.left+.5*rect.width+s*(dx*si-dy*co),y:rect.top+.5*rect.height-s*(u*se+dz*ce),w:Math.max(11,w*s),h:Math.max(11,h*s)})
+ }
+ hit('map',phone,0,0,.004,.045,.079);
+ hit('bell',bar,.033,-.095,1.164,.038,.036);
+ for(const side of [1,-1])hit(side>0?'+':'-',bar,-.010,.021+side*.016,1.169,.016,.015);
+ return hits
+}
+function tapCycle13(x,y){
+ let item=null,best=Infinity;
+ for(const h of cycleControls13()){
+  const dx=Math.abs(h.x-x),dy=Math.abs(h.y-y);
+  if(dx<=h.w&&dy<=h.h&&dx+dy<best){best=dx+dy;item=h.id}
+ }
+ if(item==='map')openAtlas11();
+ else if(item==='bell')bell11();
+ else if(item){movingMap13.command(item);redraw(true)}
 }
 
 const paths11={
@@ -6273,6 +6670,7 @@ function tap11(hz,d,vol,when=0){
  n.connect(f).connect(g).connect(a.out);n.start(t,3*Math.random());n.stop(t+d+.006)
 }
 async function bell11(){
+ if(ride10.bike&&!ride10.motor)ride10.bell13=performance.now();
  if(!audio11.on)await startSound11(true);
  const c=audio11.ctx,t=c.currentTime;
  if(t<audio11.ring)return;
@@ -6451,7 +6849,7 @@ function openSurvey11(t){
 }
 function setupTravel11(){
  bindChart11();
- for(let k of ['mini11','insignia11','choose11'])$(k).onclick=openAtlas11;
+ for(let k of ['mini-open','insignia11','choose11'])$(k).onclick=openAtlas11;
  $('exitMap11').onclick=()=>$('atlas11').close();
  $('locate11').onclick=()=>centerChart11(cx,cy,Math.max(atlas11.factor,.942));
  $('larger11').onclick=()=>chartZoom11(1.61);
@@ -7579,7 +7977,7 @@ function hud11(force=false){
  $('trip11').textContent=mode==='drone'||mode==='view'?'高度 '+meters11(Math.max(0,cz-(rail8()?0:ground(cx,cy)))):ride10.blocked?'前方受阻':meters11(ride10.odometer);
  displayWeather11();displaySettings11();routeHud11();tripHud11();kickHUD11();
  if(nav11.mini&&(force||nav11.dirty||t-d.lastPaint>132)){
-  paintChart11($('compass11'),false);nav11.dirty=false;d.lastPaint=t
+  movingMap13.draw();nav11.dirty=false;d.lastPaint=t
  }
 }
 function quality11(level){
@@ -7686,6 +8084,7 @@ function hot11(e){
  }
  if(k==='escape'&&d.panel){catch11();popup11('');return}
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(nav11.mini&&['o','y','-','+','='].includes(k)){catch11();if(!e.repeat)movingMap13.command(k);return}
  const fn={m:openAtlas11,t:()=>$('sky11').click(),p:()=>$('shot11').click(),l:()=>$('sound11').click(),h:bell11,'?':()=>$('help11').click(),'/':()=>$('help11').click()}[k];
  if(fn){catch11();if(!e.repeat)fn()}
 }

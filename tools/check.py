@@ -19,6 +19,27 @@ for path,count in zip(pairs,[12,14,4]):
  for url in images:
   raw=base64.b64decode(url,validate=True)
   assert raw.startswith(b'\xff\xd8') or raw[8:12]==b'WEBP',path
+import gzip,struct
+assert 'assets/ride13.js?' in html
+def mesh_json(file):
+ s=read(file)
+ return json.JSONDecoder().raw_decode(s[s.index('{'):])[0]
+ride=mesh_json('assets/ride13.js')
+assert len(mesh_json('assets/people.js')['colors'])==100
+limit=100+len(ride['colors'])
+assert limit<=256 and len(ride['units'])==25
+rig={u['id']:u for u in ride['units']}
+assert len(rig)==25 and {'mh_front','mh_portrait','mh_mount','mh_navigator','mh_bell','mh_handset'}<=rig.keys()
+assert rig['mh_parked']['tris']>rig['mh_curb']['tris']>rig['mh_far']['tris']
+for name,m in rig.items():
+ verts,faces=[gzip.decompress(base64.b64decode(m[key],validate=True)) for key in ('v','i')]
+ n=len(verts)//16
+ assert n and len(verts)==n*16 and len(faces)==m['tris']*12,name
+ assert all(i<n for i, in struct.iter_unpack('<I',faces)),name
+ assert all(100<=index<limit for index, in struct.iter_unpack('<12xh2x',verts)),name
+ assert all(0<=i<n and 255<abs(delta)<2**24 for i,delta in m.get('flex',[])),name
+assert {d>0 for i,d in rig['mh_glove']['flex']}=={True,False}
+assert all(d>0 for i,d in rig['mh_bar']['flex'])
 s=read('assets/blocks.js');d=json.JSONDecoder().raw_decode(s[s.index('{'):])[0]
 keys=d['chunks'];onDisk={p.stem for p in (R/'assets/blocks').glob('*.js')}
 assert len(keys)==len(onDisk) and set(keys)==onDisk, 'Check detail chunks against assets/blocks.js'

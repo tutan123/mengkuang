@@ -9,8 +9,18 @@ fn vehicleVertex(v:Rigid)->Out{
  var n=v.n;
  if(v.controls.w>.5){
   let axes=mat3x3f(v.grade.xyz,v.wheel.xyz,v.controls.xyz);
+  if(v.id.x>=100.&&abs(v.id.y)>255.){
+   let bits=u32(abs(v.id.y));
+   let dp=vec3f(vec3u(bits, bits>>8u, bits>>16u)&vec3u(255u))-128.;
+   p+=dp*.001*select(v.grade.w,v.wheel.w,v.id.y<0.);
+  }
+  if(v.id.x>=100.&&v.id.y==45.){
+   let bend=rotZ((1.-v.grade.w)*smoothstep(-.139,.219,p.x)*.258);
+   let pivot=vec2f(.323,0.);
+   p=vec3f(pivot+bend*(p.xy-pivot),p.z);n=vec3f(bend*n.xy,n.z);
+  }
   p=v.offset.xyz+axes*p;n=normalize(axes*n);
-  return Out(project(p),p,vec2f(v.id.x,v.offset.w+32.*v.grade.w),16u,n,v.p);
+  return Out(project(p),p,vec2f(v.id.x,v.offset.w+select(0.,32.*v.grade.w,v.id.x<100.)),16u,n,v.p);
  }
  let id=i32(v.id.y+.5);
  if(id>0){

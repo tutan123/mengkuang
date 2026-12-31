@@ -123,7 +123,11 @@ canvas.onpointermove=e=>{
  redraw(true);
 };
 canvas.onpointerup=e=>{
- const f=fingers.get(e.pointerId);if(ready&&!walking&&f&&f.delta<5)pick(e.clientX,e.clientY);
+ const f=fingers.get(e.pointerId);
+ if(ready&&f&&f.delta<5){
+  if(!walking)pick(e.clientX,e.clientY);
+  else if(!f.move&&ride10.bike&&!ride10.motor&&!rig11.third)tapCycle13(e.clientX,e.clientY)
+ }
  fingers.delete(e.pointerId);
 };
 canvas.onpointercancel=e=>fingers.delete(e.pointerId);

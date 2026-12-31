@@ -81,53 +81,7 @@ function actorsDraw7(native=false){
    ring(-a*.91+.055,e*.201,.878+bounce,.039,.042,.777+bounce,.028,.029,skin);
   }
  }
- // Bicycle in world metres, projected with the same depth buffer and lighting as the street.
-function bikeMesh10(ride){
- let dark=0x283235,chrome=0xa6afab,paint=0x1b615b,leather=0x623c2a,tire=0x202326;
- const a=ride?ride10.steer*-.22:0;
- function tube(A,B,r,k,m=8,r2=r){
-   let [x,y,z]=A,u=B[0]-x,v=B[1]-y,w=B[2]-z,L=Math.hypot(u,v,w)||1,D=Math.hypot(u,v),i=D?v/D:1,j=D?-u/D:0;
-   const e=-j*w/L,f=i*w/L,g=(u*j-v*i)/L;
-   function vert(t,b){let r0=b?r2:r,C=Math.cos(t)*r0,S=Math.sin(t)*r0;
-    point(x+b*u+i*C+e*S,y+b*v+j*C+f*S,z+b*w+g*S,k)}
-   for(let l=0;l<m;l++){let t=l*2*PI/m,t2=t+2*PI/m;vert(t,0);vert(t2,0);vert(t2,1);vert(t,0);vert(t2,1);vert(t,1)}
- }
- function turn(x,y,z){return [.72+(x-.72)*Math.cos(a)-y*Math.sin(a),(x-.72)*Math.sin(a)+y*Math.cos(a),z]}
- function rim(x,y,z,r,k,width,m=32){
-  let t0=[x+r,y,z];for(let i=1;i<=m;i++){let b=i*2*PI/m,t1=[x+r*Math.cos(b),y,z+r*Math.sin(b)];tube(t0,t1,width,k,5);t0=t1}
- }
- for(const x of ride?[.84]:[-.29,.84]){
-  rim(x,0,.346,.321,tire,.026);rim(x,0,.346,.29,chrome,.009);
-  for(let i=0;i<16;i++){let t=i*PI/8+(ride?ride10.odometer/.346:0);tube([x,.028*(i%2?1:-1),.346],[x+.289*Math.cos(t),0,.346+.289*Math.sin(t)],.002,chrome,3)}
- }
- for(let side of [-1,1]){
-  tube([.84,side*.055,.346],[.70,side*.038,.811],.018,paint);
-  if(!ride){tube([-.29,side*.057,.346],[.18,0,.28],.014,paint);tube([-.29,side*.057,.346],[.084,0,.799],.012,paint)}
-  let p=turn(.71,.24*side,1.061),q=turn(.67,.363*side,1.074);
-  tube([.73,0,1.035],p,.014,chrome,12);tube(p,q,.023,leather,14);
-  for(let i=0;i<9;i++)tube(turn(.71-i*.004,.244*side+.012*i*side,1.061+.0013*i),turn(.71-i*.004,.249*side+.012*i*side,1.061+.0013*i),.024,0x89583e,10);
-  tube(q,turn(.663,.369*side,1.075),.024,dark,12,.001);
-  tube(p,turn(.785,.24*side,1.047),.012,dark);
-  tube(turn(.785,.24*side,1.047),turn(.75,.348*side,1.044),.008,chrome);
-  let prev=p;for(let j=1;j<=14;j++){let t=j/14,q1=turn(.71+.21*Math.sin(t*PI),side*(.24-.21*t),1.061-.39*t);tube(prev,q1,.003,dark,5);prev=q1}
- }
- tube([.67,0,.72],[.73,0,1.04],.021,chrome,12);
- tube([.73,-.055,1.035],[.73,.055,1.035],.025,dark,16);
- tube([.73,0,1.03],[.73,0,1.058],.018,chrome,10,.001);
- tube([.73,.165,1.04],[.73,.165,1.104],.037,dark,12,.028);
- tube([.73,.165,1.1],[.73,.165,1.118],.033,0xd1af60,12,.002);
- tube([.18,0,.28],[.68,0,.74],.025,paint);
- if(!ride){
-  tube([.1,0,.74],[.696,0,.797],.021,paint);tube([.18,0,.28],[.057,0,.914],.019,paint);
-  tube([.0,0,.909],[.191,0,.916],.068,leather,10,.024);rim(.18,-.069,.28,.086,dark,.008,15);
-  tube([.18,0,.28],[.03,.13,.012],.01,dark);tube([.18,.12,.28],[.18,-.12,.28],.012,chrome)
- }
-}
-for(const [x,y,ang]of [[-322,-475.93,.21],[-319,-476.12,.09],[-600,-342,1.7],[164,-454,.91]]){
- if(Math.hypot(x-cx,y-cy)>52)continue;
- ox=x;oy=y;oz=surface7(x,y)[0];c=Math.cos(ang);s=Math.sin(ang);h=1;bikeMesh10(false)
-}
-
+ // Roadside cycle racks use the same instance batches as the courtyards.
  if(kick11.state)n=ballDraw11(arr7,n);
  if(hoops11.phase)n=hoopDraw11(arr7,n);
  if(!n)return;

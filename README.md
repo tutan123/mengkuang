@@ -6,6 +6,14 @@
 
 一个面向浏览器的湘潭锰矿及鹤岭镇室外漫游项目。可以沿街行走或骑车，从广场和家属院进入老街，换到空中查看轨道、厂区和校舍，也可以在广场投篮、在学校练习点球。
 
+## 骑行与地图
+
+[主街骑行](https://tutan123.github.io/mengkuang/#cycle10) 使用 Manhattan 的骑手、腕表、自行车和手机网格。按 C 切换视角，H 鸣铃。车载手机显示本地路线，码表显示当前速度。第一人称下可直接点手机查地图、点车铃鸣铃、点码表上的加减键缩放地图。小地图按 O 展开，Y 切换北向与跟随方向，− / + 缩放，点地图或按 M 搜索本镇目的地。虚线路段缺少通行依据。
+
+游戏直接读取 `assets/ride13.js`。若要重新转换网格，在仓库根目录运行 `node tools/manhattan13.js <Manhattan-源码目录>`，使用 88bd649 对应的源码，再运行 `python tools/build.py` 和 `python tools/check.py`。转换器使用该源码目录下的 three.js，网页无需加载 Three.js。
+
+用安装了 Playwright 的 Python 和本机 Chrome 运行 `python tools/ride_test13.py 0`（WebGL）或 `python tools/ride_test13.py 1`（WebGPU），会检查车把点击、地图、目的地和视角切换，并在 review 文件夹保存屏幕贴图。之后运行 `blender -b --factory-startup --python-exit-code 1 --python tools/ride_blender13.py -- --preview`，可从相同的游戏网格重建可编辑的 `project/Heling-cycle13.blend` 和 `assets/Heling-cycle13.glb`。单位为米。Blender 文件另含路边车的三档细节与手持手机。网页实时更新的仪表在导出模型里显示测试时的静态读数。
+
 ## 材质与反射
 
 [直接体验主街雨夜骑行](https://tutan123.github.io/mengkuang/?level=2&adapt=1#rain10)。精细档的 WebGPU 使用屏幕空间反射，视野外按建筑、地形和树冠高度近似。WebGL 2 在精细档的湿路面上利用上一帧街景估算反射。快速转身、屏幕边缘和移动目标的倒影会有误差。流畅档保留天空反光。

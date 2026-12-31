@@ -132,7 +132,7 @@ function hud11(force=false){
  $('trip11').textContent=mode==='drone'||mode==='view'?'高度 '+meters11(Math.max(0,cz-(rail8()?0:ground(cx,cy)))):ride10.blocked?'前方受阻':meters11(ride10.odometer);
  displayWeather11();displaySettings11();routeHud11();tripHud11();kickHUD11();
  if(nav11.mini&&(force||nav11.dirty||t-d.lastPaint>132)){
-  paintChart11($('compass11'),false);nav11.dirty=false;d.lastPaint=t
+  movingMap13.draw();nav11.dirty=false;d.lastPaint=t
  }
 }
 function quality11(level){
@@ -239,6 +239,7 @@ function hot11(e){
  }
  if(k==='escape'&&d.panel){catch11();popup11('');return}
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(nav11.mini&&['o','y','-','+','='].includes(k)){catch11();if(!e.repeat)movingMap13.command(k);return}
  const fn={m:openAtlas11,t:()=>$('sky11').click(),p:()=>$('shot11').click(),l:()=>$('sound11').click(),h:bell11,'?':()=>$('help11').click(),'/':()=>$('help11').click()}[k];
  if(fn){catch11();if(!e.repeat)fn()}
 }

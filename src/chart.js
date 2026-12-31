@@ -127,7 +127,8 @@ function paintChart11(canvas,full){
    const on=t.id===state.focus?.id;
    state.points.push([a,b,t]);
    const active=on||nav.target?.id===t.id;
-   circle(a,b,active?9:5.2,active?'#ffc55b':'#b8d5d3','#162a2a',2.7);
+   if(active||factor<.32)circle(a,b,active?9:5.2,active?'#ffc55b':'#b8d5d3','#162a2a',2.7);
+   else movingMap13.symbol(ctx,t,a,b,factor>.77?9:7);
    if(active)circle(a,b,3,'#1e302d');
    if(!on&&cells.some(([X,Y])=>Math.abs(b-Y)<24&&Math.abs(a-X)<112))continue;
    cells.push([a,b]);

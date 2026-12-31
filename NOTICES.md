@@ -2,7 +2,7 @@
 
 ## 代码
 
-- [Manhattan-](https://github.com/tutan123/Manhattan-/tree/88bd649) 的球体物理与画质控制经过接口和场地适配。球架及场地数据来自本项目。保留 [MIT 许可](src/third_party/Manhattan-LICENSE.txt) 及源码内署名。
+- [Manhattan-](https://github.com/tutan123/Manhattan-/tree/88bd649) 的球体物理与画质控制经过接口和场地适配。自行车、骑手、仪表、腕表和手机几何取自 `city/bikes.js`、`city/cyclePortrait.js` 和 `city/walkerProps.js`，按 `city/docks.js` 的铰点、动画及显示方式适配。小地图控件、图标和绘制逻辑来自 `city/minimap.js` 与 `minimap.css`。车把手机支架、地形与街道数据、地图投影和中文导航来自湘锰项目。使用源码自带的程序化头盔和面部，未使用可选的人像二进制资源。保留 [MIT 许可](src/third_party/Manhattan-LICENSE.txt) 及源码内署名。
 - [GeoD](https://github.com/gaopengbin/geo-downloader/tree/73ec49ccf88c68c342d42c40901fe4d5d1122c87) 的坐标换算保留 MIT 声明，见 [geod.js](data/v7/geod.js)。
 - [街口有风](https://github.com/DeianHsu/dashikou) 和 [深圳湾](https://github.com/andylionking/shenzhen-bay) 为流程及表现参考。未打包参考工程或其影音素材。
 

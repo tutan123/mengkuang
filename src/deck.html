@@ -18,7 +18,12 @@
  <div id="route11" class="glass11" hidden><i id="routeArrow11" data-icon="arrowUp"></i><span><b id="routeText11"></b><small id="routeTurn11"></small></span><button title="结束导航" aria-label="结束导航" id="stopRoute11"><i data-icon="x"></i></button></div>
  <div id="foot11">
   <div id="cluster11">
-    <button id="mini11" title="全镇地图　M" aria-label="全镇地图"><canvas id="compass11"></canvas><em>N</em><span><i data-icon="expand"></i></span></button>
+    <div id="mini11" role="group" aria-label="街区小地图"><button id="mini-open" type="button" aria-label="打开鹤岭镇地图" title="全镇地图　M" aria-keyshortcuts="M">
+  <canvas id="compass11" aria-hidden="true"></canvas>
+ </button>
+ <button id="mini-north" type="button" aria-label="北向朝上" title="北向朝上 (Y)" aria-keyshortcuts="Y"><svg viewBox="0 0 28 28"><path d="M14 2.7 9.5 14 14 12.5 18.5 14Z" fill="#f98970"/><path d="M14 25 9.5 14 14 15.6 18.5 14Z" fill="#f8f5df"/></svg><b>N</b></button>
+ <button id="mini-size" type="button" aria-label="展开小地图" aria-keyshortcuts="O" title="展开小地图 (O)"><svg viewBox="0 0 18 18"><path d="M2 7V2H7 M11 2H16V7 M16 11V16H11 M7 16H2V11"/></svg></button>
+ <div id="mini-zoom"><button type="button" aria-label="缩小" aria-keyshortcuts="-" title="缩小 (−)">−</button><button type="button" aria-label="放大" aria-keyshortcuts="+" title="放大 (+)">+</button></div></div>
     <div id="odo11"><button id="cruise11" class="glass11" title="开始巡游　J" aria-pressed="false">▷ 巡游</button><div><strong id="velocity11">0</strong><span id="unit11">km/h</span></div><div id="trip11">0 m</div></div>
   </div>
   <div id="modes11" class="glass11">
@@ -122,6 +127,7 @@
 <dialog id="instructions11" class="dialog11">
  <div class="pophead11"><b>漫游操作</b><button data-exit title="关闭"><i data-icon="x"></i></button></div>
  <div class="kb11">
+  <kbd>O　Y　− / +</kbd><span>展开小地图、切换北向和跟随方向、缩放</span>
   <kbd>W A S D</kbd><span>移动，骑车或驾驶时左右转向</span>
   <kbd>Shift</kbd><span>快走或加速</span>
   <kbd>空格</kbd><span>跳跃、刹车，航拍时上升</span>

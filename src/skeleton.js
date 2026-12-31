@@ -20,13 +20,14 @@ function joint11(a,b,l1,l2,pole){
  const bend=unit11(minus11(pole,times11(n,dot11(pole,n))));
  return plus11(plus11(a,times11(n,u)),times11(bend,v))
 }
+const cycleStands13=[...(DISTRICT11.cycles||[]),[-322,-475.93,.21],[-319,-476.12,.09],[-600,-342,1.7],[164,-454,.91]];
 function skeleton11(){
  function actor(x,y,z,facing,size,style,slope,lean=0){
   const axes=compose11(yaw11(facing),compose11(pitch11(-slope),roll11(lean))).map(t=>times11(t,size));
   const origin=[x,y,z];
-  function put(name,p,r=I11,j=0){
+  function put(name,p,r=I11,j=0,thumb=0){
    const pos=plus11(origin,rotate11(axes,p)),[a,b,c]=compose11(axes,r);
-   queue11[bodyMap11.get(name)].push(...pos,style,...a,j,...b,0,...c,1)
+   queue11[bodyMap11.get(name)].push(...pos,style,...a,j,...b,thumb,...c,1)
   }
   function limb(name,start,end,length){
    const z=unit11(minus11(start,end)),x=unit11(cross11(Y11,z)),y=cross11(z,x);
@@ -143,7 +144,7 @@ function skeleton11(){
      ankle=[.424+.037*e,e*.164,.082];foot=yaw11(e*.087);
      hand=[.357+.012*e,.064*e,.788+.011*sinIdle(ob.idle,i)];
      if(ob.driver)hand=[.441,e*.176-.023,.827];
-     else if(e===-1)put('phone',hand,compose11(yaw11(1.57),roll11(.411)));
+     else if(e===-1)put('mh_handset',plus11(hand,[.038,0,.031]),pitch11(-.51));
     }else if(covered&&e===1){
      hand=[.247,.216,1.278+.017*gait];put('umbrella',hand,compose11(pitch11(-.107+.05*gait),roll11(.127+.023*gait)));
     }else if(bag&&e===-1){
@@ -176,7 +177,8 @@ function skeleton11(){
  const frame=rig11.frame,ride=ride10;
  if(frame&&!frame.auto){
   const bike=frame.bike;
-  machine({...frame,scale:1,lean:rig11.lean,idle:rig11.idle},bike,rig11.step,bike?rig11.spin:ride.phase,0,true)
+  if(bike&&!ride10.motor)rideManhattan13(actor,frame);
+  else machine({...frame,scale:1,lean:rig11.lean,idle:rig11.idle},bike,rig11.step,bike?rig11.spin:ride.phase,0,true)
  }
  if(frame&&frame.auto&&(!rig11.third||frame.hidden)){
   const {put,limb}=actor(frame.x,frame.y,frame.foot,frame.face,1,0,frame.slope);
@@ -208,14 +210,13 @@ function skeleton11(){
   }
  }
  // Full bicycle rig retained at street level, including the pedal, fork and brake geometry.
- for(const [x,y,a]of DISTRICT11.cycles||[]){
+ for(const [x,y,a]of cycleStands13){
   const d=(x-cx)**2+(y-cy)**2+(cz-surface7(x,y)[0])**2;
   if(d>[15,27,42][quality7]**2)continue;
   const height=l=>surface7(x+l*Math.cos(a),y+l*Math.sin(a))[0];
-  const back=height(-.478),front=height(.664),slope=Math.atan((front-back)/1.142);
-  const {put}=actor(x,y,back+.478*Math.tan(slope)+.006,a,1,1+Math.floor(Math.abs(x*7+y))%12,slope,.097);
-  put('bicycle',[0,0,0]);put('fork',[.554,0,0]);put('wheelBack',[-.478,0,.346]);put('wheelFront',[.664,0,.346]);put('crank',[.114,0,.284]);
-  for(const side of [-1,1])put('pedal',[.114-side*.162,.128*side,.284])
+  const back=height(-.533),front=height(.533),slope=Math.atan((front-back)/1.066);
+  const {put}=actor(x,y,(back+front)*.5+.002,a,1,1+Math.floor(Math.abs(x*7+y))%12,slope,.097);
+  put(d<10**2?'mh_parked':d<23**2?'mh_curb':'mh_far',[0,0,0])
  }
  if(live7&&climate10.rain<.32&&itsSun11().Z>-.031)for(let j=0;j<DISTRICT11.seats.length;j++){
   const [x,y,z,a]=DISTRICT11.seats[j];if((cx-x)**2+(cy-y)**2+(cz-z)**2>[23,41,58][quality7]**2||j%4===3)continue;
@@ -233,5 +234,60 @@ function skeleton11(){
   if(d>[27,43,79][quality7])continue;
   const i=p.i+1;
   machine({jog:p.jog,x:p.x,y:p.y,z:surface7(p.x,p.y)[0]+.003,scale:.899+.031*(i%5),face:p.yaw11??p.angle,slope:0,idle:rig11.idle},false,p.stride11??1,p.s*(p.jog?3.15:4.77),1+i%14,false)
+ }
+}
+
+// Manhattan 88bd649 pilot geometry and two-link crank constraints (MIT).
+// Manhattan +Z forward, +X left, +Y up were permuted once in manhattan13.js.
+function rideManhattan13(actor,f){
+ if(!rig11.third)f.cockpit13=[queue11[bodyMap11.get('mh_bar')],queue11[bodyMap11.get('mh_navigator')],cx,cy,cz,Math.cos(heading),Math.sin(heading),Math.cos(elev),Math.sin(elev),rig11.zoom*(spot6?SIX.poses[spot6][5]/18:1.58)];
+ const offset=.154,co=Math.cos(f.face),si=Math.sin(f.face);
+ const x=f.x+co*offset,y=f.y+si*offset;
+ const z=t=>surface7(x+co*t,y+si*t)[0];
+ const back=z(-.533),front=z(.533);
+ const slope=clamp(Math.atan2(front-back,1.066),-.26,.26);
+ const lean=.092*rig11.lean,inside=!rig11.third||f.hidden;
+ const {put}=actor(x,y,(back+front)*.5+.002+rig11.air,f.face,1,0,slope,lean);
+ const frontAxis=[.323,0,0],turn=yaw11(-ride10.steer*.258);
+ const steer=p=>plus11(frontAxis,rotate11(turn,minus11(p,frontAxis)));
+ const phase=rig11.spin,roll=pitch11(ride10.odometer/.337),crank=pitch11(phase);
+ put('mh_frame',[0,0,0]);put('mh_rear',[-.533,0,.337],roll);
+ put('mh_front',steer([.533,0,.337]),compose11(turn,roll));
+ put('mh_crank',[-.05,0,.306],crank);
+ const age=(performance.now()-(ride10.bell13??-1000))*.001;
+ const thumb=clamp(age/.077,0,1)*clamp((.26-age)/.132,0,1);
+ const squeeze=ride10.pull13||0;
+ for(const id of ['mh_bar','mh_glove'])put(id,frontAxis,turn,squeeze,thumb);
+ put('mh_mount',frontAxis,turn);
+ put('mh_navigator',steer(MHRide13.loc),compose11(turn,pitch11(MHRide13.tilt)));
+ const tap=clamp((age-.063)/.031,0,1)*clamp((.146-age)/.04,0,1);
+ put('mh_bell',steer([.356,-.095,0]),compose11(turn,yaw11(-.335*tap)));
+ const seconds=minutes7*60+(sec7%60);
+ for(const [key,period] of [['handH',43200],['handM',3600],['handS',60]]){
+  put('mh_'+key,steer([.206,.244,0]),compose11(turn,yaw11(-2*PI*seconds/period)))
+ }
+ put('mh_sleeve',[0,0,0],I11,1+ride10.steer);
+ if(!inside){
+  put('mh_jacket',[0,0,0]);
+  // cyclePortrait.js: head pivots inside the collar and counter-rolls in bends.
+  const pace=clamp((Math.abs(ride10.v)-.18)/4.42,0,1),effort=pace*pace*(3-2*pace);
+  const nod=.026+.014*effort+.44*slope+.011*effort*Math.sin(phase*2-.46);
+  const look=clamp(-.235*ride10.steer-.3*lean,-.59,.59)+.022*effort*Math.sin(phase+.38);
+  const bank=clamp(-.68*lean,-.28,.28)+.019*effort*Math.sin(phase-.26);
+  put('mh_portrait',MHRide13.head,compose11(yaw11(look),compose11(pitch11(nod),roll11(bank))))
+ }
+ for(const e of [1,-1]){
+  const dx=e*.163*Math.sin(phase),dz=e*.163*Math.cos(phase);
+  put(e>0?'mh_left':'mh_right',[-.05+dx,.108*e,.306+dz]);
+  const hip=[-.23,0,.953],hinge=[.10,0,.61],heel=[-.13,0,.225],ankle=[-.13+dx,0,.398+dz];
+  const knee=joint11(hip,ankle,.454,.454,[1,0,0]);
+  function link(name,old,end,next,to){
+   const a=minus11(end,old),b=minus11(to,next),L=Math.hypot(...a);
+   const A=unit11(a),B=unit11(b),X=times11(b,1/L);
+   const m=[[X[0]*A[0]+B[2]*A[2],0,X[2]*A[0]-B[0]*A[2]],Y11,
+    [X[0]*A[2]-B[2]*A[0],0,X[2]*A[2]+B[0]*A[0]]];
+   put(name+(e>0?'L':'R'),minus11(next,rotate11(m,old)),m)
+  }
+  link('mh_thigh',hip,hinge,hip,knee);link('mh_calf',hinge,heel,knee,ankle)
  }
 }

@@ -154,6 +154,14 @@
   }
  }
  if(part==16&&v.data.y>31.&&v.data.y<95.&&k<65){color+=albedo*1.16;}
+ if(part==16&&k>=100){
+  if(k==103){color+=vec3f(.047,.122,.143);}
+  if(k==104||k==105){color+=albedo*(.16+1.94*lamplight);}
+  if(k>=112&&d<2.5){
+   let fabric=sin(835.*(v.local.x+v.local.y))*cos(728.*(v.local.z-v.local.x));
+   color*=1.+.066*fabric*(1.-smoothstep(.00088,.003,span));
+  }
+ }
  if(part==16&&k>=65){
   if(k==96){color+=select(vec3f(.854,.934,.966)*(.71+lamplight*2.17),vec3f(.812,.042,.019),v.data.y>63.);}
   if(k==91){color+=vec3f(.29,.193,.108)*lamplight;}

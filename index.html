@@ -189,7 +189,12 @@ body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl
  <div id="route11" class="glass11" hidden><i id="routeArrow11" data-icon="arrowUp"></i><span><b id="routeText11"></b><small id="routeTurn11"></small></span><button title="结束导航" aria-label="结束导航" id="stopRoute11"><i data-icon="x"></i></button></div>
  <div id="foot11">
   <div id="cluster11">
-    <button id="mini11" title="全镇地图　M" aria-label="全镇地图"><canvas id="compass11"></canvas><em>N</em><span><i data-icon="expand"></i></span></button>
+    <div id="mini11" role="group" aria-label="街区小地图"><button id="mini-open" type="button" aria-label="打开鹤岭镇地图" title="全镇地图　M" aria-keyshortcuts="M">
+  <canvas id="compass11" aria-hidden="true"></canvas>
+ </button>
+ <button id="mini-north" type="button" aria-label="北向朝上" title="北向朝上 (Y)" aria-keyshortcuts="Y"><svg viewBox="0 0 28 28"><path d="M14 2.7 9.5 14 14 12.5 18.5 14Z" fill="#f98970"/><path d="M14 25 9.5 14 14 15.6 18.5 14Z" fill="#f8f5df"/></svg><b>N</b></button>
+ <button id="mini-size" type="button" aria-label="展开小地图" aria-keyshortcuts="O" title="展开小地图 (O)"><svg viewBox="0 0 18 18"><path d="M2 7V2H7 M11 2H16V7 M16 11V16H11 M7 16H2V11"/></svg></button>
+ <div id="mini-zoom"><button type="button" aria-label="缩小" aria-keyshortcuts="-" title="缩小 (−)">−</button><button type="button" aria-label="放大" aria-keyshortcuts="+" title="放大 (+)">+</button></div></div>
     <div id="odo11"><button id="cruise11" class="glass11" title="开始巡游　J" aria-pressed="false">▷ 巡游</button><div><strong id="velocity11">0</strong><span id="unit11">km/h</span></div><div id="trip11">0 m</div></div>
   </div>
   <div id="modes11" class="glass11">
@@ -293,6 +298,7 @@ body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl
 <dialog id="instructions11" class="dialog11">
  <div class="pophead11"><b>漫游操作</b><button data-exit title="关闭"><i data-icon="x"></i></button></div>
  <div class="kb11">
+  <kbd>O　Y　− / +</kbd><span>展开小地图、切换北向和跟随方向、缩放</span>
   <kbd>W A S D</kbd><span>移动，骑车或驾驶时左右转向</span>
   <kbd>Shift</kbd><span>快走或加速</span>
   <kbd>空格</kbd><span>跳跃、刹车，航拍时上升</span>
@@ -316,7 +322,7 @@ body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl
 <script>// The base scripts still load in their original dependency order. Hints do not execute code.
 (()=>{
  if(location.protocol!=='https:')return;
- const note=document.getElementById('loading'),total=31;
+ const note=document.getElementById('loading'),total=32;
  let count=0,failed=false;
  function progress(e){
   if(e.target.tagName!=='SCRIPT'||!e.target.src)return;
@@ -344,7 +350,7 @@ body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl
   document.head.append(link)
  }
 })();
-</script><script src="data/v3/doors.js"></script><script src="data/v3/field.js"></script><script src="data/v3/outline.js"></script><script src="data/v4/terrain.js"></script><script src="data/v4/history.js"></script><script src="data/v4/slivers.js"></script><script src="data/v4/additions.js"></script><script src="data/v4/sites.js"></script><script src="data/v4/ink.js"></script><script src="data/v5/walls.js"></script><script src="data/v5/fusion.js"></script><script src="data/v5/register.js"></script><script src="data/v7/scene.js"></script><script src="data/v7/footprints.js"></script><script src="data/v7/materials.js"></script><script src="assets/pbr.js?v=c12da2c1291c"></script><script src="assets/relief12.js?v=5701f9b8eef0"></script><script src="data/v7/leaves.js"></script><script src="assets/air.js?v=705a2d9d1fb5"></script><script src="map/gpu.js?v=84d23bd1adc4"></script><script src="data/v7/geod.js"></script><script src="data/v7/geod-data.js"></script><script src="assets/people.js?v=1e9a38ce68ae"></script><script src="assets/vehicles.js?v=5eca02e9576f"></script><script src="assets/forest.js?v=e656112871bc"></script><script src="assets/habitat.js?v=37a2cbaed39b"></script><script src="assets/relief.js?v=fb6776e83d71"></script><script src="assets/horizon.js?v=1dd1d877ff89"></script><script src="assets/blocks.js?v=196c5393d8d5"></script><script src="assets/signs.js?v=8af887e06294"></script>
+</script><script src="data/v3/doors.js"></script><script src="data/v3/field.js"></script><script src="data/v3/outline.js"></script><script src="data/v4/terrain.js"></script><script src="data/v4/history.js"></script><script src="data/v4/slivers.js"></script><script src="data/v4/additions.js"></script><script src="data/v4/sites.js"></script><script src="data/v4/ink.js"></script><script src="data/v5/walls.js"></script><script src="data/v5/fusion.js"></script><script src="data/v5/register.js"></script><script src="data/v7/scene.js"></script><script src="data/v7/footprints.js"></script><script src="data/v7/materials.js"></script><script src="assets/pbr.js?v=c12da2c1291c"></script><script src="assets/relief12.js?v=5701f9b8eef0"></script><script src="data/v7/leaves.js"></script><script src="assets/air.js?v=705a2d9d1fb5"></script><script src="map/gpu.js?v=b08d74b1bd43"></script><script src="data/v7/geod.js"></script><script src="data/v7/geod-data.js"></script><script src="assets/people.js?v=1e9a38ce68ae"></script><script src="assets/ride13.js?v=d084bae86134"></script><script src="assets/vehicles.js?v=5eca02e9576f"></script><script src="assets/forest.js?v=e656112871bc"></script><script src="assets/habitat.js?v=37a2cbaed39b"></script><script src="assets/relief.js?v=fb6776e83d71"></script><script src="assets/horizon.js?v=1dd1d877ff89"></script><script src="assets/blocks.js?v=196c5393d8d5"></script><script src="assets/signs.js?v=8af887e06294"></script>
 <!-- assets -->
 <style>
 /* The survey tools remain available in map mode. Walking uses an edge-only HUD. */
@@ -397,12 +403,30 @@ body.walking div#ui11,dialog.dialog11,#return11,#loading{font:14px/1.45 "Noto Sa
 #sky11::after{content:"";width:1px;height:17px;background:#f1fffa39;position:absolute;right:-1px}
 #foot11{bottom:max(24px,env(safe-area-inset-bottom));align-items:flex-end}
 #cluster11{display:flex;align-items:flex-end;gap:16px}
-#ui11 #mini11{position:relative;width:clamp(137px,12.3vw,194px);aspect-ratio:1;border:1px solid #e4f6ef9c;
- background:#1c2f33;isolation:isolate;box-shadow:inset 0 0 0 3px #132a2e87,0 0 0 5px #0d1a1b4f,0 5px 17px #05151e4a;border-radius:50%;display:block}
-#ui11 #mini11 canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
-#mini11 em{font:620 12px Bahnschrift,"Segoe UI",sans-serif;line-height:21px;position:absolute;top:-11px;left:calc(50% - 11px);width:22px;height:22px;border-radius:11px;background:#12252b;color:var(--gold11);border:1px solid #ffdd9f57}
-#mini11 span{width:32px;height:32px;border-radius:50%;background:#12272ce8;position:absolute;bottom:4px;right:1px;display:grid;place-items:center;border:1px solid #dcefeb75}
-#ui11 #mini11 span svg{width:15px}
+/* Blendi, Manhattan/minimap.css (MIT). The parent is the existing trip HUD. */
+#ui11 #mini11{position:relative;isolation:isolate;width:clamp(204px,17.6vw,258px);aspect-ratio:1.32;
+ background:#14282f;border:2px solid #142328;border-radius:16px;overflow:hidden;
+ box-shadow:0 6px 18px #030c0d47,0 1px 5px #08151a38,0 0 0 1px #e4fefe47;color:#f4fcf8;user-select:none}
+#ui11 #mini11.big{width:min(342px,calc(100vw - 40px));aspect-ratio:1.26;z-index:4}
+#ui11 #mini11 button{display:block;padding:0;cursor:pointer;border:none;line-height:1;touch-action:manipulation;color:inherit}
+#ui11 #mini11 button:focus-visible{outline:2px solid #75f2f4;outline-offset:-3px}
+#mini-open{position:absolute;inset:0;width:100%;height:100%;background:#223338;border-radius:14px}
+#mini-open canvas{position:static;display:block;width:100%;height:100%;pointer-events:none}
+#mini-open::after{position:absolute;inset:0;content:"";border-radius:inherit;box-shadow:inset 0 0 0 1px #edfffd27,inset 0 0 12px #0a1c2636}
+#ui11 #mini11 :is(#mini-north,#mini-size,#mini-zoom){
+ position:absolute;background:#102127e8;border:1px solid #dcf8ff44;box-shadow:0 2px 7px #07101e44;
+}
+#ui11 #mini11 :is(#mini-north,#mini-size,#mini-zoom button):hover{background:#284954;color:#fff}
+#ui11 #mini11 #mini-north{left:6px;top:6px;border-radius:50%;width:30px;height:30px}
+#mini-north svg{will-change:transform;display:block;width:100%;height:100%;transform:rotate(var(--needle,0deg))}
+#mini-north b{position:absolute;inset:0;display:grid;place-items:center;font:700 9px/1 system-ui;text-shadow:0 0 2px #0c2729,0 0 3px #06161e}
+#ui11 #mini11 #mini-size{right:7px;top:7px;width:26px;height:26px;border-radius:8px}
+#mini-size svg{display:block;margin:auto;width:14px;height:14px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#ui11 #mini11.big #mini-size svg{width:12px;height:12px}
+#mini-zoom{display:none;bottom:6px;right:6px;border-radius:9px;overflow:hidden}
+#ui11 #mini11.big #mini-zoom{display:grid}
+#mini-zoom button{font:500 19px/1 system-ui;width:29px;height:29px}
+#mini-zoom button+button{box-shadow:0 -1px #c8f0f633}
 #odo11{filter:drop-shadow(0 1px 3px #0007);text-shadow:0 1px 4px #07131591;position:relative;padding:0 6px 6px;min-width:90px}
 #ui11 #cruise11{position:absolute;bottom:calc(100% + 9px);left:4px;font:560 12px/1.3 system-ui;white-space:nowrap;padding:8px 12px;color:#fff2d8;border:1px solid #e3e6ce49;background:rgba(13,32,35,.71);border-radius:20px}
 #ui11 #cruise11:is(:hover,.on11){background:var(--gold11);color:#14272b}
@@ -533,7 +557,7 @@ dialog#atlas11{width:min(1130px,93vw);height:min(732px,89dvh)}
 @media(max-width:1040px){
  #ui11 #modes11 button{padding:0 10px}
  #ui11 #insignia11{gap:8px}
- #ui11 #mini11{width:119px}
+ #ui11 #mini11{width:155px}
  #cluster11{gap:8px}
  #odo11 strong{font-size:35px}
  #bearing11{display:none}
@@ -546,7 +570,7 @@ dialog#atlas11{width:min(1130px,93vw);height:min(732px,89dvh)}
  #ui11 #modes11 button{padding:0;width:38px;height:38px}
  #ui11 #actions11 button,#ui11 #env11 button{width:33px;height:33px}
  #cluster11{position:fixed;left:var(--e11);top:89px;flex-direction:column;align-items:flex-start}
- #ui11 #mini11{width:94px}
+ #ui11 #mini11{width:143px}
  #odo11{padding:4px 1px}
  #ui11 #cruise11{bottom:auto;top:100%;left:0;padding:8px 10px;font-size:11px}
  #odo11 strong{font-size:24px}
@@ -600,7 +624,7 @@ dialog#atlas11{width:min(1130px,93vw);height:min(732px,89dvh)}
  .cta11{margin-top:24px}
  .introSig11{display:none}
  .introControls11{bottom:18px;gap:9px;font-size:12px}
- #ui11 #mini11{width:66px}
+ #ui11 #mini11{width:112px}
  #cluster11{top:83px}
  #ui11 #modes11 button,#ui11 #actions11 button{height:30px}
  #ui11 #stick10{transform:scale(.8)}
@@ -654,6 +678,53 @@ body:has(#kickInfo11:not([hidden])) #hint11{visibility:hidden}
  #pitch11.hoops11{top:auto;bottom:calc(97px + env(safe-area-inset-bottom))}
 }
 body:has(.hoops11 #kickInfo11:not([hidden])) #bearing11{visibility:hidden}
+
+#ui11 #mini-open{display:block;background:#223338;touch-action:manipulation;position:absolute;inset:0;width:100%;height:100%}
+#ui11 #mini-open canvas{position:static;display:block;width:100%;height:100%;border-radius:12px}
+#ui11 #mini11 #mini-zoom button{font:500 19px/1 system-ui}
+#ui11 #mini11 button{touch-action:manipulation}
+#ui11 #mini11 #mini-north svg{height:100%;width:100%}
+#ui11 #mini11 #mini-size svg{height:14px;width:14px}
+#cluster11:has(#mini11.big) #odo11{display:none}
+@media (min-width:897px) and (max-width:1180px){
+ #ui11 #mini11{width:166px}
+ #ui11 #mini11.big{width:286px}
+ #ui11 #modes11 button{padding:0 9px}
+ #cluster11{gap:8px}
+}
+@media (max-width:896px),(pointer:coarse){
+ #ui11 #mini11.big{width:min(305px,calc(100vw - 36px),43vh)}
+ #ui11:has(#route11:not([hidden])) #cluster11{top:145px}
+}
+@media (max-height:570px){
+ #ui11 #mini11.big{width:min(276px,60vh)}
+ #ui11 #cluster11{top:73px}
+ #ui11 #mini11 #mini-size{height:23px;width:23px;top:3px;right:3px}
+ #ui11 #mini11 #mini-north{height:25px;width:25px;top:3px;left:3px}
+}
+
+@media (min-width:897px) and (max-width:1000px) and (pointer:fine){
+ #ui11 #modes11 button{padding:0 7px}
+ #ui11 #mini11{width:143px}
+ #ui11 #mini11.big{width:235px}
+ #cluster11{gap:6px}
+}
+@media (max-width:896px) and (max-height:570px),(pointer:coarse) and (max-height:570px){
+ #ui11 #cluster11,#ui11:has(#route11:not([hidden])) #cluster11{top:75px;flex-direction:row;align-items:flex-start;gap:9px}
+ #ui11 #mini11.big{width:clamp(140px,calc((100dvh - 250px)*1.25),265px)}
+ #ui11 #odo11{padding:3px 0}
+ #ui11 #cruise11{padding:6px 8px}
+ body.walking #stick10{transform:scale(.85);transform-origin:left bottom}
+}
+@media (max-width:710px) and (max-height:570px){
+ #route11{left:auto;right:14px;transform:none;max-width:calc(100vw - 257px)}
+ #route11>span{min-width:0}
+ #route11 :is(b,small){text-overflow:ellipsis;overflow:hidden}
+}
+@media (max-height:341px){
+ body.walking #stick10{transform:scale(.73)}
+ #ui11 #mini11.big{width:118px}
+}
 dialog#detail7{width:min(1000px,94vw);border:1px solid #c4e8ea3b;color:var(--fog11);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#132429f7}
 #detail7 .storybar11,#detail7 .actStory11,.bookSwitch11,.sealText11,#altRefs11{display:flex;align-items:center;gap:9px}
 #detail7 .storybar11{padding:15px 24px;justify-content:space-between;border-bottom:1px solid #d6f9f31c;position:relative}
@@ -732,4 +803,4 @@ dialog#detail7{width:min(1000px,94vw);border:1px solid #c4e8ea3b;color:var(--fog
 #detail7 [hidden]{display:none!important}
 
 </style>
-<script src="map/view.js?v=6b33688c0842"></script></body></html>
+<script src="map/view.js?v=688ded6fb469"></script></body></html>

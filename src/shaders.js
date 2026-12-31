@@ -190,7 +190,7 @@ vec3 urban12(vec3 p,vec3 n,vec3 r,vec3 env,float rough){
  return env;
 }
 vec3 rain7(vec3 c){
- if(sun7.w<.025||walking!=1||part==15&&data.y>=4096.)return c;
+ if(sun7.w<.025||walking!=1||part==15&&data.y>=4095.5)return c;
  vec2 p=gl_FragCoord.xy;p.x+=p.y*(.016+weather10.y*.16);
  float st=floor(p.x*.089),s=hash(vec2(st,3.));
  float i=fract((p.y+eye7.z*(435.+240.*s))/188.+s);
@@ -205,6 +205,12 @@ void main(){
  }
 
 
+ if(part==15&&data.y>=4095.5&&(int(data.x+.5)==101||int(data.x+.5)==102)){
+   vec2 dial=vec2((.5+(.021-localPos11.y)/.064)*.6,.5-(dot(localPos11.xz-vec2(.028,1.179),vec2(.9297765,.3681246))-.007)/.060);
+   vec2 uv=int(data.x+.5)==102?vec2(.849-.290*localPos11.y/.068,.5-.982*localPos11.x/.1432):dial;
+   vec3 led=texture(console11,clamp(uv,.002,.998)).rgb;
+   color=vec4(led*(.82+.22*sun7.x)+.021,1.);return;
+ }
  if(part==15&&data.y>=4191.&&(int(data.x+.5)==81||int(data.x+.5)==82)){
    bool phone=int(data.x+.5)==81;
    vec3 q=localPos11-(phone?vec3(.32,.167,1.122):vec3(.455,0.,1.143));
@@ -212,7 +218,7 @@ void main(){
    vec2 uv=phone?vec2(.672-q.y*4.639,.5-h/.148):vec2(.171875-q.y*5.055,.5-h/.052);
    color=vec4(texture(console11,uv).rgb,1.);return;
  }
- if(part==15&&data.y>=4096.&&int(data.x+.5)==64){
+ if(part==15&&data.y>=4095.5&&int(data.x+.5)==64){
    vec2 uv=clamp(vec2(.5-(localPos11.y+.144)/.305,.5-(localPos11.z-.941)/.19),vec2(.004),vec2(.996));
    color=vec4(texture(console11,uv).rgb,1.);return;
  }
@@ -265,7 +271,8 @@ void main(){
  }else if(part==15){
    vec3 n=normalize(normalT);if(dot(normal,n)<0.)n=-n;normal=n;
    int k=int(data.x+.5),key11=int(data.y+.5)%32;
-   if(data.y>=4096.){
+   // Perspective interpolation can place a 4096 tag a fraction below the exact integer.
+   if(data.y>=4095.5){
     if(k==70){
      vec3 viewDir=normalize(origin-pos);float f=pow(1.-clamp(abs(dot(normal,viewDir)),0.,1.),3.);
      bool coach=data.y>4351.;
@@ -281,6 +288,7 @@ void main(){
     if(data.y>4191.&&k==9)k=13;
     if(key11>0&&k==0)k=46+key11;
     col=texelFetch(atlas,ivec2(k,143),0).rgb;
+    if(k==100&&key11>0)col=mix(col,texelFetch(atlas,ivec2(46+key11%12,143),0).rgb,.78);
    }else col=texelFetch(atlas,k==0?ivec2(key11,142):ivec2(k,141),0).rgb;
  }else if(part==12){col=mod(floor(data.x/vec3(65536.,256.,1.)),256.)/255.;}else if(part==1){
    bool roof=normal.z>.32;
@@ -406,7 +414,7 @@ void main(){
  bool pool=part==11&&key==62||part==3&&key==64;
  bool roof12=part==17&&(key==91||key==99||key==125||key==133);
  bool steel12=roof12||part==17&&(key==62||key==116||key==110||key==124||key==32||key==85||key==86||key==84||key==8)||part==14&&(key==10||key==13);
- bool auto12=part==15&&data.y>=4096.&&(key==65||key==71||key==72||key==73||key==74||key==76||key==79||key==80||key==87||key==88||key==92);
+ bool auto12=part==15&&data.y>=4095.5&&(key==100||key>=106&&key<=111||key==65||key==71||key==72||key==73||key==74||key==76||key==79||key==80||key==87||key==88||key==92);
  bool isAd=part==17&&(key>=16&&key<=23||key==73||key==80||key==88||key>=138&&key<=149)||part==11&&key>=67&&key<=79;
  if((part==17&&!glass&&!isAd||part==14||part==1||part==3&&key!=64||part==11&&!isAd&&!glass&&!pool||part>=6&&part<=10)&&closeup>.02&&d7<185.){
   bool brick=(part==10&&(key==70||key==139||key==207))||(part==17&&(key>=117&&key<=120||key>=179&&key<=182))||(part==1||part==14)&&!slab&&col.r>col.g*1.28;
@@ -528,7 +536,7 @@ void main(){
   }
   if(clay==1)col=vec3(.798,.792,.766);
  vec3 a=col*shade;
- if(part==15&&clay==0&&data.y<4096.){
+ if(part==15&&clay==0&&data.y<4095.5){
    int l11=int(data.y+.5)/32;
    vec3 R=reflect(-V,normal);float f11=pow(1.-abs(dot(V,normal)),4.);
    vec3 env=mix(vec3(.117,.142,.148)*(.24+.76*day),sky7(R),smoothstep(-.163,.23,R.z));
@@ -581,6 +589,7 @@ void main(){
    float rad10=light10.x/(.66+.25*max(0.,along));
    a+=night*vec3(.88,.84,.69)*(.085+col)*exp(-rad10*rad10-.023*(along-5.)*(along-5.))*smoothstep(1.,2.,along);
  }
+ if(part==15&&data.y>=4095.5&&key>=103&&key<=105)a+=col*(.27+.85*night);
  if(part==15&&data.y>=4255.&&(key==72||key==73||key==74||key==15&&localPos11.z>2.29))a+=col*.584;
  if(part==15&&data.y>=4128.&&data.y<4191.&&(key<65||key==72||key==73))a+=col*.57;
  if(part==12&&data.y>0.)a+=data.y*col;

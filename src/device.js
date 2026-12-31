@@ -147,11 +147,11 @@ async function buildGPU7(){
   uniforms11[15]=sheet11.x;uniforms11[19]=sheet11.y;
   q.writeBuffer(u,0,uniforms11);
   const mirrors=!!(rig11.frame&&(drive11.active&&!drive11.visible||ride10.motor&&!rig11.third));
-  if(mirrors){
-   if(dashEpoch11!==instruments11.epoch){
+  if((mirrors||ride10.bike)&&dashEpoch11!==instruments11.epoch){
     q.copyExternalImageToTexture({source:instruments11.screen},{texture:dashScreen11},[640,400]);
     dashEpoch11=instruments11.epoch
    }
+  if(mirrors){
    const r=rig11.frame,dx=-Math.cos(r.face),dy=-Math.sin(r.face),v=uniforms11.slice();
    if(ride10.motor)v.set([r.x+dx*1.09,r.y+dy*1.09,r.foot+1.261-r.slope,2.12,dx,dy,Math.cos(.051),Math.sin(.051)]);
    else v.set([r.x+dx*1.86,r.y+dy*1.86,r.foot+1.367-r.slope*1.86,2.525,dx,dy,Math.cos(.065),Math.sin(.065)]);
