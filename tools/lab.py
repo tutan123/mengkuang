@@ -31,7 +31,7 @@ def start(b,w,h,gpu=1,page='index.html',anchor='cycle10',v7=False):
  def issue(e):
   if len(pg.errors_lab)<4:print(str(e)[:550],flush=True)
   pg.errors_lab.append(str(e)[:330])
- pg.on('pageerror',issue);pg.on('console',lambda m:issue(m.text) if m.type=='error' or 'validat' in m.text.lower() else None)
+ pg.on('pageerror',issue);pg.on('console',lambda m:issue(m.text) if m.type=='error' or 'validat' in m.text.lower() or 'GL_INVALID_' in m.text else None)
  st=time.perf_counter()
  pg.goto(((R.parent/'v7' if v7 else R)/page).as_uri()+'?gpu='+str(gpu)+'#'+anchor)
  pg.wait_for_function('()=>ready&&(!location.search.endsWith("1")||active7||fail7)')

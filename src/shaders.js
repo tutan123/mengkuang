@@ -119,6 +119,76 @@ vec3 sky7(vec3 v){
  sky=mix(sky,vec3(.948,.942,.927)*(.118+.87*sun7.x-.22*sun7.z),smoothstep(.38-.3*sun7.z,.79,n)*.88);
  return mix(sky,vec3(.78,.818,.827)*(.11+.89*sun7.x),weather10.x*.91)+vec3(1.,.88,.7)*pow(max(dot(v,sunlight),0.),35.)*.35*sun7.x*(1.-sun7.z);
 }
+uniform highp sampler2D skyline12,streetFrame12;
+uniform vec4 prevEye12;
+uniform mat3 prevBasis12;
+uniform vec2 prevLens12;
+// Short world-space march through the same terrain, roof and canopy heights
+// as WebGPU. Outside the survey and at low quality keep the sky response.
+vec3 urban12(vec3 p,vec3 n,vec3 r,vec3 env,float rough){
+ if(eye7.w<.5||r.z>.68||r.z<-.45||rough>.65)return env;
+ float t=1.8;
+ vec3 start=p+n*(n.z>.7?.14:1.26);
+ // The avenue has continuous shop fronts along two parallel building lines.
+ // Intersect that corridor before the coarser town field to avoid steps in
+ // the reflections when the march skips across a thin facade.
+ float crossSt=p.y+486.86-.06*(p.x+336.);
+ float sideways=r.y-.06*r.x;
+ float dist12=(sign(sideways)*12.8-crossSt)/(abs(sideways)<.001?.001:sideways);
+ float streetWeight=0.;
+ if(prevEye12.w>0.&&n.z>.78&&abs(crossSt)<12.&&abs(p.x+336.)<80.&&dist12>0.){
+  float depth12=clamp(dist12,2.,86.);
+  vec3 q=start+r*depth12;
+  vec3 view12=prevBasis12*(q-prevEye12.xyz);
+  vec2 screen=.5+.5*prevLens12*view12.xy/max(-view12.z,.1);
+  screen.y=1.-(1.-screen.y)*prevEye12.w;
+  vec2 edge=min(screen,1.-screen);
+  streetWeight=smoothstep(.02,.145,min(edge.x,edge.y))*smoothstep(.6,3.,-view12.z)
+   *(1.-smoothstep(53.,80.,abs(p.x+336.)))*(1.-smoothstep(7.,12.,abs(crossSt)))
+   *smoothstep(.15,1.2,q.z-prevEye12.z)*(1.-smoothstep(11.,22.,q.z-p.z));
+  if(streetWeight>.01){
+   vec2 blur=vec2(.00091,.0042)*(.55+rough*6.);
+   vec3 local=.5*textureLod(streetFrame12,screen,0.).rgb
+      +.25*(textureLod(streetFrame12,screen+blur,0.).rgb+textureLod(streetFrame12,screen-blur,0.).rgb);
+   env=mix(env,local*(1.+.49*(1.-sun7.x)),streetWeight*.86);
+   if(streetWeight>.97)return env;
+  }
+ }
+ for(int i=0;i<10;i++){
+  vec3 q=start+r*t;
+  vec2 uv=(q.xy+vec2(912.,1592.))/2048.;
+  if(max(abs(uv.x-.5),abs(uv.y-.5))>.49)break;
+  vec3 h=textureLod(skyline12,uv,0.).rgb*153.-16.;
+  float wall=min(h.y-q.z,h.y-h.x-1.),crown=min(h.z-q.z,q.z-h.x-1.4);
+  if(max(wall,crown)>.0){
+   vec2 cell=vec2(dot(q.xy,vec2(-r.y,r.x))*.31,(q.z-h.x)*.309);
+   float seed=hash(floor(cell));
+   vec2 local=abs(fract(cell)-.5);
+   float pane=1.-smoothstep(.12,.37,max(local.x,local.y));
+   vec3 facade=mix(vec3(.42,.39,.36),vec3(.145,.20,.24),pane)*(.84+.23*seed);
+   vec3 lit=pane*vec3(.94,.67,.31)*smoothstep(.61,.77,seed);
+   vec3 tint=crown>wall+.51?vec3(.19,.26,.136)*(.68+.51*noise(q.xy)):facade;
+   vec3 light=mix(tint*.091+(crown>wall+.51?vec3(0.):lit),tint,sun7.x);
+   if(prevEye12.w>0.&&n.z>.78&&q.z>prevEye12.z-.4){
+    vec3 prev=prevBasis12*(q-prevEye12.xyz);
+    vec2 screen=.5+.5*prevLens12*prev.xy/max(-prev.z,.1);
+    screen.y=1.-(1.-screen.y)*prevEye12.w;
+    vec2 edge=min(screen,1.-screen);
+    float vis=smoothstep(.015,.12,min(edge.x,edge.y))*smoothstep(1.,3.,-prev.z);
+    if(vis>.01){
+     vec2 radius=vec2(.00053,.006)*(.33+rough*4.);
+     vec3 tap=textureLod(streetFrame12,screen,0.).rgb*.5;
+     tap+=.25*(textureLod(streetFrame12,screen-radius,0.).rgb+textureLod(streetFrame12,screen+radius,0.).rgb);
+     light=mix(light,tap*(1.+.37*(1.-sun7.x)),vis*.86);
+    }
+   }
+   float mask=smoothstep(0.,1.98+.035*t,max(wall,crown))*(1.-smoothstep(41.,87.,t));
+   return mix(env,light,mask*(1.-streetWeight)*(1.-smoothstep(.24,.68,r.z))*(1.-rough*.73));
+  }
+  t=t*1.34+1.36;
+ }
+ return env;
+}
 vec3 rain7(vec3 c){
  if(sun7.w<.025||walking!=1||part==15&&data.y>=4096.)return c;
  vec2 p=gl_FragCoord.xy;p.x+=p.y*(.016+weather10.y*.16);
@@ -327,12 +397,16 @@ void main(){
  float d7=distance(origin,pos);
  vec3 V=walking==1?normalize(origin-pos):normalize(transpose(view)*vec3(0.,0.,1.));
  if(part==3&&abs(pos.y+486.86-.06*(pos.x+336.))<4.51&&abs(pos.x+336.)<78.&&(int(data.x+.5)<=1||int(data.x+.5)==66||int(data.x+.5)==67))col=vec3(.421,.42,.426);
- float rough=.76,metal=0.;
+ float rough=.76,metal=0.,relief12=0.;
+ vec3 geom12=normal;
  int key=int(data.x+.5);
  bool slab=abs(normal.z)>.7;
  bool road=part==17&&key==0||part==3&&(key<2||key==66||key==67)||part==11&&key==65;
  bool glass=part==17&&(key==11||key==12||key==77||key==78||key>=111&&key<=115||key==131||key==132||key==149||key==198)||(part==14&&key>=128&&key<133)||(part==11&&(key==29||key>=53&&key<=56||key==59))||(part==4&&(int(data.y+.5)==4||int(data.y+.5)==6));
- bool pool=part==11&&key==62;
+ bool pool=part==11&&key==62||part==3&&key==64;
+ bool roof12=part==17&&(key==91||key==99||key==125||key==133);
+ bool steel12=roof12||part==17&&(key==62||key==116||key==110||key==124||key==32||key==85||key==86||key==84||key==8)||part==14&&(key==10||key==13);
+ bool auto12=part==15&&data.y>=4096.&&(key==65||key==71||key==72||key==73||key==74||key==76||key==79||key==80||key==87||key==88||key==92);
  bool isAd=part==17&&(key>=16&&key<=23||key==73||key==80||key==88||key>=138&&key<=149)||part==11&&key>=67&&key<=79;
  if((part==17&&!glass&&!isAd||part==14||part==1||part==3&&key!=64||part==11&&!isAd&&!glass&&!pool||part>=6&&part<=10)&&closeup>.02&&d7<185.){
   bool brick=(part==10&&(key==70||key==139||key==207))||(part==17&&(key>=117&&key<=120||key>=179&&key<=182))||(part==1||part==14)&&!slab&&col.r>col.g*1.28;
@@ -343,12 +417,21 @@ void main(){
   // Keep UVs stable as face normals vary over sloping roads.
   if(slab)st=pos.xy;
   vec2 map7=st/(road?4.73:brick?2.25:3.32);
+  if(eye7.w>.5&&walking==1&&d7<56.&&!steel12&&!glass){
+   int channel=id7%3;
+   vec3 heights=texture(skins7,vec3(map7,float(26+id7/3))).rgb;
+   vec3 mid=id7<3?vec3(118.,114.,150.):vec3(64.,126.,184.);
+   vec3 gain=id7<3?vec3(.15,.085,.018):vec3(.062,.065,.032);
+   relief12=clamp((heights[channel]*255.-mid[channel])*gain[channel],-1.,1.)*(1.-smoothstep(19.,56.,d7));
+   map7+=vec2(dot(V,t),dot(V,b))*relief12*(brick?.0035:.0014)/max(.32,abs(dot(normal,V)));
+  }
   vec3 base=texture(skins7,vec3(map7,float(id7*2))).rgb;
   vec3 detail=texture(skins7,vec3(map7,float(id7*2+1))).rgb;
   float weight=(1.-smoothstep(48.,176.,d7))*(slab?.83:.58);
   float g=noise(st*.27+2.*noise(st*.14));
   col*=1.+weight*((base-.504)*1.18+.15*(g-.54));
-  rough=mix(.68,detail.b,weight);
+  col*=1.+.12*min(0.,relief12)+.055*relief12;
+  rough=clamp(mix(.68,detail.b,weight)-.09*relief12,.12,.985);
   if(eye7.w>.5)normal=normalize(normal+weight*((detail.x-.5)*t+(detail.y-.5)*b)*1.82);
   if(part==8&&key==22){
    float seam=abs(fract((pos.x+91.0396)/.775+.5)-.5);
@@ -393,19 +476,36 @@ void main(){
     float blade=texture(skins7,vec3(q*.531,12.)).g-.5;
     col=mix(key==169?vec3(.268,.43,.189):vec3(.181,.344,.159),vec3(.369,.386,.196),.62*worn)*(1.07+.319*(s-.5)+.427*blade);
    }
-   if(part==17&&(key==91||key==99||key==125||key==133)){
-    vec2 uv=slab?pos.xy:vec2(abs(normal.x)>.71?pos.y:pos.x,pos.z);
-    col*=mix(1.,.283+1.267*texture(skins7,vec3(uv*.37,24.)).g,influence);
+   if(steel12){
+    vec2 uv=slab?pos.xy:vec2(abs(geom12.x)>.71?pos.y:pos.x,pos.z);
+    uv*=roof12?vec2(.317,.281):vec2(.467);
+    vec3 sheet=texture(skins7,vec3(uv,roof12?24.:22.)).rgb;
+    vec3 arm=texture(skins7,vec3(uv,roof12?29.:28.)).rgb;
+    float bare=(1.-smoothstep(.1,.44,sheet.r-sheet.b))*smoothstep(.38,.94,arm.r);
+    metal=clamp(arm.b+.57*bare,.018,.89)*influence;
+    col*=mix(1.,(.30+1.36*sheet.g)*(.56+.44*arm.r),influence);
+    rough=mix(rough,clamp(arm.g-.32*bare-.16*weather10.z,.23,.942),influence);
+    if(eye7.w>.5){
+     vec2 det=texture(skins7,vec3(uv,roof12?25.:23.)).rg-.5;
+     vec3 tangent=slab?vec3(1,0,0):abs(geom12.x)>.71?vec3(0,1,0):vec3(1,0,0);
+     normal=normalize(geom12+(det.x*tangent+det.y*(slab?vec3(0,1,0):vec3(0,0,1)))*influence);
+    }
    }
  }
  if(part==5&&data.y>=0.){
    float leaf=noise(pos.xy*11.+pos.z*6.4);
    col=mix(col,vec3(.121,.249,.135),.39)*(.65+.58*leaf+.11*noise(pos.xz*18.));
  }
- if(glass){rough=.14;metal=.45;}
+ if(glass){rough=.098+.081*noise(vec2(pos.x+pos.y,pos.z)*vec2(1.9,.25));}
+ if(auto12){rough=.216-.064*weather10.z;metal=.184;}
  if(pool){rough=.085;col=vec3(.539,.693,.167);normal=normalize(normal+vec3(noise(pos.xy*6.)-.5,noise(pos.xy*11.)-.5,0.)*.087);}
- bool wet=slab&&(road||part==3||part==11&&!glass&&!pool);
- float puddle=wet?weather10.z*smoothstep(.31,.67,noise(pos.xy*.39)+noise(pos.xy*2.8)*.14):0.;
+ bool wet=geom12.z>.71&&!glass&&!pool&&!steel12&&(road||part==3||part==11||part==17&&(key<6||key==129));
+ float puddle=wet?weather10.z*(.23+.77*smoothstep(.32,.72,noise(pos.xy*.39)+noise(pos.xy*2.8)*.17-.081*relief12)):0.;
+ if(wet){
+  normal=normalize(mix(normal,geom12,puddle*.85));
+  rough=mix(rough,.317,weather10.z*.71);
+  col*=1.-.14*weather10.z;
+ }
  rough=mix(rough,.093,puddle);col*=1.-.28*puddle;
  float sun=clamp(dot(normal,sunlight),0.,1.);
  float f=mix(1.,shadow(),alt);
@@ -433,19 +533,26 @@ void main(){
    vec3 R=reflect(-V,normal);float f11=pow(1.-abs(dot(V,normal)),4.);
    vec3 env=mix(vec3(.117,.142,.148)*(.24+.76*day),sky7(R),smoothstep(-.163,.23,R.z));
    if(key==0||key==1||key==3||key==5||key==16){
+    if(eye7.w>1.5&&d7<78.)env=urban12(pos,normal,R,env,.18);
     a=mix(a,env,.071+(key==1||key==3||key==16?.17:.0)+.44*f11);
     a+=direct*pow(max(.0,dot(R,sunlight)),154.)*.68;
    }
    if(l11>0&&(key==14||key==6))a+=col*(.22+.78*night);
    if(l11>0&&key==15)a+=col*(l11>=3?1.83:.5);
  }
- if(clay==0&&(glass||pool||puddle>.05)){
+ if(clay==0&&(glass||pool||steel12||auto12||puddle>.05)){
     vec3 ray=reflect(-V,normal);
-    float fres=pow(1.-max(0.,dot(normal,V)),4.);
+    float fres=pow(1.-clamp(dot(normal,V),0.,1.),5.);
     float spec=pow(max(dot(ray,sunlight),0.),min(340.,2./max(.004,rough*rough)));
     vec3 refl=sky7(ray);
     refl=mix(vec3(.137,.159,.155)*(.32+.68*day),refl,smoothstep(-.095,.2,ray.z));
-    a=mix(a,refl,((pool?.072:.165)+.47*fres+metal*.08)*(glass||pool?1.:puddle))+direct*spec*.75*f;
+    if(walking==1&&d7<87.&&eye7.w>.5&&(glass||pool||auto12||steel12||puddle>.24)){
+     float mask=(1.-smoothstep(43.,87.,d7))*(wet?smoothstep(.24,.79,puddle):1.);
+     refl=mix(refl,urban12(pos,geom12,ray,refl,rough),mask);
+    }
+    float f0=glass?.187:pool?.12:wet?.161:auto12?.092:.049+.42*metal;
+    float weight=(f0+(1.-f0)*fres)*(1.-rough*.69)*(wet?puddle:1.);
+    a=mix(a,refl,clamp(weight,0.,.835))+direct*spec*(1.-rough)*.73*f*(wet?puddle:1.);
  }
  if(night>.01&&clay==0){
    if(glass&&hash(floor(vec2((pos.x+pos.y)/2.9,pos.z/3.)))>.486)a+=vec3(.79,.543,.284)*night*.74;

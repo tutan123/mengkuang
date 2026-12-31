@@ -61,16 +61,19 @@
   color*=vec3f(.914,.948,.997)*(.77+.23*lift);
   color+=albedo*direct*vec3f(.76,.652,.263)*(.139+.327*sunBack)*(.5+.5*shadow);
  }
- if(glass||enamel||pool||iron||damp>.0){
+ let coated12=roofSteel||galvanized||ironRust;
+ if(glass||enamel||pool||iron||coated12||damp>.0){
   let F=mix(vec3f(.036),albedo,metallic);
   let fres=fresnel(NoV,F);
   let R=reflect(-V,n);
-  let level=select(1.,damp,damp>.0&&!pool);
+  let level=select(1.,damp,damp>.0&&!pool&&!coated12);
   let wide=smoothstep(-.154,.24,R.z);
   var reflected=mix(vec3f(.056,.067,.081)*(.03+.94*day),sky(R),wide);
-  if(s.screen.w>1.5&&support11>.02&&d<157.&&(facadeGlass||part==15||pool||(part==17&&(k==148||k==149||enamel))||(part==16&&k>=65))){
+  let wetReturn12=groundPlane&&pond>.33&&d<44.&&R.z<.53;
+  if(s.screen.w>1.5&&support11>.02&&d<157.&&(wetReturn12||(coated12&&rough<.54)||facadeGlass||part==15||pool||(part==17&&(k==148||k==149||enamel))||(part==16&&k>=65))){
    let street=reflectedStreet11(p,nd,R,reflected);
-   reflected=mix(reflected,street,support11*(1.-smoothstep(82.,157.,d)));
+   let weight12=select(1.-smoothstep(82.,157.,d),smoothstep(.33,.88,pond)*.46*(1.-smoothstep(23.,44.,d))*(1.-smoothstep(.28,.53,R.z)),wetReturn12);
+   reflected=mix(reflected,street,support11*weight12);
   }
   let env=mix(reflected,ambient,.63*rough*rough);
   let spec=ggx(n,V,rough,F);
@@ -79,14 +82,15 @@
    let shop=(part==14||part==17)&&abs(p.y+481.)<29.&&p.x> -435.&&p.x< -260.&&p.z<11.;
    let inside=home(p,nd,V,night,shop);
    color=color*.26+inside.rgb*mix(.78,1.1,night);
-   amount=vec3f(.036+.137*lum)+fres*.32;
+   amount=(vec3f(.082+.142*lum)+fres*.61)*(1.-.56*rough);
   }
   if(part==17&&k==148){amount=max(amount,vec3f(.65));}
   if(carGlass){color*=.384;amount=.122+.71*fres;}
-  if(groundPlane&&damp>.0&&!pool){amount=max(amount,vec3f(.049*wet+.137*pond)+fres*.58*pond);}
+  if(groundPlane&&damp>.0&&!pool){amount=max(amount,vec3f(.045*wet+.142*pond)+fres*.64*pond);}
   if(part==17&&(k==238||k==239||k==240||k==245)){amount*=.352+.212*pond;}
   if(part==17&&k==246){amount=max(amount*.884,fres*.867*pond+vec3f(.155*pond));}
   if(pool){amount=.16+.811*fres;}
+  if(coated12){color*=1.-.58*metallic;}
   color=mix(color,env,min(amount,vec3f(.967)))+lightDir*spec*level*1.441;
   reflection=clamp((amount.r+amount.g+amount.b)/3.,.0,.95);
  }

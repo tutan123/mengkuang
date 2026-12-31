@@ -53,11 +53,15 @@ fn trace(origin:vec3f,N:vec3f,rough:f32,jit:f32)->vec4f{
    if(delta<.113+.019*hi&&hi>.171){
     let edge=smoothstep(.0,.076,min(safe.x/s.screen.x,safe.y/s.screen.y));
     let fade=edge*(1.-smoothstep(39.,92.,hi))*(1.-smoothstep(.39,.65,rough));
-    let blur=clamp(rough*rough*hi*2.,.0,4.);
+    // Project the specular cone in pixels and reject foreground silhouettes.
+    let blur=clamp(rough*rough*hi*37./max(3.,hit.z)*s.screen.y/810.,.0,5.);
+    let tap=vec2f(.32,.923)*blur;
+    let bw=1.-smoothstep(.15,.79,abs(dist(vec2i(uv+tap))-hit.z));
+    let cw=1.-smoothstep(.15,.79,abs(dist(vec2i(uv-tap))-hit.z));
     let a=textureSampleLevel(tex,samp,uv/s.screen.xy,0.).rgb;
-    let b=textureSampleLevel(tex,samp,(uv+vec2f(.32,.923)*blur)/s.screen.xy,0.).rgb;
-    let c=textureSampleLevel(tex,samp,(uv-vec2f(.33,1.)*blur)/s.screen.xy,0.).rgb;
-    value=vec4f(.44*a+.28*(b+c),fade);
+    let b=textureSampleLevel(tex,samp,(uv+tap)/s.screen.xy,0.).rgb;
+    let c=textureSampleLevel(tex,samp,(uv-tap)/s.screen.xy,0.).rgb;
+    value=vec4f((a+.636*(bw*b+cw*c))/(1.+.636*(bw+cw)),fade);
     break;
    }
    got=false;
@@ -126,7 +130,7 @@ fn rainStreaks(pos:vec2f,id:f32)->f32{
   if(data.a>.051&&material.w<.57&&d<74.){
     let hit=trace(v,n,material.w,seed);
     let k=hit.w*data.a;
-    let attenuation=select(1.12,1.85,n.y<-.48&&s.flags.w>.09);
+    let attenuation=select(1.09,1.48,n.y<-.48&&s.flags.w>.09);
     color=color*max(.154,1.-k*attenuation)+hit.rgb*k;
   }
   if(s.j.z>.5){

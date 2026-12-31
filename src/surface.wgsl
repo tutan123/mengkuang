@@ -32,8 +32,21 @@
   var layer=select(select(5,select(2,4,worn),!slab),3,brick);
   if(slab){layer=select(1,0,road||paintMark);}
   let size=select(select(select(3.09,2.31,brick),5.47,unpaved),3.79,road||paintMark);
-  let uv=st/size;
+  var uv=st/size;
   let lod=clamp(log2(max(.001,span*768./size)),.0,9.);
+  // Relief maps 26/27 share the exact UV and scale of the old diffuse pairs.
+  // Normalise the native median and range of each displacement scan.
+  var relief12=0.;
+  if(s.screen.w>.5&&d<56.&&!unpaved&&!iron){
+   let channel=layer%3;
+   let packed=textureSampleLevel(skins,tex,uv,26+layer/3,lod).rgb;
+   let mid=select(vec3f(118.,114.,150.),vec3f(64.,126.,184.),layer>=3);
+   let gain=select(vec3f(.15,.085,.018),vec3f(.062,.065,.032),layer>=3);
+   let fade12=(1.-smoothstep(19.,56.,d))*(1.-smoothstep(2.,4.6,lod));
+   relief12=clamp((packed[channel]*255.-mid[channel])*gain[channel],-1.,1.)*fade12;
+   let tangent=select(vec2f(select(V.x,V.y,abs(nd.x)>.71),V.z),V.xy,slab);
+   uv+=tangent*relief12*select(.0052,.008,brick)/max(.32,abs(dot(nd,V)))/size;
+  }
   let base=textureSampleLevel(skins,tex,uv,layer*2,lod).rgb;
   let det=textureSampleLevel(skins,tex,uv,layer*2+1,lod).rgb;
   let w=close*select(select(.78,1.125,slab),.52,part==17&&k>=81);
@@ -216,8 +229,12 @@
    let fertile=clamp(.37+2.3*(col.g-col.r)+.29*(g-.51),.0,1.);
    col=mix(col,mix(soil,grass,smoothstep(.238,.633,groundNoise(st*.094)+.84*(fertile-.51))),close*.671);
   }
+  if(relief12!=0.){
+   col*=1.+.115*min(0.,relief12)+.046*relief12;
+   rough=clamp(rough-.09*relief12,.12,.98);
+  }
   if(groundPlane&&(road||sidewalk||paintMark||plinth||(part==11&&!iron)||unpaved||part==3||part==7||part==8||part==10||(part==17&&(k==129||k<4||(k>=81&&k<=83)||k==161||k==162||(k>=168&&k<=176)||(k>=187&&k<=190)||k==202||k==201||(k>=215&&k<=220)||(k>=238&&k<=240)||k==245||k==246)))&&wet>.01){
-   let pan=clamp(.278*noise(st*2.37)+.476*groundNoise(st*.63)+.417*noise(st*.167)+.148*det.b,.0,1.);
+   let pan=clamp(.278*noise(st*2.37)+.476*groundNoise(st*.63)+.417*noise(st*.167)+.148*det.b-.059*relief12,.0,1.);
    pond=smoothstep(.644,.749,pan+.115*wet)*wet*select(.54,1.,road||paintMark||(part==17&&k==239));
    let porous=part==17&&((k>=238&&k<=240)||k==245||k==246);
    if(porous){
@@ -226,7 +243,8 @@
     if(k==246){pond=wet*(.638+.341*smoothstep(.322,.671,pan));}
     damp=(.587*wet+.512*pond)*(1.-.731*shelter);
    }else{damp=clamp(wet*.73+pond*.48,0.,1.);}
-   n=normalize(mix(n,nd,pond*.932));
+   // Smooth the micro-normal only where standing water covers the aggregate.
+   n=normalize(mix(n,nd,pond*.875));
    if(rain>.03&&pond>.05){
     let q=st*3.3;
     let cell=floor(q);
@@ -235,11 +253,19 @@
     let ring=sin(53.*(length(z)-phase*.49))*exp(-108.*(length(z)-phase*.49)*(length(z)-phase*.49));
     n=normalize(n+vec3f(z,.0)*ring*.135*rain*(1.-phase));
    }
-   rough=mix(mix(rough,.328,wet*.75),.065,pond);
+   rough=mix(mix(rough,.286+.064*relief12,wet*.79),.078,pond);
    col*=1.-select(.33,.17,porous)*damp;
   }
  }
  if(glass){rough=.118;}
+ if(facadeGlass&&!slab&&d<95.&&s.screen.w>.5){
+  let film12=st*vec2f(1.86,.31);
+  let streak12=noise(film12+.034*noise(st*24.));
+  let pane12=hash(floor(st/vec2f(1.52,2.78)));
+  let edge12=1.-smoothstep(47.,95.,d);
+  rough=clamp(rough+edge12*(.07*(pane12-.42)+.13*smoothstep(.53,.93,streak12)-.031*wet),.069,.265);
+  n=normalize(n+vec3f(-nd.y,nd.x,0.)*edge12*(.009*(pane12-.5)+.008*(streak12-.5)));
+ }
  if(enamel){rough=.261;metallic=.216;}
  if(part==16&&k==77){rough=.182;metallic=.811;}
  if(part==15){

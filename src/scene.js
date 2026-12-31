@@ -195,6 +195,16 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
    G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,mipmap?G.LINEAR_MIPMAP_LINEAR:G.NEAREST);
    for(let e of [G.TEXTURE_WRAP_S,G.TEXTURE_WRAP_T])G.texParameteri(G.TEXTURE_2D,e,G.CLAMP_TO_EDGE);
  };
+ // Reuse the measured height field in WebGL. Two-metre cells keep the
+ // secondary copy to 4 MiB. Filter the four source heights per cell once.
+ const city12=new Uint8Array(1024*1024*4),heights12=HORIZON11.sky;
+ for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
+  const j=(y*1024+x)*4,i=y*16384+x*8;
+  for(let k=0;k<3;k++)city12[j+k]=(heights12[i+k]+heights12[i+4+k]+heights12[i+8192+k]+heights12[i+8196+k]+2)>>2
+ }
+ textures(9,1024,1024,city12);
+ G.texParameteri(tex,G.TEXTURE_MIN_FILTER,G.LINEAR);G.texParameteri(tex,G.TEXTURE_MAG_FILTER,G.LINEAR);
+ G.uniform1i(G.getUniformLocation(P,'skyline12'),9);
  G.activeTexture(G.TEXTURE7);G.bindTexture(tex,G.createTexture());
  G.texImage2D(tex,0,G.RGBA8,800,800,0,G.RGBA,G.UNSIGNED_BYTE,HABITAT11.coeff);
  G.texParameteri(tex,G.TEXTURE_MIN_FILTER,G.LINEAR);G.texParameteri(tex,G.TEXTURE_MAG_FILTER,G.LINEAR);
@@ -204,6 +214,32 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
  G.texImage2D(tex,0,G.RGBA8,640,400,0,G.RGBA,G.UNSIGNED_BYTE,null);
  G.texParameteri(tex,G.TEXTURE_MIN_FILTER,G.LINEAR);G.texParameteri(tex,G.TEXTURE_MAG_FILTER,G.LINEAR);
  G.uniform1i(G.getUniformLocation(P,'console11'),8);
+ // Keep only the upper part of the last lit street frame on wet WebGL
+ // streets. Camera reprojection uses the previous pose, never a screen flip.
+ textures(10,1,1,new Uint8Array(4));
+ G.texParameteri(tex,G.TEXTURE_MIN_FILTER,G.LINEAR);G.texParameteri(tex,G.TEXTURE_MAG_FILTER,G.LINEAR);
+ G.uniform1i(G.getUniformLocation(P,'streetFrame12'),10);
+ const prevEye12=G.getUniformLocation(P,'prevEye12'),prevLens12=G.getUniformLocation(P,'prevLens12');
+ const prevBasis12=G.getUniformLocation(P,'prevBasis12');
+ let last12=null,frameWidth12=1,frameHeight12=1;
+ function streetHistory12(W,H,lens,basis){
+  const enabled=quality7===2&&walking&&!historic&&!clay&&!rail8()&&climate10.wet>.06&&!optics11.capturing;
+  const h=Math.ceil(H*.63);
+  if(!enabled){last12=null;return}
+  G.activeTexture(G.TEXTURE10);
+  if(frameWidth12!==W||frameHeight12!==h){
+   // The game requests an opaque RGB canvas. A copy to RGBA8 is invalid
+   // on WebGL implementations that expose RGB8 for this framebuffer.
+   G.texImage2D(tex,0,G.RGB8,W,h,0,G.RGB,G.UNSIGNED_BYTE,null);
+   frameWidth12=W;frameHeight12=h
+  }
+  G.copyTexSubImage2D(tex,0,0,0,0,H-h,W,h);
+  G.activeTexture(G.TEXTURE0);
+  G.uniform4f(prevEye12,cx,cy,cz,H/h);
+  G.uniform2f(prevLens12,lens*H/W,lens);
+  G.uniformMatrix3fv(prevBasis12,false,basis);
+  last12={x:cx,y:cy,z:cz,fused}
+ }
  const arr=G.TEXTURE_2D_ARRAY;
  G.activeTexture(G.TEXTURE5);G.bindTexture(arr,G.createTexture());
  G.texStorage3D(arr,10,G.RGBA8,768,768,skin.length);

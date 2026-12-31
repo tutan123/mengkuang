@@ -59,7 +59,11 @@
    let patina=smoothstep(.41,.732,oxidized)*select(.315,.754,ironRust);
    let flaked=mix(col*(.32+1.367*metalMap.g),vec3f(.447,.217,.103)*(.183+1.3*metalMap.r),patina);
    col=mix(col,flaked,close*select(.742,.942,roofSteel));
-   rough=mix(rough,clamp(det.b+.173*oxidized,.279,.914),.83*close);
+   let arm12=textureSampleLevel(skins,tex,uv,select(28,29,roofSteel),lod).rgb;
+   let exposed12=(1.-smoothstep(.18,.72,oxidized))*smoothstep(.42,.97,arm12.x);
+   col*=mix(1.,arm12.x,.51*close);
+   metallic=mix(metallic,clamp(arm12.z+.57*exposed12,.018,.89),close);
+   rough=mix(rough,clamp(arm12.y-.32*exposed12-.16*wet+.12*oxidized,.23,.942),.89*close);
    let t=select(select(vec3f(1.,0.,0.),vec3f(0.,1.,0.),abs(nd.x)>.71),vec3f(1.,0.,0.),slab);
    let b=select(vec3f(0.,0.,1.),vec3f(0.,1.,0.),slab);
    n=normalize(n+close*((det.x-.5)*t+(det.y-.5)*b)*select(.868,1.711,roofSteel));

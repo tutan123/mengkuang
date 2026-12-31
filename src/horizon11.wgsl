@@ -29,7 +29,8 @@ fn farShadow11(p:vec3f,n:vec3f)->f32{
 fn reflectedStreet11(p:vec3f,n:vec3f,r:vec3f,lit:vec3f)->vec3f{
  if(r.z>.715||r.z<-.451){return lit;}
  var d=1.391;
- let start=p+n*1.113;
+ let start=p+n*select(1.113,.24,n.z>.79);
+ let smoothReturn12=select(1.,.63,n.z>.79);
  var result=lit;
  for(var i=0;i<15;i++){
   let t=start+r*d;
@@ -46,7 +47,7 @@ fn reflectedStreet11(p:vec3f,n:vec3f,r:vec3f,lit:vec3f)->vec3f{
    let brick=vec3f(.143,.134,.126)*(.673+.548*tint)*mix(1.,.321,window);
    let shade=vec3f(.019,.043,.016)*(.631+.913*noise(t.xy*.769));
    let summer=select(brick,shade,tree>delta+.515);
-   let factor=near*smoothstep(.0,.927+.009*d,max(delta,tree));
+   let factor=near*smoothstep(.0,(.927+.026*d)/smoothReturn12,max(delta,tree));
    let lighting=mix(.019*summer+glow,summer,s.sky.x);
    result=mix(lit,lighting,factor*.906);break;
   }

@@ -47,6 +47,6 @@ with sync_playwright()as pw:
    print(test,*(str(info[k])for k in ('dims','fps','p50','p95','cpu95','draw50','dist','mode','health')),flush=True)
    results[test]=info
    (D/(name+'.json')).write_text(json.dumps(results,indent=1),encoding='utf8')
-   assert not info['error']
+   assert not info['error'] and not any(info['health'][4:]),(test,info['error'],info['health'])
  finally:b.close()
  if pg.errors_lab:raise RuntimeError(pg.errors_lab[:3])

@@ -180,5 +180,41 @@
     "bytes": 321023
    }
   }
+ },
+ "asphalt_03": {
+  "source": "https://polyhaven.com/a/asphalt_03",
+  "license": "CC0",
+  "map": "asphalt_03_disp_2k.jpg",
+  "sha256": "2027188b40cd2d77c22bca2435cf83296bb43190b99ca1ffc016d736052cdca1"
+ },
+ "concrete_floor_worn_001": {
+  "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "license": "CC0",
+  "map": "concrete_floor_worn_001_disp_2k.jpg",
+  "sha256": "793a833047c28b17344ca7543c32de39fb5d86d17e33ab380cf8639040d3a637"
+ },
+ "white_plaster_02": {
+  "source": "https://polyhaven.com/a/white_plaster_02",
+  "license": "CC0",
+  "map": "white_plaster_02_disp_2k.jpg",
+  "sha256": "7a477010377e267bbf3c650037f0659c9b5b0c7860f8056e0145600145ef66fc"
+ },
+ "red_bricks_04": {
+  "source": "https://polyhaven.com/a/red_bricks_04",
+  "license": "CC0",
+  "map": "red_bricks_04_disp_2k.jpg",
+  "sha256": "f2143bb90053aae2087828d7af33feaf906e643fe46eaa1cedbb5ea587edd9e5"
+ },
+ "worn_cracked_plaster": {
+  "source": "https://polyhaven.com/a/worn_cracked_plaster",
+  "license": "CC0",
+  "map": "worn_cracked_plaster_disp_2k.jpg",
+  "sha256": "d6288f5cb84022adba67a4f94a262ac2d05cb7117a6a0c20ab9a26b4e6342b3e"
+ },
+ "concrete_wall_005": {
+  "source": "https://polyhaven.com/a/concrete_wall_005",
+  "license": "CC0",
+  "map": "concrete_wall_005_disp_2k.jpg",
+  "sha256": "106a69260923d44101150e9205fd437e0c6ec9421a34680cd9217d186d97ec16"
  }
 }

@@ -59,7 +59,8 @@
   const include11=walking&&pass!==2?volumeFilter11(false,pass===1,size,Math.max(glLens11,1.12*H/W),W,H):null;
   const co=Math.cos(heading),si=Math.sin(heading),a=Math.cos(elev),b=Math.sin(elev);
   G.uniform3f(loc.origin,cx,cy,cz);G.uniform2f(loc.scale,2/sx,2/sy);
-  G.uniformMatrix3fv(loc.view,false,[si,b*co,-a*co,-co,b*si,-a*si,0,a,b]);
+  const basis12=[si,b*co,-a*co,-co,b*si,-a*si,0,a,b];
+  G.uniformMatrix3fv(loc.view,false,basis12);
   G.uniform1f(loc.shadowSize,size);G.uniform1i(loc.pass,pass);
   G.uniform1f(loc.cutoff,cutoff);G.uniform1i(loc.historic,historic?1:0);G.uniform1i(loc.sel,active?-1:selected+1);G.uniform1i(loc.mode,$('layer').selectedIndex==1&&!shaded?0:$('layer').selectedIndex);G.uniform1i(loc.check,$('mark').checked?1:0);
   G.activeTexture(G.TEXTURE1);G.bindTexture(tex,pass==1?null:shadow);
@@ -81,6 +82,7 @@
    G.uniform1i(loc.part,14);G.bindVertexArray(meshes8[local]);
    for(const [x,y,r,off,n] of FLIGHTS8.geo[local].ranges)if(local||visible(x,y,r)&&(!include11||include11(x,y,r)))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
    if(local){
+    last12=null;G.uniform4f(prevEye12,0,0,0,0);
     if($('trees').checked)renderGrovesGL11(pass);
     return
    }
@@ -100,6 +102,7 @@
    G.enable(G.BLEND);G.blendFuncSeparate(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA,G.ZERO,G.ONE);
    G.depthMask(false);fleetGL11(true);G.depthMask(true);G.disable(G.BLEND)
   }
+  if(!pass)streetHistory12(W,H,Math.max(glLens11,1.12*H/W),basis12)
  }
  draw=()=>{
    const restore=borrowMatch11();
@@ -108,7 +111,12 @@
  function drawScene11(){
    let doGPU=!!(want7&&wg7&&walking&&!clay&&!historic&&!fail7);
    const changed=doGPU!==active7;active7=doGPU;
-   if(changed)dirty=true;
+   if(changed){dirty=true;last12=null}
+   if(!doGPU&&(!last12||quality7!==2||!walking||climate10.wet<=.06||rail8()||historic||clay||
+     canvas.width!==frameWidth12||Math.ceil(canvas.height*.63)!==frameHeight12||
+     Math.hypot(last12.x-cx,last12.y-cy,last12.z-cz)>1.85||last12.fused!==fused)){
+    last12=null;G.uniform4f(prevEye12,0,0,0,0)
+   }
    const old11=beginCamera11();
    try{
    updateReach11();

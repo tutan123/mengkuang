@@ -10,6 +10,15 @@ for n in re.findall(r'<(?:script src|link rel="stylesheet" href)="([^"]+)"',html
  if version:
   import hashlib
   assert version==hashlib.sha256((R/path).read_bytes()).hexdigest()[:12],n
+import base64
+pairs=['data/v7/materials.js','assets/pbr.js','assets/relief12.js']
+assert [html.index(a) for a in pairs]==sorted(html.index(a) for a in pairs)
+for path,count in zip(pairs,[12,14,4]):
+ images=re.findall(r'data:image/(?:jpeg|webp);base64,([^"]+)',read(path))
+ assert len(images)==count,path
+ for url in images:
+  raw=base64.b64decode(url,validate=True)
+  assert raw.startswith(b'\xff\xd8') or raw[8:12]==b'WEBP',path
 s=read('assets/blocks.js');d=json.JSONDecoder().raw_decode(s[s.index('{'):])[0]
 keys=d['chunks'];onDisk={p.stem for p in (R/'assets/blocks').glob('*.js')}
 assert len(keys)==len(onDisk) and set(keys)==onDisk, 'Check detail chunks against assets/blocks.js'
