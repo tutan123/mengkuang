@@ -44,6 +44,7 @@ function tripHud11(){
  button.classList.toggle('on11',a.on)
 }
 function toggleTrip11(){
+ if(coach11.aboard)return coachAction11();
  const a=excursion11;
  if(a.on){endTrip11('已交还控制');tripHud11();return}
  if(!free7())return;

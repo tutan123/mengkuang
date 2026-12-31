@@ -50,6 +50,7 @@ for(let [k,[name,loc,x,y,a,b]]of Object.entries(spots10)){
  loc6[k]=loc;SIX.poses[k]=[x,y,0,a,b,17.5];$('spawn10').add(new Option(name,k))
 }
 function start10(bike,motor=false){
+ if(coach11.aboard)return;
  if(drive11.active||rig11.drone)return mode11(motor?'moped':bike?'cycle':'walk');
  if(!free7()){
   if(!walking&&!$('spawn10').value)start7();
@@ -96,6 +97,7 @@ joy10.onpointermove=e=>{if(joy10.hasPointerCapture(e.pointerId))joystick10(e)};
 joy10.onlostpointercapture=resetJoy10;
 window.addEventListener('blur',()=>{resetJoy10();ride10.v=0;ride10.brake=ride10.boost=false});
 function rideTick10(dt){
+ if(coach11.aboard)return;
  if(!free7()||dt<=0)return;
  let r=ride10;
  let f=clamp(+keys5.has('w')-keys5.has('s')+r.joyY,-1,1),side=clamp(+keys5.has('d')-keys5.has('a')+r.joyX,-1,1);

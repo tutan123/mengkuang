@@ -349,6 +349,7 @@ exec((R/'tools/driver11.py').read_text(encoding='utf8'))
 exec(compile((R/'tools/moped11.py').read_text(encoding='utf8'),'moped11.py','exec'))
 exec(compile((R/'tools/sportswear11.py').read_text(encoding='utf8'),'sportswear11.py','exec'))
 exec(compile((R/'tools/emu11.py').read_text(encoding='utf8'),'emu11.py','exec'))
+exec(compile((R/'tools/coach11.py').read_text(encoding='utf8'),'coach11.py','exec'))
 out=R/'assets/people.js'
 out.write_text('const PEOPLE11='+json.dumps(dict(colors=clr,units=units),ensure_ascii=False,separators=(',',':'))+';',encoding='utf8')
 sc['运行说明']='每一件原点均为动作节点。游戏通过逆运动学还原双手握把、膝关节与双侧脚踏接触。'

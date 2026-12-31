@@ -9,8 +9,8 @@ R=Path(__file__).resolve().parents[1]
 PACKS={
  'core':('街巷与院落细节','campus11 paving11 avenue11 market11 park11 factory11 quarter11 civic11 residences11 streetlife11 placards11 school11 hospital11 millgate11 industry11 parterre11 square11 oldcourt11 epochs11 plaza11 access11 riser11 headworks11 offices11 athletics11 station11'),
  'lane':('红旗村 · 雨中背巷','rainhouse11 rainsite11 crown81_11 life81_11 windows82_11 alley81_11 court82_11 terraces81_11 brickrow11'),
- 'square':('老广场 · 球场与集市','northface11 ballcourts11 covered11 stalls11 daystalls11 treesQ11'),
- 'works':('合力 · 焦化厂','coking11 bunkers11 wharf11'),
+ 'square':('老广场 · 球场与集市','northface11 ballcourts11 covered11 stalls11 daystalls11 treesQ11 eastQ11'),
+ 'works':('合力 · 焦化厂','coking11 bunkers11 wharf11 worksentry11 slag11'),
  'club':('矿区 · 机关与食堂','minehall11 canteen11'),
  'market':('锰矿 · 老街菜场','rainmarket11 booth11'),
 }

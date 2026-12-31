@@ -10,6 +10,7 @@ function highpoint11(u,side=0){
 // Project onto the twin track. The interaction is available beside the route,
 // including approaches beyond the modelled junction. No timetable is asserted.
 function railContext11(){
+ const coach=coachContext11();if(coach)return coach;
  if(!walking||deck11.intro||!free7()||excursion11.on||rail8()||cx> -1170||cx< -3180)return null;
  if(!ride10.bike&&!drive11.active&&Math.hypot(cx+1305.93,cy+472.69)<20.5)
   return {label:'试听汽笛　H',action:bell11,key:'h'};

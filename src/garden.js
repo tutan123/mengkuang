@@ -127,24 +127,31 @@ for(let [x,y,z,h] of DISTRICT11.plants)if(!onTrack(x,y,h>2.16?3.4:1.32))assign11
 }
 const railCell11=plants.subarray(railPlant8*4);
 const smooth11tree=(a,b,d)=>Math.max(0,Math.min(1,(d-a)/Math.max(1,b-a)));
+let foliageFloats11=0;
+const order11=[8,0,1,2,9,9,6,7,8,9,10,10,11],caps11=[2080,379,139,33,316,418,748,536,33400,10800,456,98,38];
 function forestList11(){
- const rail=rail8();
+ const rail=rail8(),zoom=rig11.zoom,aspect=canvas.width/canvas.height;
  if(floraState11.length&&rail===floraState11[0]&&quality7===floraState11[1]&&
    Math.hypot(cx-floraState11[2],cy-floraState11[3],cz-floraState11[4])<.51&&
-   Math.abs(heading-floraState11[5])<.051&&Math.abs(elev-floraState11[6])<.052&&spot6===floraState11[7]&&fused===floraState11[8])return;
- floraState11=[rail,quality7,cx,cy,cz,heading,elev,spot6,fused];floraEdition11++;
+   Math.abs(heading-floraState11[5])<.051&&Math.abs(elev-floraState11[6])<.052&&spot6===floraState11[7]&&fused===floraState11[8]&&zoom===floraState11[9]&&aspect===floraState11[10]&&ultra11===floraState11[11])return;
+ floraState11=[rail,quality7,cx,cy,cz,heading,elev,spot6,fused,zoom,aspect,ultra11];floraEdition11++;
  for(const a of plantGroups11)a.length=0;
  const aerial=fly8.has(spot6)||rig11.drone||!free7()&&cz-ground(cx,cy)>12;
  const radius=aerial?(ultra11?1281:[518,766,1084][quality7]):(ultra11?793:[258,392,579][quality7]);
  const f=Math.cos(heading),g=Math.sin(heading),p=Math.cos(elev),q=Math.sin(elev);
  const qScale=[.51,.79,1.06][quality7];
+ // Use the screen diagonal plus a margin for wind and cached camera movement.
+ // Preserve wide views in mirrors, during rail travel and in the driving camera.
+ const lens=zoom*(spot6?SIX.poses[spot6][5]/18:1.58);
+ const cone=(rail||drive11.active||ride10.motor||ultra11) ? .414 :
+  Math.max(.414,Math.cos(Math.atan(Math.hypot(1,aspect)/Math.max(1.12,lens*aspect))+.127));
  function scan(a,exclusive=false){
   for(let i=0;i<a.length;i+=4){
    const x=a[i],y=a[i+1],z=a[i+2],h=Math.abs(a[i+3]),X=x-cx,Y=y-cy,Z=z+.55*h-cz;
    if(h<.06||!exclusive&&fused&&Math.abs(x+97)<29&&y< -491&&y> -583)continue;
    const d=Math.sqrt(X*X+Y*Y+Z*Z),dp=(X*f+Y*g)*p-Z*q;
    if(d>radius+h)continue;
-   const shadowOnly=dp<.414*d-h-4.4;
+   const shadowOnly=dp<cone*d-h-4.4;
    if(shadowOnly&&d>Math.min(radius,Math.max(54,Math.abs(cz)*1.85)))continue;
    const scale=h*qScale/(.48+d),bias=Math.abs(Math.sin(7.18*x+.413*y));
    let m=h<2.2?(h<.38?(bias<.46?6:7):(bias<.41?4:5)):0;
@@ -165,7 +172,7 @@ function forestList11(){
     if(d>301&&bias>.66)continue;
     m=shadowOnly?10:scale>.213&&quality7>0?12:scale>.072?11:10
    }
-   const order=[8,0,1,2,9,9,6,7,8,9,10,10,11],caps=[2080,379,139,33,316,418,748,536,33400,10800,456,98,38];
+   const order=order11,caps=caps11;
    while(plantGroups11[m].length>=caps[m]*4&&m!==order[m])m=order[m];
    if(plantGroups11[m].length>=caps[m]*4)continue;
    plantGroups11[m].push(x,y,z,h)
@@ -188,15 +195,22 @@ function forestList11(){
   if(count+batch.length/4>floraCapacity11)continue;
   streamTrees11.set(batch,count*4);plantRanges11.push([j,count,batch.length/4]);count+=batch.length/4
  }
+ foliageFloats11=count*4;
  window.forestStats11=plantGroups11.map(a=>a.length/4);
+}
+// In shadow maps the leaf tip detail is subpixel. The colour pass still
+// chooses the original near-camera meshes. All variants share a trunk pivot.
+function canopyMesh11(j,shadow){
+ if(!shadow||ultra11)return shadow&&j===3?2:j;
+ return j===3?2:j===2?1:j===1?0:j===12?11:j===11?10:j
 }
 function renderGrovesGL11(pass){
  forestList11();
  G.uniform1i(loc.part,5);G.bindBuffer(G.ARRAY_BUFFER,treeGL11);
- if(drawnGL11!==floraEdition11){G.bufferSubData(G.ARRAY_BUFFER,0,streamTrees11);drawnGL11=floraEdition11}
+ if(drawnGL11!==floraEdition11){if(foliageFloats11)G.bufferSubData(G.ARRAY_BUFFER,0,streamTrees11,0,foliageFloats11);drawnGL11=floraEdition11}
  for(const [j,base,count]of plantRanges11){
   if(pass&&j>=6&&j<=8)continue;
-  const [vao,n]=specimen11[pass&&j===3?2:j];
+  const [vao,n]=specimen11[canopyMesh11(j,pass)];
   G.bindVertexArray(vao);G.vertexAttribPointer(2,4,G.FLOAT,false,16,base*16);
   G.drawElementsInstanced(G.TRIANGLES,n,G.UNSIGNED_INT,0,count)
  }

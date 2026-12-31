@@ -139,7 +139,10 @@ function resize(){
  if(optics11.capturing)return;
  const f=ultra11?Math.min(Math.max(1.27,(devicePixelRatio||1)*1.115),2.1,4096/Math.max(canvas.clientWidth,canvas.clientHeight)):Math.min(devicePixelRatio||1,1.65,2300/Math.max(canvas.clientWidth,canvas.clientHeight))*[.62,.83,1][quality7];
  const q=f*budget11.res;
- canvas.width=Math.max(1,Math.floor(canvas.clientWidth*q));canvas.height=Math.max(1,Math.floor(canvas.clientHeight*q));redraw(true);
+ const w=Math.max(1,Math.floor(canvas.clientWidth*q)),h=Math.max(1,Math.floor(canvas.clientHeight*q));
+ if(canvas.width!==w)canvas.width=w;
+ if(canvas.height!==h)canvas.height=h;
+ redraw(true);
 }
 new ResizeObserver(resize).observe(canvas);
 for(const [zone,id] of DETAIL[1])$('village').add(new Option(zone,id));

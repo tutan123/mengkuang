@@ -120,7 +120,7 @@ vec3 sky7(vec3 v){
  return mix(sky,vec3(.78,.818,.827)*(.11+.89*sun7.x),weather10.x*.91)+vec3(1.,.88,.7)*pow(max(dot(v,sunlight),0.),35.)*.35*sun7.x*(1.-sun7.z);
 }
 vec3 rain7(vec3 c){
- if(sun7.w<.025||walking!=1)return c;
+ if(sun7.w<.025||walking!=1||part==15&&data.y>=4096.)return c;
  vec2 p=gl_FragCoord.xy;p.x+=p.y*(.016+weather10.y*.16);
  float st=floor(p.x*.089),s=hash(vec2(st,3.));
  float i=fract((p.y+eye7.z*(435.+240.*s))/188.+s);
@@ -198,7 +198,15 @@ void main(){
    if(data.y>=4096.){
     if(k==70){
      vec3 viewDir=normalize(origin-pos);float f=pow(1.-clamp(abs(dot(normal,viewDir)),0.,1.),3.);
-     color=vec4(vec3(.15,.22,.28)+.56*sky7(reflect(-viewDir,normal)),(.27+.37*f)*smoothstep(.24,1.13,distance(origin,pos)));return;
+     bool coach=data.y>4351.;
+     vec2 q=vec2(abs(localPos11.x)>3.8?localPos11.y:localPos11.x,localPos11.z)*vec2(39.,28.);
+     vec2 pq=fract(q)-.5;
+     float h=hash(floor(q));
+     float wet=coach?sun7.w*(1.-smoothstep(.054,.19,length(pq)))*step(.46,h):0.;
+     if(localPos11.x>3.8&&localPos11.z<2.05)wet*=.163;
+     vec3 tint=vec3(.1,.167,.213)+.49*sky7(reflect(-viewDir,normal));
+     float a=(.27+.37*f)*smoothstep(.24,1.13,distance(origin,pos));
+     color=vec4(mix(tint,vec3(.52,.63,.72),wet),mix(a,.792,wet));return;
     }
     if(data.y>4191.&&k==9)k=13;
     if(key11>0&&k==0)k=46+key11;
@@ -466,6 +474,7 @@ void main(){
    float rad10=light10.x/(.66+.25*max(0.,along));
    a+=night*vec3(.88,.84,.69)*(.085+col)*exp(-rad10*rad10-.023*(along-5.)*(along-5.))*smoothstep(1.,2.,along);
  }
+ if(part==15&&data.y>=4255.&&(key==72||key==73||key==74||key==15&&localPos11.z>2.29))a+=col*.584;
  if(part==15&&data.y>=4128.&&data.y<4191.&&(key<65||key==72||key==73))a+=col*.57;
  if(part==12&&data.y>0.)a+=data.y*col;
  if((part==0||part==3&&key==70)&&d7<145.){
@@ -482,6 +491,21 @@ void main(){
    vec4 field=textureLod(contact11,.5+delta/128.,0.)*(1.-smoothstep(49.,64.,rim));
    a*=1.-.612*field.a;
    a+=field.rgb*night*(.157+.612*col)*(1.-.38*field.a);
+  }
+ }
+ // Diffuse sky occlusion beneath the two joined canopies of the lot 4 office.
+ // The bounds are in the same metre frame as minehall11. Both open sides admit skylight.
+ if(abs(pos.x+543.)<11.&&abs(pos.y-391.)<13.&&pos.z<8.18){
+  vec2 d51=pos.xy-vec2(-548.47,389.77);
+  vec3 b51=vec3(dot(d51,vec2(.022998,-.999735)),dot(d51,vec2(.999735,.022998)),pos.z-3.281);
+  float cov51=min(16.357-b51.y,max(min(b51.y,5.76-abs(b51.x-1.35)),min(b51.y-2.58,3.54-abs(b51.x+6.254))));
+  float gap51=max(0.,4.71-b51.z);
+  float occ51=smoothstep(-.58-.29*gap51,1.+gap51*.78,cov51)*(1.-smoothstep(4.7,4.85,b51.z));
+  float port51=(1.-smoothstep(.617,.692,length(b51.xz-vec2(4.7474,2.8737))))*(1.-smoothstep(.217,.245,abs(b51.y)));
+  a*=mix(vec3(1.),vec3(.412,.428,.462),occ51)*(1.-port51*.753);
+  if(abs(b51.z-.392)<.035&&cov51>-.1){
+   float dust51=.184*noise(77.*b51.xy)+.214*noise(1.08*b51.xy)+.108*noise(19.*b51.xy);
+   a*=vec3(.585,.576,.563)+dust51;
   }
  }
  if(clay==0)a=(a-.37)*(1.+.068*day)+.37;

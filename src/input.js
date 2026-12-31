@@ -27,7 +27,7 @@ function time7(){
 $('hour7').oninput=e=>{minutes7=+e.target.value;time7()};
 $('hour7').onchange=e=>e.target.blur();
 $('cycle7').onclick=()=>{$('cycle7').classList.toggle('on',auto7=!auto7)};
-$('live7').onclick=()=>{$('live7').classList.toggle('on',live7=!live7);redraw(true)};
+$('live7').onclick=()=>{if(coach11.aboard||coach11.pending){toast11('下车后可关闭车流');return}$('live7').classList.toggle('on',live7=!live7);redraw(true)};
 
 function inspect7(){if(ready&&walking&&!deck11.intro)openStory11()}
 $('interact7').onclick=inspect7;
@@ -43,6 +43,7 @@ window.addEventListener('keydown',e=>{
 });
 
 function move5(f,r=0){
+ if(coach11.aboard)return;
  const x=cx+f*Math.cos(heading)+r*Math.sin(heading),y=cy+f*Math.sin(heading)-r*Math.cos(heading);
  if(free7())return roam7(x-cx,y-cy);if(fly8.has(spot6)){const [xx,yy]=SIX.poses[spot6];if(Math.hypot(x-xx,y-yy)<38){cx=x;cy=y;redraw(true)}return}if(spot6){const [u,v,h]=SIX.poses[spot6];if(Math.hypot(x-u,y-v)<(h-ground(u,v)>5?12:4.6)){cx=x;cy=y;cz=h+(h-ground(u,v)>5?0:ground(x,y)-ground(u,v));redraw(true)}return}
  const d=Math.abs(x+97);

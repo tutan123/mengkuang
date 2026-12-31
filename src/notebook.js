@@ -6,6 +6,14 @@ try{
  for(let [k,v]of Object.entries(stored))if(v&&typeof v.thumb==='string'&&v.thumb.startsWith('data:image/jpeg;'))footprints11[k]=v
 }catch{}
 const fieldNotes11={
+ officeH11:["iron-159_94","iron-154_42","iron-152_84","iron-162_21","iron-195","三段实拍共同校对弧形会议室、竖向题字、立柱、雨棚、石狮和圆窗。楼前为合力焦化片区 4 号地块，绝对位置和楼后未实测。此处与矿办大楼分开记录。仅供游戏内参观，现实为风险管控区。"],
+ porchH11:["iron-162_21","iron-163_44","iron-159_94","iron-195","门厅的玻璃隔断、座椅、旧物、顶板脱落和水磨石地面取自 162 至 164 秒。室外连廊可通行，未拍到的房间不开放。"],
+ belt11:["iron-312","iron-317","iron-306","iron-318","矿区片中两端塔楼、通风孔和交叉斜廊的相对位置由多帧估算。沿长料棚轴线推定厂址，地图绝对位置待核。游戏内可自由探索，现实为风险管控区，请勿进入。"],
+ yellow11:["iron-266_65","iron-282","iron-222","iron-288_55","从黄黑桥栏看向旧门房，右侧为合力焦化片区 2 号地块标识。桥长、坡度和管线按实拍透视推演。"],
+ hopper11:["iron-318","iron-317","iron-305","iron-312","沿梁底仰看转运楼。砖仓下沿可以辨认出多组锥斗和折返钢梯。远端结构、锈迹与梯级按同类工业构件推定。"],
+ truss11:["iron-354","iron-347","iron-339","iron-312","沿公开建筑轮廓的长轴，从开敞的卸料区走进钢桁架下。桁架与侧柱按矿区片复原，剩余顶棚长度与缺口为推定。"],
+ fieldstall11:["221006-47_16","221006-48_38","221006-14_26","从粉红色车篷旁看向长墙。两顶折叠棚、灯杆和水果筐的位置参考同一段近景与航拍。摊主、果品和棚下陈设为推演。"],
+ awning11:["221006-14_26","221006-13_18","221006-47_16","从篮球场南端绕过瓦房，顺棚下的柱网往里走。六段屋面和红色补篷取自航拍，内部通行路线与摊位按可见间距构建。"],
  basket11:["221006-14_26","221006-13_18","220957-64_05","两段航拍能看清两个篮架及两块红边绿地。球场长宽由透视推算，标线按场地净宽调整。按 K 开始五次投篮，左右键或拖动瞄准，再按住 K 蓄力，绿区松手。"],
  blue11:["221006-6_4","221006-7_23","220957-64_05","221006-14_26","221006-13_18","蓝瓦檐口、粉砖柱列、黑色铁栏、楼梯间与白墙值班房清晰可见。屋檐位置由两组航拍拟合，两段沿街楼高度按可见层数修正。门牌、商户和屋后未能逐一核实。"],
  alley81:["rain-48","rain-49","rain-39","rain-58","39 至 58 秒的厨房笼窗、黄色表箱、电杆与两层附房共用一组透视参数。楼外墙之间约 2.8 米，留有明沟和抬高的栏杆道。尺寸由影像估算。"],
@@ -54,7 +62,7 @@ const fieldNotes11={
  white10:['220957-30','221006-11','白冲片区的窗格和阳台参照矿区住宅类型。树池、车位与坐凳按通行净宽布置。'],
  homeAlley11:['220957-20','220957-12','可沿后巷观察晾晒杆、防盗网和红木窗。窗框颜色与房屋用途为类型推定。'],
  northCourt11:['221006-11','220957-22','对应原图红旗片区的楼间通道。近处的住宅门扇、楼牌、空调支架与围栏都能单独编辑。'],
- bus11:['220959-23','220959-22','220959-24','公交站公开点位和实拍站牌对照。2 路终点、票价和首末班时间对应视频拍摄时的牌面。站牌朝向、立杆间距为估计，模糊的途经站以点线代替。'],
+ bus11:['220959-23','220959-22','220959-24','站旁按 K 乘车，C 切换前排、侧窗或车外，途中按 K 预约下一站下车。只模拟锰矿、鹤岭大厦和运输部三个站点。大厦站位、车体和涂装为推定。公交站公开点位和实拍站牌对照。2 路终点、票价和首末班时间对应视频拍摄时的牌面。站牌朝向、立杆间距为估计，模糊的途经站以点线代替。'],
  gStone11:['220959-18','220959-16','220959-12','photo_square_0','可见粉红花岗岩碑体、金色题字、错缝小砖和深色踏板车。纪念碑在广场范围内的位置、朝向、车体尺寸与树种为推演。场景选项里可切换到文化宫年代。'],
  porch11:['photo_square_0','220959-18','六级踏步按原有文化宫复原模型取高，楼址及花坛在此处的关系是推定。按 M 可回到现在的广场。'],
  palace11:['photo_square_0','沿用既有文化宫历史复原。参考为广场资料，文化宫位置和花坛尺寸仍属推测。'],
@@ -78,7 +86,7 @@ function placeCard11(id){
    site==='park'?'依山脊、植被与蓝色屋面辨认视线关系。广场和厂区结合公开影像绘制，飞行高度和镜头轨迹为推算。':
    '这是用实拍特征安排的游戏航线。建筑取自地图轮廓，机位和镜头运动为推演，实拍画面仅供辨认环境。';
   let more={tower:'row10',hongqi:'flats10',guosha:'commune10',school:'rose11',hospital:'clinic10',middle:'foot',park:'park11',rail:'rail'}[site];
-  const detail={plazaTrack11:"basket11",plazaBack11:"blue11",red81Sky:'gate81',gateAir11:'railgate11',craneAir11:'lifting11',railEast11:'eastStore11',speedAir11:'viaduct11',bridgeSouth11:'level11',depot:'fold11',warehouse11:'fold11',yard8:'repair11',freight:'cargo11',engineAir11:'steam11',redRoof11:'repair11',oldWarehouse11:'station11',plantPan11:'worksView11',westOffice11:'officeView11',wing11:'stoneWing11',terrace11:'grille11',bankSky11:'courtyard11',westCourt11:'twins11',millSky11:'millApron11'}[id];
+  const detail={officeAirH11:"officeH11",beltSky11:"belt11",trussAir11:"truss11",plazaTrack11:"basket11",plazaBack11:"blue11",red81Sky:'gate81',gateAir11:'railgate11',craneAir11:'lifting11',railEast11:'eastStore11',speedAir11:'viaduct11',bridgeSouth11:'level11',depot:'fold11',warehouse11:'fold11',yard8:'repair11',freight:'cargo11',engineAir11:'steam11',redRoof11:'repair11',oldWarehouse11:'station11',plantPan11:'worksView11',westOffice11:'officeView11',wing11:'stoneWing11',terrace11:'grille11',bankSky11:'courtyard11',westCourt11:'twins11',millSky11:'millApron11'}[id];
   if(detail){
    const row=fieldNotes11[detail];
    return {id:k,title,flight:true,local:false,type:'航拍',links:[...new Set([src+'-'+sec,...row.slice(0,-1)])],note:row.at(-1)}
@@ -166,10 +174,23 @@ function matchShape11(id){
  const r=B[ids.get(entry[0])];
  return {r,subject:entry}
 }
+const yardMeasures11={
+ belt11:['高架输送廊','两塔间净跨','约 39.8 m','梁底高差','约 9.4 m'],
+ hopper11:['料仓与外梯','端面宽度','约 5.6 m','纵向进深','约 17.2 m'],
+ yellow11:['老厂桥头','桥栏净距','约 6.5 m','护栏高度','约 1.0 m'],
+ truss11:['敞口长料棚','排架跨度','约 24.9 m','参照轮廓','HL-C9C7881E8']
+};
 function catalog11(closest,local){
  const box=$('bookHouse11');box.replaceChildren();
  const row=(a,b)=>{let l=document.createElement('div'),s=document.createElement('span');s.textContent=a;l.append(s,document.createTextNode(b));box.append(l)};
  const tag=document.createElement('b');box.append(tag);
+ const site11=yardMeasures11[story11.id];
+ if(site11){
+  tag.textContent=site11[0]+' · 影像推算';
+  row(site11[1],site11[2]);row(site11[3],site11[4]);row('地图定位','长料棚轴线推定');
+  const info=document.createElement('small');info.textContent='六帧联合估算，厂址及尺寸未经实测。';box.append(info);
+  return
+ }
  if(closest?.subject){
   const [hl,name,x,y,h,source]=closest.subject;
   tag.textContent=name+' · 对应楼体';
@@ -206,7 +227,7 @@ function openStory11(id=null,memory=false){
   try{snap=im.toDataURL('image/jpeg',.95)}catch{}
  }else if(memo)snap=memo.thumb;
  const k=card.id,flight=card.flight;
- const close=flight?null:matchShape11(k)|| (preview?(ids.has(memo?.building)?{r:B[ids.get(memo.building)]}:null):nearest9(cx,cy,1,true)[0]);
+ const close=flight||yardMeasures11[k]?null:matchShape11(k)|| (preview?(ids.has(memo?.building)?{r:B[ids.get(memo.building)]}:null):nearest9(cx,cy,1,true)[0]);
  const links=[...new Set(card.links.filter(f=>FRAMES11[f]))].slice(0,4);
  const caption=(memo?memo.caption:($('clock11').textContent+' · '+$('wx11').textContent));
  Object.assign(story11,{id:k,preview,frame:snap,links,nearest:close?.r,caption,title:card.title,note:card.note});

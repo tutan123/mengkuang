@@ -1,6 +1,8 @@
 // Runtime detail mesh residency. File URLs use the same script transport as the
 // original map. Building footprints, solid obstacles and ground heights exist
 // independently of these short-lived display buffers.
+// HTTP/2 supports multiplexing. Keep a smaller decode queue on low-memory devices.
+const networkSlots11=location.protocol==='https:'&&(navigator.deviceMemory||8)>=8?8:4;
 const cityPool11=new Map(),cityBusy11=new Map(),cityBad11=new Set();
 let cityWork11=[],cityTick11=0,cityBytes11=0,cityPeak11=0,cityNeeded11=new Map();
 const cityKey11=DISTRICT11.chunks;
@@ -26,7 +28,7 @@ function cityFailed11(name,reason){
  cityPump11();redraw(true)
 }
 function cityPump11(){
- while(cityWork11.length&&cityBusy11.size<3){
+ while(cityWork11.length&&cityBusy11.size<networkSlots11){
   const name=cityWork11.shift();
   if(cityPool11.has(name)||cityBusy11.has(name)||cityBad11.has(name))continue;
   const script=document.createElement('script');

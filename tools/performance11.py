@@ -11,7 +11,9 @@ with sync_playwright()as pw:
  try:
   ev=pg.evaluate
   for i,test in enumerate(args):
-   k,q=test.split(':');q=int(q)
+   k,q,*limit=test.split(':');q=int(q)
+   if k!='car' and k not in SHOTS:raise ValueError('Unknown view '+k)
+   ev("""n=>{const e=$("cap11");e.value=String(n);e.dispatchEvent(new Event("change"))}""",int(limit[0]) if limit else 0)
    ev("q=>{idleRide11();last7=Infinity;quality11(q);rig11.third=false}",q)
    to(pg,'sun'if k=='car'else k,'' if k!='car' else "mode11('car');rig11.third=false;",8)
    move=k in ['sun','rain','car','rose11','night','lane','home','park','bank','alley','plant','oldDoor']
@@ -23,11 +25,11 @@ with sync_playwright()as pw:
      let t=performance.now();wrap();let end=performance.now();
      if(start&&t-start>=0&&(!prev||t-prev>.24)){if(prev)times.push(t-prev);cpu.push(end-t);draws.push(wg7?.info()?.[2]||0);prev=t}
     };
-    if(move)keys5.add('w');
+    keys5.add(move?'w':'arrowleft');
     await new Promise(resolve=>{
      function run(t){
       if(!start)start=t+750;
-      if(!move){heading=shift+.118*Math.sin((t-start)/1276);redraw(true)}
+      // Let the game handle keyboard yaw and frame pacing. No forced draws.
       if(t-start>=0)number++;
       if(t-start<duration)requestAnimationFrame(run);else resolve()
      }
@@ -36,7 +38,7 @@ with sync_playwright()as pw:
     const mid=performance.now();draw=wrap;keys5.clear();
     if(active7)await wg7.queue.onSubmittedWorkDone();else gl.finish();
     const end=performance.now();
-    return {origin,end:[cx,cy,cz],times,cpu,draws,rAF:number,wall:mid-start,gpuWait:end-mid,sub:wg7?.info(),dims:[canvas.width,canvas.height],plants:window.forestStats11,
+    return {origin,end:[cx,cy,cz],yaw:heading-shift,limit:budget11.cap,times,cpu,draws,rAF:number,wall:mid-start,gpuWait:end-mid,sub:wg7?.info(),dims:[canvas.width,canvas.height],plants:window.forestStats11,
      live:live7,ultra:ultra11,health:healthMap(),jsMB:performance.memory?.usedJSHeapSize/1e6,mode:motionMode11(),error:fail7}
    }""",dict(move=move,duration=ms))
    a=info['times'];pct=lambda vals,r:round(sorted(vals)[max(0,round(r*(len(vals)-1)))],2)

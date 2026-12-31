@@ -1,4 +1,4 @@
-function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,additional,front,fi,v6,f6,art,skin,leafGeometry,extra8,forest11,vehicles11,district11){
+function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,additional,front,fi,v6,f6,art,skin,leafGeometry,extra8,forest11,vehicles11,district11,P){
  const courtyardVehicles11=[(DISTRICT11.mopeds||[]).concat(DISTRICT11.epochs[0].mopeds||[]),DISTRICT11.mopeds||[]];
  const buf=new Float32Array(plants.length+SIX.plants.length*4+FLIGHTS8.plants.length*4);buf.set(plants);
  
@@ -16,8 +16,20 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
  }
  for(let p of FLIGHTS8.plants)buf.set(p,indexPlant7++*4);
  plants=buf;
+ const cut11=(DISTRICT11.cleared||[]).map(r=>{
+   const u=r.map(p=>p[0]),v=r.map(p=>p[1]);
+   return [Math.min(...u),Math.min(...v),Math.max(...u),Math.max(...v),r]
+ });
  for(let i=0;i<buf.length;i+=4){
   const x=buf[i],y=buf[i+1];
+  for(const [u,v,U,V,r]of cut11)if(x>=u&&x<=U&&y>=v&&y<=V){
+   let inside=false;
+   for(let m=0,l=r.length-1;m<r.length;l=m++){
+    const [a,b]=r[m],[c,d]=r[l];
+    if((b>y)!=(d>y)&&x<a+(y-b)*(c-a)/(d-b))inside=!inside;
+   }
+   if(inside){buf[i+3]=0;break}
+  }
   if(x>108&&x<197&&y> -934&&y< -824||x> -63&&x< -34&&y< -499&&y> -635)buf[i+3]=0;
   if(x>-598&&x< -591&&((y>-314&&y< -307)||(y>-298.4&&y< -291)))buf[i+3]=0;
   if(x>-398.7&&x< -375.12&&y<center7(x)-3.4&&y>center7(x)-12.7)buf[i+3]=0;
@@ -113,15 +125,15 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
   }
  }
  prepare7(paves,idx2,buf.subarray(0,4*railPlant8),v6,f6,additional[EXTRA.findIndex(t=>t.part===7)],onTrack);
- const G=gl,P=G.createProgram();
- function shader(kind,source){
-  const s=G.createShader(kind);G.shaderSource(s,source);G.compileShader(s);
-  if(!G.getShaderParameter(s,G.COMPILE_STATUS))throw new Error(G.getShaderInfoLog(s));G.attachShader(P,s);
- }
- shader(G.VERTEX_SHADER,vert);shader(G.FRAGMENT_SHADER,frag);G.linkProgram(P);
- if(!G.getProgramParameter(P,G.LINK_STATUS))throw new Error(G.getProgramInfoLog(P));G.useProgram(P);
+ const G=gl;G.useProgram(P);
  const loc={};for(let n of ['part','origin','scale','view','sun','sunlight','shadowSize','pass','sel','mode','check','imageTex','depthTex','historic','cutoff','walking','fused','clay'])loc[n]=G.getUniformLocation(P,n);
- let bufferCapture=null;function buffer(target,data){let b=G.createBuffer();if(bufferCapture)bufferCapture.push(b);G.bindBuffer(target,b);G.bufferData(target,data,G.STATIC_DRAW)}
+ // Alternate survey/modern building index sets share immutable vertex storage.
+ // Evictable street chunks and changing actors still own their buffers.
+ const sharedTown11=new WeakMap();
+ let bufferCapture=null;function buffer(target,data){
+  const shared=!bufferCapture&&(data===buildings||data===idx);
+  if(shared&&sharedTown11.has(data)){G.bindBuffer(target,sharedTown11.get(data));return}
+  let b=G.createBuffer();if(shared)sharedTown11.set(data,b);if(bufferCapture)bufferCapture.push(b);G.bindBuffer(target,b);G.bufferData(target,data,G.STATIC_DRAW)}
  const sources7=new WeakMap();function vao(data,stride,inds){
   const v=G.createVertexArray();G.bindVertexArray(v);
   buffer(G.ARRAY_BUFFER,data);G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,stride*4,0);
@@ -140,7 +152,7 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
   tiles.push([x*25-9800,y*25-2950,k*4,start-k]);
  }
  const surveyLand11=vao(terrainSurvey11,3,idx);
- const structureTiles11=divideGeometry11(buildings,5,triangles,442);
+
  const pavementTiles11=divideGeometry11(paves,4,idx2,458,SURF.roads[0][2]);
  const land=vao(g,3,idx),houses=vao(buildings,5,triangles),lines=vao(roads,4,null);
  G.enable(G.DEPTH_TEST);G.disable(G.DITHER);G.depthFunc(G.LEQUAL);
@@ -285,15 +297,27 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
  const parts=new Map(),busy=new Set(),bad=new Set(),catalogue=new Map(SURF.tiles.map(t=>[t[0],t]));
  let queue=[],latest=[],total=0;
  const officeIDs=['HL-93C3E144F','HL-ECBC91A7F'].map(n=>ids.get(n)+1);
- let historic=false;const clean=triangles.filter(i=>!officeIDs.includes(buildings[i*5+3]));
+ let historic=false;
+ // TypedArray.filter allocated a temporary boxed list for each entire-town index.
+ function omitBuildings11(input,excluded){
+  const mask=new Uint8Array(B.length+1);
+  for(const id of excluded)mask[id]=1;
+  const out=new Uint32Array(input.length);let n=0;
+  for(let i=0;i<input.length;i++){
+   const vertex=input[i];
+   if(!mask[buildings[vertex*5+3]])out[n++]=vertex
+  }
+  return out.subarray(0,n)
+ }
+ const clean=omitBuildings11(triangles,officeIDs);
  const current=vao(buildings,5,clean);
  const rebuilt11=new Set(Object.keys(DISTRICT11.splits||{}).map(k=>ids.get(k)+1));
  const toHide=new Set([...SLIVERS].map(n=>ids.get(n)+1));
- const mainIndex=triangles.filter(i=>!toHide.has(buildings[i*5+3]));
- const walkShellIndices11=mainIndex.filter(i=>!rebuilt11.has(buildings[i*5+3]));
+ const mainIndex=omitBuildings11(triangles,toHide);
+ const walkShellIndices11=omitBuildings11(mainIndex,rebuilt11);
  const lightTiles11=divideGeometry11(buildings,5,walkShellIndices11,442);
  const walkHouse11=vao(buildings,5,walkShellIndices11);
- const histIndex=clean.filter(i=>!toHide.has(buildings[i*5+3]));
+ const histIndex=omitBuildings11(clean,toHide);
  const lightHouses=vao(buildings,5,mainIndex),lightOld=vao(buildings,5,histIndex);
  function release(ids){
   for(let k of ids){
@@ -305,7 +329,7 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
    $('stream').textContent=!$('detail').checked?'简模':span>540?'全景':!latest.length?'地表':queue.length+busy.size?'载入细节…':'街区详模';
  }
  function nextBatch(){
-   while(queue.length&&busy.size<4){
+   while(queue.length&&busy.size<networkSlots11){
     const k=queue.shift();if(parts.has(k)||busy.has(k)||bad.has(k))continue;
     const s=document.createElement('script');busy.add(k);
     s.onload=()=>s.remove();s.onerror=()=>{bad.add(k);busy.delete(k);s.remove();nextBatch();msg('个别分区读取失败，请检查本地 map/parts 文件夹。')};
@@ -352,14 +376,24 @@ function init(g,buildings,triangles,roads,cover,pal,paves,idx2,plants,older,addi
    }catch(e){bad.add(k);console.error(e)}
    busy.delete(k);nextBatch();redraw(true);
  };
- function visible(x,y,r){if(walking)return Math.hypot(x-cx,y-cy)<(fly8.has(spot6)||rig11.drone||cz-ground(cx,cy)>14?(ultra11?468:[165,251,367][quality7]):(ultra11?267:[96,147,204][quality7]))+r;
+ let viewReach11=204;
+ function updateReach11(){
+  viewReach11=(fly8.has(spot6)||rig11.drone||cz-ground(cx,cy)>14)?
+   (ultra11?468:[165,251,367][quality7]):(ultra11?267:[96,147,204][quality7])
+ }
+ function visible(x,y,r){if(walking)return (x-cx)**2+(y-cy)**2<(viewReach11+r)**2;
    const dx=x-cx,dy=y-cy,a=Math.cos(heading),b=Math.sin(heading);
    const hx=span*.5*Math.max(1,canvas.width/canvas.height);
    const hy=span*.5*Math.max(1,canvas.height/canvas.width);
    return Math.abs(dx*b-dy*a)<hx+r+32&&Math.abs((dx*a+dy*b)*Math.sin(elev))<hy+r+48;
  }
- let nearGame11=walking;
+ let nearGame11=walking,refreshOrigin11=null;
  function refresh(){
+   // Streaming selection in street mode is radial, independent of yaw or pitch.
+   const mode=[viewReach11,span<=540,fused,rail8(),isOld(),$('slivers').checked,$('detail').checked,$('showB').checked,quality7,ultra11].join('/');
+   if(walking&&refreshOrigin11&&refreshOrigin11[2]===mode&&
+     (cx-refreshOrigin11[0])**2+(cy-refreshOrigin11[1])**2<1.44)return;
+   refreshOrigin11=walking?[cx,cy,mode]:null;
    refreshTile11();
    if(nearGame11!==walking){nearGame11=walking;release([...parts.keys()])}
    if(historic!==isOld()||all9!==$('slivers').checked){historic=isOld();all9=$('slivers').checked;release([...parts.keys()])}

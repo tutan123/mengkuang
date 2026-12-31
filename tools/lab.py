@@ -6,6 +6,7 @@ R=Path(__file__).resolve().parents[1]
 D=R/'review'
 D.mkdir(exist_ok=True)
 SHOTS={
+ 'officeH11':'officeH11 walk 1 864','porchH11':'porchH11 walk 1 864','court82':'court82 walk 4 730','belt11':'belt11 walk 1 904',
  'steam':'steam11 walk 0 824','mainGate':'fold11 walk 0 786','steamSky':'engineAir11 drone 0 876','loft':'warehouse11 drone 0 914','p32':'warehouse11 drone 0 920','p38':'depot drone 0 887','p54':'yard8 drone 0 875','yardwalk':'station11 walk 0 873','railNight':'station11 walk 2 1123','railside':'steel11 walk 0 658','switches':'cargo11 walk 0 547','smith':'repair11 walk 0 838',
  'motor':'row10 motor 0 864','mrain':'row10 motor 2 1179','mtail':'row10 motor 0 910','mside':'row10 motor 0 810','mfront':'row10 motor 0 510','stop':'bus11 walk 0 790','plinth':'gStone11 walk 0 905','palace':'palace11 walk 0 864','porch':'porch11 walk 0 761','estate':'oldAir11 drone 0 835','square':'plazaAir11 drone 0 853',
  'rose11':'rose11 walk 0 855','brickSky':'bankSky11 drone 0 914','bank':'oldBank11 walk 0 849','oldDoor':'courtyard11 walk 0 831','alley':'blueLane11 walk 0 946','duo':'twins11 walk 0 917','mill':'millSky11 drone 0 843','avenue':'eastShop11 walk 0 832','courtSky':'westCourt11 drone 0 835','plant':'millApron11 walk 0 864',

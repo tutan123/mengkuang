@@ -84,7 +84,7 @@ function makeTraffic11(){
  const start=way.findIndex(p=>p[0]===-486.228),turn=way.findIndex(p=>p[0]===-299.73);
  const circuit=way.slice(start,turn+1).concat(highway11(658123472).slice(1),highway11(658123471).slice(-1),highway11(652600619).slice(1));
  roadLanes11.push(createLane11(way,false),createLane11(way.slice().reverse(),false),createLane11(circuit,true,1.56));
- traffic7=[];
+ coachBuild11();traffic7=[];
  function add(r,m,speed){
   const i=traffic7.length;
   const car={i,route11:r,speed,v:speed*.716,m,dist:i*.31,brake:false,turn:0,body:[0,1,2,3,0,2,0,1,0,3,1,0,1][i%13],color:[1,0,2,3,0,6,4,7,0,5,1,2][i%12]};
@@ -103,15 +103,15 @@ function trafficStop11(c,light){
  const forwardX=Math.cos(c.angle),forwardY=Math.sin(c.angle);
  const nearCross= Math.abs(c.y-center7(c.x))<4.22;
  let wait=Infinity;
- const gap=(cross7-c.x)*c.dir;
+ const gap=(cross7-c.x)*c.dir-(c.bus?1.923:0);
  if(nearCross&&gap>3.818&&gap<117&&(light!==0||people7.some(p=>p.crossing&&Math.abs(p.y-center7(p.x))<4.79)))wait=gap-4.584;
  const lane=roadLanes11[c.route11];
  if(c.route11===2){
   const toMerge=(lane.merge11-c.m+lane.length)%lane.length;
   if(toMerge>5.1&&toMerge<37){
    const sec=toMerge/Math.max(3.61,c.v);
-   for(let other of traffic7)if(other.route11===0){
-    let gap=lane.mainIn11-other.m;
+   for(let other of (coach11.unit?traffic7.concat(coach11.unit):traffic7))if(other.route11===0||other.route11===4){
+    let gap=other.bus?-468.45-other.x:lane.mainIn11-other.m;
     if(gap< -8.5||gap>72)continue;
     const eta=gap/Math.max(1.66,other.v);
     if(eta<sec+2.32&&eta> -2.48)wait=Math.min(wait,toMerge-10.311)
@@ -127,10 +127,12 @@ function trafficStop11(c,light){
   if(u<.05)return;
   if(other&&Math.abs(angle11(other.angle-c.angle))>2.26)return;
   if(other&&c.route11===0&&other.route11===2&&Math.abs(angle11(c.angle-other.angle))>1.01)return;
-  watch.push([x,y,l,w,other])
+  watch.push([x,y,l+(c.bus?1.868:0),w+(c.bus?.168:0),other])
  }
  for(let o of traffic7)if(o!==c)test(o.x,o.y,5.94,1.989,o);
- if(!c.player&&free7()){
+ const coach=coach11.unit;
+ if(coach&&coach!==c)test(coach.x,coach.y,7.845,2.181,coach);
+ if(!c.player&&free7()&&!coach11.aboard){
   const px=cx,py=cy;
   test(px,py,drive11.active?5.59:ride10.bike?3.81:3.62,drive11.active?2.191:1.512)
  }
@@ -164,7 +166,7 @@ function trafficTick11(dt,light){
    if(lane.closed)c.m-=lane.length;
    else{
     const p=lane.samples[0];
-    if(!traffic7.some(o=>o!==c&&o.route11===c.route11&&Math.hypot(o.x-p[0],o.y-p[1])<9.43)&&(!free7()||Math.hypot(cx-p[0],cy-p[1])>9)){
+    if((!coach11.unit||Math.hypot(coach11.unit.x-p[0],coach11.unit.y-p[1])>11)&&!traffic7.some(o=>o!==c&&o.route11===c.route11&&Math.hypot(o.x-p[0],o.y-p[1])<9.43)&&(!free7()||Math.hypot(cx-p[0],cy-p[1])>9)){
      c.m=0;c.v=c.speed*.51
     }else{c.m=lane.length;c.v=0}
    }
@@ -174,6 +176,11 @@ function trafficTick11(dt,light){
 }
 function hitsCar11(x,y,padding){
  if(!live7)return false;
+ const b=coach11.unit;
+ if(b&&!coach11.aboard){
+  const u=x-b.x,v=y-b.y,c=Math.cos(b.angle),s=Math.sin(b.angle);
+  if(Math.abs(u*c+v*s)<4.07+padding&&Math.abs(v*c-u*s)<1.174+padding)return true
+ }
  for(let c of traffic7){
   const u=x-c.x,v=y-c.y;
   if(Math.abs(u)>4.41||Math.abs(v)>4.41)continue;

@@ -1,8 +1,14 @@
 # 重回湘锰 · 鹤岭镇
 
+[在线进入游戏](https://tutan123.github.io/mengkuang/)　[锰矿公交站](https://tutan123.github.io/mengkuang/#view-bus11)　[合力办公楼](https://tutan123.github.io/mengkuang/#view-officeH11)　[焦化厂运料廊](https://tutan123.github.io/mengkuang/#view-belt11)
+
+在锰矿站按 K 候车和上车，C 切换视角，途中按 K 预约下一站下车。三站区间经过鹤岭大厦，至运输部可乘返程车。路线与站位用于游戏体验，部分位置为推定。
+
 一个面向浏览器的湘潭锰矿及鹤岭镇室外漫游项目。可以沿街行走或骑车，从广场和家属院进入老街，换到空中查看轨道、厂区和校舍，也可以在广场投篮、在学校练习点球。
 
 ## 运行
+
+默认按设备选择画质并动态调整渲染分辨率。若移动时卡顿，可用[均衡画质](https://tutan123.github.io/mengkuang/?level=1&adapt=1)或[低画质](https://tutan123.github.io/mengkuang/?level=0&adapt=1)进入。首次联网需要下载地形和建筑，后续街区按位置加载。
 
 下载并完整解压仓库，或用 Git 克隆。用新版 Chrome 或 Edge 打开根目录的 `index.html`。游戏会尝试 WebGPU，设备不支持时使用 WebGL 2。也可以在仓库根目录执行以下命令，在浏览器打开 [本地入口](http://localhost:8080/)。
 

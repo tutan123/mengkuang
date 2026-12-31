@@ -6,7 +6,8 @@
     let grain=groundNoise(yz*4.8+.179*noise(yz*2.37));
     let stain=groundNoise(yz*vec2f(3.552,.412)+.517*noise(yz*1.112));
     if(k==242||k==243){
-     let h=p.z-select(20.216-.033*clamp(p.y+915.7,0.,72.),21.793,p.x>=154.);
+     // A separate street-level datum for the market and the uphill courtyard.
+     let h=p.z-select(select(20.216-.033*clamp(p.y+915.7,0.,72.),21.793,p.x>=154.),8.052-.043*clamp(p.y+609.,-29.,15.),p.x<0.);
      let baseDirt=1.-smoothstep(.157,.694+.946*grain+.611*stain,h);
      let moss=smoothstep(.478,.748,grain+.26*stipple+.229*(g-.516));
      let leak=smoothstep(.46,.821,stain+.146*stipple);

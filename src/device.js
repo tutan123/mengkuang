@@ -82,7 +82,8 @@ async function buildGPU7(){
  const dashScreen11=dev.createTexture({size:[640,400],format:'rgba8unorm',usage:T.TEXTURE_BINDING|T.COPY_DST|T.RENDER_ATTACHMENT});
  let dashEpoch11=-1;
  let gt=bind(textures7,[...worldIn11,rearColor.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11]),gtBack=bind(textures7,[...worldIn11,atlas.createView(),contactView11,bioCover.createView(),dashScreen11.createView(),horizonView11]);
- const pipes={};
+ const pipes={},building11=[];
+ const pipeline11=(slot,spec)=>building11.push(dev.createRenderPipelineAsync(spec).then(pipe=>{pipes[slot]=pipe}));
  for(let depth of [false,true])for(let k of [0,3,4,5,6,8]){
   if(depth&&!k)continue;
   let stride=k===6?4:k;
@@ -92,19 +93,19 @@ async function buildGPU7(){
    buffers[0].attributes.push({shaderLocation:3,format:'float32x3',offset:20});
    buffers.push({arrayStride:64,stepMode:'instance',attributes:[4,5,6,7].map(shaderLocation=>({shaderLocation,format:'float32x4',offset:(shaderLocation-4)*16}))})
   }
-  if(k===8&&!depth)pipes[23]=dev.createRenderPipeline({layout,
+  if(k===8&&!depth)pipeline11(23,{layout,
     vertex:{module:mod,entryPoint:'vehicle',buffers},
     fragment:{module:mod,entryPoint:'windscreen',targets:[
       {format:'rgba16float',writeMask:7,blend:{color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'zero',dstFactor:'one'}}},
       {format:'rgba8unorm',writeMask:0}]},
     depthStencil:{format:'depth32float',depthWriteEnabled:false,depthCompare:'less-equal'}});
-  pipes[k+(depth?10:0)]=dev.createRenderPipeline({layout:depth?shadowLayout:layout,
+  pipeline11(k+(depth?10:0),{layout:depth?shadowLayout:layout,
     vertex:{module:mod,entryPoint:k===8?(depth?'vehicleCast':'vehicle'):depth?(k===6?'castTree':'shadowVertex'):(k===6?'tree':k?'vs':'screen'),buffers},
     fragment:depth?undefined:{module:mod,entryPoint:k?'paint':'background',targets:[{format:'rgba16float'},{format:'rgba8unorm'}]},
     depthStencil:{format:'depth32float',depthWriteEnabled:!!k,depthCompare:'less-equal',depthBias:depth?1:0,depthBiasSlopeScale:depth?1.45:0}})
  }
- const screen11=(module,entryPoint,format='rgba16float')=>dev.createRenderPipeline({layout:'auto',vertex:{module,entryPoint:'vs'},fragment:{module,entryPoint,targets:[{format}]}});
- const film=screen11(post,'fs'),bloom11=screen11(lab11,'bloom'),blur11=screen11(lab11,'diffuse'),end11=screen11(lab11,'finish',fmt);
+ const screen11=(module,entryPoint,format='rgba16float')=>dev.createRenderPipelineAsync({layout:'auto',vertex:{module,entryPoint:'vs'},fragment:{module,entryPoint,targets:[{format}]}});
+ const [film,bloom11,blur11,end11]=await Promise.all([screen11(post,'fs'),screen11(lab11,'bloom'),screen11(lab11,'diffuse'),screen11(lab11,'finish',fmt),...building11]);
  const bilinear11=dev.createSampler({magFilter:'linear',minFilter:'linear'});
  let near11,wide11,gb11,gd11,ge11,prev11=null,hist11=[],idx11=0,tick11=0;
  const offsets11=[[.0,-.1667],[-.25,.1667],[.25,-.3889],[-.375,-.05556],[.125,.27778],[-.125,-.27778],[.375,.05556],[-.4375,.38889]].map(([x,y])=>[x+.0546875,y]);
@@ -142,6 +143,7 @@ async function buildGPU7(){
   const extent11=(fly8.has(spot6)||rig11.drone||agl11>11.)?clamp(86+agl11*1.89,94,642):free7()?(ultra11?86:54):90;
   const uniforms11=new Float32Array([...eye11,x,y,z,extent11,-y/d,x/d,0,0,-z*x/d,-z*y/d,d,0,day,warm,climate10.cloud,climate10.rain,w,h,climate10.clock,quality7,rail8()?-1:+fused+2*Number(ride10.bike),climate10.mist,climate10.wind,climate10.wet,
    ...(prev11?.cam||eye11),...jit,reuse?1:0,quality7===2?tick11%8:0,...lensUniforms11(lens)]);
+  if(coach11.aboard&&coach11.view!==2&&Math.hypot(cx-coach11.unit.x,cy-coach11.unit.y)<2.968)uniforms11[28]+=4;
   uniforms11[15]=sheet11.x;uniforms11[19]=sheet11.y;
   q.writeBuffer(u,0,uniforms11);
   const mirrors=!!(rig11.frame&&(drive11.active&&!drive11.visible||ride10.motor&&!rig11.third));
@@ -160,7 +162,7 @@ async function buildGPU7(){
   let dyn=actorsDraw7(true);
   if(dyn?.length)q.writeBuffer(moving,0,dyn);
   if($('trees').checked){
-   forestList11();if(drawnGPU11!==floraEdition11){q.writeBuffer(flora,0,streamTrees11);drawnGPU11=floraEdition11}
+   forestList11();if(drawnGPU11!==floraEdition11){if(foliageFloats11)q.writeBuffer(flora,0,streamTrees11,0,foliageFloats11);drawnGPU11=floraEdition11}
   }
   const cmd=dev.createCommandEncoder();
   const maskPass=cmd.beginRenderPass({colorAttachments:[{view:contactView11,loadOp:'clear',storeOp:'store',clearValue:[0,0,0,0]}]});
@@ -198,18 +200,32 @@ async function buildGPU7(){
     if(!$('trees').checked)return;
     for(const [j,base,count]of plantRanges11){
      if(sh&&j>=6&&j<=8)continue;
-     const [v,n]=specimen11[sh&&j===3?2:j];mesh(v,5,n,0,count,base)
+     const [v,n]=specimen11[canopyMesh11(j,sh)];mesh(v,5,n,0,count,base)
     }
+   }
+   // Coalesce only adjacent index spans with identical geometry and shader part.
+   // No reordering across objects or material passes.
+   let batchVAO=null,batchPart=0,batchStart=0,batchCount=0;
+   function flushRanges(){
+    if(batchCount)mesh(batchVAO,batchPart,batchCount,batchStart);
+    batchCount=0
+   }
+   function range(v,part,n,off){
+    if(batchCount&&batchVAO===v&&batchPart===part&&batchStart+batchCount===off){
+     batchCount+=n;return
+    }
+    flushRanges();batchVAO=v;batchPart=part;batchStart=off;batchCount=n
    }
    const showB=$('showB').checked;
    const local=Number(rail8());
    if(!local&&$('showB').checked)for(let [x,y,r,off,n,far,mode,j]of streetTiles11){
     if(mode===2&&fused||mode===3&&!fused||mode===1&&!walking)continue;
     if(streetVisible11(x,y,r,far)&&include11(x,y,r)){
-     const tile=cityPool11.get(cityKey11[j]);if(tile)mesh(tile.vao,17,n,off)
+     const tile=cityPool11.get(cityKey11[j]);if(tile)range(tile.vao,17,n,off)
     }
    }
-   for(const [x,y,r,off,n]of FLIGHTS8.geo[local].ranges)if(local||visible(x,y,r)&&include11(x,y,r))mesh(meshes8[local],14,n,off);
+   for(const [x,y,r,off,n]of FLIGHTS8.geo[local].ranges)if(local||visible(x,y,r)&&include11(x,y,r))range(meshes8[local],14,n,off);
+   flushRanges();
    if(local){
     trees()
     if(!sh){rp.setPipeline(pipes[0]);rp.draw(3)}
@@ -219,7 +235,7 @@ async function buildGPU7(){
     if(carCount11){
      rp.setPipeline(pipes[sh?18:8]);
      for(const [i,offset,n]of trafficDraw11){
-       if(i===bodyMap11.get('mopedGlass'))continue;
+       if(clearUnits11.has(i))continue;
        const [vao,amount]=trafficMesh11[sh&&i<wheelInfo11.length&&i%3===0?i+1:i],m=sources7.get(vao);
        rp.setVertexBuffer(0,cache(vp,m.a,B.VERTEX));
        rp.setVertexBuffer(1,wheels11,offset*64);
@@ -232,22 +248,24 @@ async function buildGPU7(){
     for(const [a,b,r,off,n]of SIX.ranges){
      if(!include11(a,b,r)||!visible(a,b,r)||r<5&&Math.hypot(cx-a,cy-b)>[62,95,145][quality7])continue;
      if(!sh&&!mirror&&(a-cx)*Math.cos(heading)+(b-cy)*Math.sin(heading)<-r-9&&Math.abs(elev)<.36)continue;
-     mesh(sixMesh,11,n,off)
+     range(sixMesh,11,n,off)
     }
+    flushRanges();
     if(fused&&visible(-97,-523,87))mesh(palaceMesh,10,fi.length);
     for(let [part,obj,n]of more)mesh(obj,part,n);
     for(let key of latest){let a=parts.get(key);if(a&&include11(...a.bounds))mesh(a.vao,4,a.n)}
-    for(const [u,v,r,j,n]of lightTiles11)if(include11(u,v,r,clip11))mesh(walkHouse11,1,n,j)
+    for(const [u,v,r,j,n]of lightTiles11)if(include11(u,v,r,clip11))range(walkHouse11,1,n,j)
    }
    if($('showR').checked){
-    if(!sh)for(const [u,v,r,j,n]of pavementTiles11)if(include11(u,v,r,clip11))mesh(groundParts,3,n,j);
-    for(let [a,b,off,num]of SURF.roads)if(visible(a,b,200)&&include11(a,b,205))mesh(groundParts,3,num,off)
+    if(!sh)for(const [u,v,r,j,n]of pavementTiles11)if(include11(u,v,r,clip11))range(groundParts,3,n,j);
+    for(let [a,b,off,num]of SURF.roads)if(visible(a,b,200)&&include11(a,b,205))range(groundParts,3,num,off)
    }
-   trees();
-   for(let [a,b,off,n]of tiles)if(include11(a,b,584,clip11))mesh(land,0,n,off/4)
+   flushRanges();trees();
+   for(let [a,b,off,n]of tiles)if(include11(a,b,584,clip11))range(land,0,n,off/4);
+   flushRanges();
    if(!sh){
     rp.setPipeline(pipes[0]);rp.draw(3);
-    for(const [i,offset,n]of trafficDraw11)if(i===bodyMap11.get('mopedGlass')){
+    for(const [i,offset,n]of trafficDraw11)if(clearUnits11.has(i)){
      const [vao,amount]=trafficMesh11[i],m=sources7.get(vao);
      rp.setPipeline(pipes[23]);rp.setVertexBuffer(0,cache(vp,m.a,B.VERTEX));
      rp.setVertexBuffer(1,wheels11,offset*64);rp.setIndexBuffer(cache(ip,m.i,B.INDEX),'uint32');

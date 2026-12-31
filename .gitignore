@@ -10,6 +10,7 @@
 !/src/
 /src/*
 !/src/*.js
+!/src/home11.json
 !/src/*.wgsl
 !/src/*.glsl
 !/src/*.css

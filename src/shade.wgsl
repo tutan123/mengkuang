@@ -110,7 +110,7 @@
     color+=vec3f(.95,.593,.324)*albedo*.83*lamplight*exp(-.112*edge*edge-.12*abs(p.z-6.));
   }
  }
- if(s.flags.x>=2.&&groundPlane&&d<23.){
+ if(s.flags.x>=2.&&s.flags.x<4.&&groundPlane&&d<23.){
    let delta=p.xy-s.eye.xy;
    let along=dot(delta,s.dir.xy);
    let width=dot(delta,vec2f(s.dir.y,-s.dir.x))/(.79+.28*max(0.,along));
@@ -133,6 +133,20 @@
    let stair=abs(u+5.992)<1.04||abs(u-7.625)<1.037;
    color*=mix(vec3f(1.),select(vec3f(.561,.578,.636),vec3f(.639,.862,1.28),stair),day);
    if(stair){color+=vec3f(.011,.027,.074)*day*(.087+.621*cloud);}
+  }
+ }
+ if(part==16&&v.data.y>=159.){
+  let inside=abs(v.local.y)<1.071&&v.local.z>.489&&v.local.z<2.61;
+  let light=color*.74+albedo*vec3f(.572,.538,.491)*(.119+lamplight*.422);
+  color=select(color,light,inside);
+  if((k==15&&v.local.z>2.34)||(k==74&&v.local.z>2.536)){color+=vec3f(1.16,.615,.179)*(.369+1.313*lamplight);}
+  if(k==20||k==87||k==88||k==77){
+   let sheen=pow(1.-clamp(abs(dot(V,n)),.0,1.),4.);
+   let r=reflect(-V,n);
+   let reflection11=sky(r)*(.19+.69*smoothstep(.0,.35,r.z));
+   color=mix(color,reflection11,select(.046+.124*sheen,.393+.411*sheen,k==77));
+   let dust=.058*(1.-smoothstep(.36,1.082,v.local.z))*(.25+.75*noise(v.local.xy*14.+v.local.z*2.1));
+   color=mix(color,vec3f(.241,.187,.133),dust);
   }
  }
  if(part==16&&v.data.y>31.&&v.data.y<95.&&k<65){color+=albedo*1.16;}
@@ -183,9 +197,28 @@
    color+=field.rgb*lamplight*(.137+albedo*1.48)*(1.-.38*field.w);
   }
  }
+ // Diffuse sky occlusion beneath the two joined canopies of the lot 4 office.
+ // The bounds are in the same metre frame as minehall11. Both open sides admit skylight.
+ if(abs(p.x+543.)<11.&&abs(p.y-391.)<13.&&p.z<8.18){
+  let d51=p.xy-vec2f(-548.47,389.77);
+  let b51=vec3f(dot(d51,vec2f(.022998,-.999735)),dot(d51,vec2f(.999735,.022998)),p.z-3.281);
+  let cov51=min(16.357-b51.y,max(min(b51.y,5.76-abs(b51.x-1.35)),min(b51.y-2.58,3.54-abs(b51.x+6.254))));
+  let gap51=max(0.,4.71-b51.z);
+  let occ51=smoothstep(-.74-.26*gap51,1.+gap51*.584,cov51)*(1.-smoothstep(4.7,4.85,b51.z));
+  let port51=(1.-smoothstep(.617,.692,length(b51.xz-vec2f(4.7474,2.8737))))*(1.-smoothstep(.217,.245,abs(b51.y)));
+  color*=mix(vec3f(1.),vec3f(.123,.139,.165),occ51)*(1.-port51*.944);
+  reflection*=1.-.925*max(port51,occ51);
+  if(abs(b51.z-.392)<.035&&cov51>-.1){
+   let dust51=.184*noise(77.*b51.xy)+.214*noise(1.08*b51.xy)+.108*noise(19.*b51.xy);
+   color*=vec3f(.585,.576,.563)+dust51;
+   rough=max(rough,.76);
+  }
+ }
  color+=distantLight11;
  let horizon=air(max(-V.z,.0),dot(-V,L));
- let aerosol=.000314+.000876*cloud+.00143*rain+.0116*s.flags.y;
+ // Cloud amount and near-ground extinction are independent. A dry overcast
+ // keeps local contrast. The user fog control still reaches full attenuation.
+ let aerosol=.000314+.000253*cloud+.00199*rain+.0116*mix(.34,1.,smoothstep(.07,.237,s.flags.y))*s.flags.y;
  let absorb=exp(-aerosol*max(.0,d-1.8)*(.49+.51*smoothstep(.0,49.,d)))*(1.-smoothstep(701.,1490.,d));
  let fogSun=pow(max(dot(-V,L),.0),16.)*(1.-cloud)*day;
  let solarWash=pow(max(.0,dot(normalize(-V.xy+vec2f(.0001)),normalize(L.xy))),5.)*day*(1.-cloud);

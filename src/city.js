@@ -56,7 +56,7 @@ function populate7(){
 }
 function signal7(){let t=sec7%32;return t<14?0:t<17?1:t<19?2:t<29?3:2}
 function update7(dt){
- let light=signal7(),canCross=light===3&&!traffic7.some(c=>Math.abs(c.x-cross7)<3.6&&Math.abs(c.y-center7(c.x))<4.18);
+ let light=signal7(),canCross=light===3&&(!coach11.unit||Math.abs(coach11.unit.x-cross7)>6.18)&&!traffic7.some(c=>Math.abs(c.x-cross7)<3.6&&Math.abs(c.y-center7(c.x))<4.18);
  for(let p of people7){
   const range=(cx-p.x)**2+(cy-p.y)**2;
   if(range>165*165)continue;
@@ -72,7 +72,7 @@ function update7(dt){
   p.wait-=frameDt;if(p.wait>0)continue;
   let [x,y]=p.route[p.j],d=Math.hypot(x-p.x,y-p.y),mid=center7(p.x);
   if(p.crossing&&Math.abs(p.y-mid)>=4.7&&Math.abs(y-mid)<5&&!canCross)continue;
-  if(free7()&&Math.hypot(cx-x,cy-y)<.65)continue;
+  if(free7()&&!coach11.aboard&&Math.hypot(cx-x,cy-y)<.65)continue;
   if(p.i>=12&&live7&&traffic7.some(c=>(c.x-x)**2+(c.y-y)**2<5.11))continue;
   let h=Math.min(p.speed*(1+.179*climate10.rain)*frameDt,d);if(d>0){p.walk11=true;p.angle=Math.atan2(y-p.y,x-p.x);p.x+=h*(x-p.x)/d;p.y+=h*(y-p.y)/d;p.s+=h}
   if(d<=h+.00001){
@@ -80,7 +80,8 @@ function update7(dt){
    p.j+=p.dir
   }
  }
- trafficTick11(dt,light)
+ trafficTick11(dt,light);
+ coachTick11(dt,light)
 }
 let last7=0,lastClock7=0,frames7=0,stamp7=0;
 function animate7(t){
@@ -96,7 +97,12 @@ function animate7(t){
  }
  if(!stamp7)stamp7=t;
  if(t-stamp7>=1200){$('fps7').textContent=frames7>6?Math.round(frames7*1000/(t-stamp7))+' fps':'';frames7=0;stamp7=t}
- if(t-last7<[49,32,15][quality7])return;
+ // Keep simulation time separate from the display cadence. Rounding the
+ // elapsed interval every tick used to cap 144 Hz screens at 48 fps.
+ if(t<=last7)return;
+ const rate=budget11.cap||[30,60,60][quality7],period=1000/rate;
+ if(t+.55<budget11.next)return;
+ budget11.next=(t-budget11.next>period*.87?t:budget11.next)+period;
  const dt=Math.min(.16,(t-last7)*.001);last7=t;weatherTick10(dt);if(deck11.intro)titleTick11(dt);else{viewTick11(dt);rideTick10(dt);matchTick11(dt);hoopTick11(dt);suspension11(dt)}
  if(auto7&&t-lastClock7>240){minutes7=(minutes7+Math.min(.45,(t-lastClock7)*.001)*7.5)%1440;lastClock7=t;time7()}
  if(live7&&walking&&cx< -738&&cx> -4561){

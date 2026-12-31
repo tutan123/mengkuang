@@ -1,5 +1,30 @@
+// Start linking while image decoding and typed array inflation run.
+function prepareProgram11(g){
+ const parallel=g.getExtension('KHR_parallel_shader_compile'),program=g.createProgram();
+ const shaders=[];
+ for(const [type,source] of [[g.VERTEX_SHADER,vert],[g.FRAGMENT_SHADER,frag]]){
+  const s=g.createShader(type);g.shaderSource(s,source);g.compileShader(s);
+  g.attachShader(program,s);shaders.push(s)
+ }
+ g.linkProgram(program);g.flush();
+ return async function(){
+  if(parallel){
+   // Avoid a driver round-trip on each shader before linking the program.
+   while(!g.isContextLost()&&!g.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR)){
+    await new Promise(done=>setTimeout(done,16))
+   }
+  }
+  const ok=g.getProgramParameter(program,g.LINK_STATUS);
+  const details=ok?'':shaders.map(s=>g.getShaderInfoLog(s)).join(' ')+' '+g.getProgramInfoLog(program);
+  for(const shader of shaders){g.detachShader(program,shader);g.deleteShader(shader)}
+  if(!ok)throw Error(details);
+  return program
+ }
+}
 async function main(){
  if(!gl)throw Error('WebGL 2 unavailable');
+ const program11=prepareProgram11(gl);
+ loadBox.textContent='正在展开地形、建筑与植被…';
  let open=location.hash;const cover=new Image();cover.src=SURF.land;await cover.decode();const art=new Image();art.src=ART_SRC;await art.decode();
  const skin=await Promise.all(TILES7.map(async src=>{let i=new Image();i.src=src;await i.decode();return i}));
  TILES7.length=0;
@@ -30,12 +55,17 @@ async function main(){
    }
    return [a,i]
  }));
- init(...data,art,skin,await unpack(LEAVES7,Float32Array),extra8,forest,vehicles,district);
+ loadBox.textContent='正在准备街景与光照…';
+ const leaf=await unpack(LEAVES7,Float32Array);
+ init(...data,art,skin,leaf,extra8,forest,vehicles,district,await program11());
  for(let o of FLIGHTS8.geo){o.v=o.f=''}
  for(const [obj,names] of [[FIELD,['ground','houses','index','roads']],[SIX,['v','f']],[TOWN,['v','f']],[SURF,['frag','index','veg','palette']]])for(const name of names)if(typeof obj[name]==='string')obj[name]='';resize();setup();route();
  if(typeof WALKABLE11!=='undefined'&&linksFresh11){bakedWalk11=await unpack(WALKABLE11.mask,Uint8Array);WALKABLE11.mask=''}
  populate7();setupDeck11();
  const force=new URLSearchParams(location.search).get('gpu');
- if(force==='1'||(!force&&navigator.gpu&&(navigator.deviceMemory||8)>=8))await switch7();
+ if(force==='1')await switch7();
  loadBox.hidden=true;draw();requestAnimationFrame(animate7);
+ // Default to an immediately playable first frame. Compile the preferred
+ // renderer in the background without holding up the start button.
+ if(!force&&navigator.gpu&&(navigator.deviceMemory||8)>=8&&!wg7&&!want7)void switch7();
 }

@@ -24,6 +24,9 @@ function walkGrid11(){
  const cache=new Int8Array(n*8);
  return walkingField11={n,col,row,key,pos,inside,lanes,price,cache}
 }
+// Keep the corners retained by the routing grid when a chord would cut
+// across a raised apron or drop from a loading platform onto the road.
+function walkSpan11(a,b){return clearSpan11(a,b,.248,.097)}
 function sidewalkPath11(path,mask=bakedWalk11){
  if(!roadLanes11.length||path.length<2||!path.some(([x,y])=>x>-690&&x< -91&&y>-595&&y< -446))return path;
  const {n,col,key,pos,inside,lanes,price,cache}=walkGrid11();
@@ -64,14 +67,14 @@ function sidewalkPath11(path,mask=bakedWalk11){
  const origin=key(...a);
  for(let i of [origin,...offsets.map(k=>origin+k)]){
   let p=pos(i);
-  if(clearSpan11(a,p))add(i,-1,cost(a,p,Math.hypot(...minus11xy(a,p))))
+  if(walkSpan11(a,p))add(i,-1,cost(a,p,Math.hypot(...minus11xy(a,p))))
  }
  let visits=0;
  while(q.q.length&&visits<(mask?47000:11340)){
   const i=q.pull();if(closed[i])continue;
   closed[i]=1;visits++;
   const p=pos(i),left=Math.hypot(...minus11xy(p,b));
-  if(left<1.336&&clearSpan11(p,b)){
+  if(left<1.336&&walkSpan11(p,b)){
    let r=[b];for(let j=i;j>=0;j=parent[j])r.push(pos(j));
    r.push(a);r.reverse();
    const knots=[a];
@@ -88,12 +91,12 @@ function sidewalkPath11(path,mask=bakedWalk11){
      const dx=p[0]-r[j][0],dy=p[1]-r[j][1],m=Math.ceil(Math.hypot(dx,dy)/.36);
      let clear=true;
      for(let h=1;h<m;h++)if(price[key(r[j][0]+dx*h/m,r[j][1]+dy*h/m)]>Math.max(1.19,maxPrice)){clear=false;break}
-     if(clear&&clearSpan11(r[j],p)){k=f;break}
+     if(clear&&walkSpan11(r[j],p)){k=f;break}
     }
     if(Math.hypot(...minus11xy(knots.at(-1),r[k]))>.008)knots.push(r[k]);
     j=k
    }
-   if(mask&&knots.some((p,i)=>i&&!clearSpan11(knots[i-1],p)))return sidewalkPath11(path,null);
+   if(mask&&knots.some((p,i)=>i&&!walkSpan11(knots[i-1],p)))return sidewalkPath11(path,null);
    return [...path.slice(0,first),...knots,...path.slice(last+1)]
   }
   for(let u=0;u<8;u++){
@@ -104,7 +107,7 @@ function sidewalkPath11(path,mask=bakedWalk11){
    if(c>=best[j])continue;
    if(mask){add(j,i,c);continue}
    let section=i*8+u;
-   if(!cache[section])cache[section]=clearSpan11(p,r)?1:-1;
+   if(!cache[section])cache[section]=walkSpan11(p,r)?1:-1;
    if(cache[section]>0)add(j,i,c)
   }
  }

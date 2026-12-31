@@ -9,8 +9,9 @@ const rig11={
 };
 const angle11=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const mix11=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
-function motionMode11(){return drive11.active?'car':rig11.drone?'drone':!free7()?'view':ride10.motor?'moped':ride10.bike?'cycle':'walk'}
+function motionMode11(){return coach11.aboard?'bus':drive11.active?'car':rig11.drone?'drone':!free7()?'view':ride10.motor?'moped':ride10.bike?'cycle':'walk'}
 function motionReset11(){
+ coachClear11();
  if(optics11.locked){optics11.locked=false;updateOptics11()}
  if(kick11.state)kickHome11();
  if(hoops11.phase)hoopExit11();
@@ -33,6 +34,7 @@ function placeFree11(x,y,a=heading,alt=.015){
  return true
 }
 function mode11(k,asUser=true){
+ if(coach11.aboard){if(k==='walk'&&!coach11.request)coachAction11();else toast11('请先按 K 到站下车');return}
  if(!ready)return;
  if(kick11.state)kickHome11();
  if(hoops11.phase)hoopExit11();
@@ -81,6 +83,10 @@ function mode11(k,asUser=true){
 }
 function turnCamera11(dx,dy,locked=false){
  const mul=locked?1:-1;
+ if(coach11.aboard){
+  const s=coach11;s.pan=angle11(s.pan-dx*.0039*mul);s.tilt=clamp(s.tilt+dy*.0034*mul,s.view===2?-.304:-1.126,s.view===2?.88:1.137);
+  coachCamera11();redraw(true);return
+ }
  if(rig11.drone||!free7()){
   heading-=dx*.0035*mul;elev=clamp(elev+dy*.0035*mul,-1.318,1.502)
  }else if(drive11.active||ride10.bike){
@@ -101,6 +107,7 @@ function zoomView11(ratio){
  redraw(true)
 }
 function changeView11(force){
+ if(coach11.aboard)return coachToggle11();
  if(!free7())return;
  rig11.third=force??!rig11.third;
  rig11.distance=drive11.active?6.04:ride10.bike?4.42:3.5;
@@ -113,7 +120,7 @@ function changeView11(force){
 // Never feed the camera height back into foot contacts, AI, terrain or routes.
 function suspension11(dt){
  const r=rig11;
- if(!free7()||dt<=0){r.suspension=null;return}
+ if(coach11.aboard||!free7()||dt<=0){r.suspension=null;return}
  const ground=surface7(cx,cy)[0],mode=motionMode11(),s=r.suspension;
  if(!s||mode!==s.mode||Math.abs(s.h-ground)>.72||Math.hypot(cx-s.x,cy-s.y)>2.9){
   r.suspension={mode,x:cx,y:cy,h:ground,v:0};
@@ -126,7 +133,7 @@ function suspension11(dt){
 }
 function beginCamera11(){
  const r=rig11;
- if(!free7()){r.frame=null;return null}
+ if(coach11.aboard||!free7()){r.frame=null;return null}
  const bike=ride10.bike,auto=drive11.active;
  const original=[cx,cy,cz,heading,elev];
  const foot=surface7(cx,cy)[0], spring=r.suspension;
@@ -258,6 +265,10 @@ function viewTick11(dt){
 function modeKey11(e){
  if(!walking||!ready||deck11.intro||document.querySelector('dialog[open]')||e.metaKey||e.altKey||e.ctrlKey&&e.key!=='Control'||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
  const k=e.key.toLowerCase();
+ if(coach11.aboard&&['escape',' ','j'].includes(k)&&!optics11.locked){
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!e.repeat&&(k!=='escape'||!coach11.request))coachAction11();return
+ }
  if((kick11.state||hoops11.phase)&&(k==='escape'||['w','a','s','d','j',' ','m','e'].includes(k))){
   if(hoops11.phase)hoopExit11();else kickHome11();if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();return}
  }

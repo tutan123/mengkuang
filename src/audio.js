@@ -1,5 +1,10 @@
 // Local environmental synthesis. AudioContext only created from a gesture.
 const audio11={ctx:null,on:false,volume:.38,step:0,wind:null,rain:null,ring:0,pass:[],last:0};
+function busTone11(){
+ if(!audio11.on)return;
+ const t=audio11.ctx.currentTime;
+ for(let [f,w]of [[969,.132],[1958,.031],[2441,.017]])objectSound11(f,f*.995,t,.51,w,.023)
+}
 function loopNoise11(ctx,buffer,filter,hz,q,rate,out){
  const src=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),gain=ctx.createGain();
  src.buffer=buffer;src.loop=true;src.playbackRate.value=rate;
@@ -89,9 +94,9 @@ function soundTick11(){
  set(a.wind.gain.gain,.043+wind*.167+Math.min(.177,v*.011));
  set(a.wind.flt.frequency,264+wind*273+Math.min(v*30,320));
  set(a.rain.gain.gain,rain*(car&&!rig11.third?.19:.31));
- set(a.road.gain.gain,free7()&&(ride10.bike||car)?(.081+.11*wet)*Math.min(1,v*.157):0);
+ set(a.road.gain.gain,free7()&&(ride10.bike||car||coach11.aboard)?(.081+.11*wet)*Math.min(1,v*.157):0);
  set(a.road.flt.frequency,712+79*v+wet*433);
- if(free7()&&!ride10.bike&&!car&&ride10.odometer-a.step>.651&&rig11.air===0){
+ if(free7()&&!ride10.bike&&!car&&!coach11.aboard&&ride10.odometer-a.step>.651&&rig11.air===0){
   tap11(517+Math.random()*181,.201,.66);tap11(1954+wet*1240,.183,.098+wet*.137,.046);a.step=ride10.odometer
  }
  const f=heading+rig11.orbit;
@@ -115,10 +120,10 @@ function soundTick11(){
  set(a.railWhoosh.gain.gain,pressure*.43,.112);
  let cars=live7&&!rail8()?traffic7.map(o=>[o,Math.hypot(o.x-cx,o.y-cy,cz-(o.z||0))]).filter(p=>p[1]<64).sort((a,b)=>a[1]-b[1]):[];
  for(let [i,p]of a.pass.entries()){
-  const scooter=ride10.motor,near=i===0&&(car||scooter),[o,d]=near?[scooter?ride10:drive11,0]:(i===0?[]:cars[i-1]||[]);
+  const scooter=ride10.motor,near=i===0&&(car||scooter||coach11.aboard),[o,d]=near?[coach11.aboard?coach11.unit:scooter?ride10:drive11,0]:(i===0?[]:cars[i-1]||[]);
   if(!o){set(p.gain.gain,0);continue}
   const speed=Math.abs(o.v||0);
-  set(p.motor.frequency,near?scooter?61+speed*5.74:40+speed*4.67:41+i*3+speed*3);
+  set(p.motor.frequency,o.bus?32+speed*3.73:near?scooter?61+speed*5.74:40+speed*4.67:41+i*3+speed*3);
   set(p.flt.frequency,near?scooter?243+speed*26:175+speed*17:clamp(412-5*d,115,451));
   set(p.gain.gain,near?.108+speed*.003:.149/(1+.286*d));
   set(p.pan.pan,near?0:clamp(((o.x-cx)*Math.sin(f)-(o.y-cy)*Math.cos(f))/(1+d),-1,1))

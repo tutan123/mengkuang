@@ -123,8 +123,50 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
  let fres=pow(1.-clamp(abs(dot(N,V)),0.,1.),3.);
  let reflected=sky(R);
  let inside=1.-smoothstep(.77,1.28,distance(s.eye.xyz,v.w));
- let tint=vec3f(.042,.073,.104)+reflected*(.288+.43*fres)+vec3f(2.49,2.21,1.95)*direct;
- let a=(.305+.422*fres+.23*direct)*(1.-.651*inside);
+ var tint=vec3f(.042,.073,.104)+reflected*(.288+.43*fres)+vec3f(2.49,2.21,1.95)*direct;
+ var a=(.305+.422*fres+.23*direct)*(1.-.651*inside);
+ // Accumulate droplets in pane space. The local phase follows the articulated
+ // blades, so moving the camera cannot make water slide over the glass.
+ if(v.data.y>=255.){
+  let q=v.local;
+  let cabin=s.flags.x>=4.;
+  a*=select(1.26,.318+.49*fres,cabin);
+  tint=mix(tint,vec3f(.056,.094,.136),.286);
+  let density=s.sky.w*(1.-smoothstep(5.4,16.,distance(s.eye.xyz,v.w)));
+  if(density>.032){
+   let face=abs(q.x)>3.8;
+   let pt=vec2f(select(q.x,q.y,face),q.z);
+   var wet=1.;
+   if(q.x>3.8){
+    let phase=fract(v.data.y/32.);
+    let swing=.6835*(1.-cos(6.283185*phase));
+    let rel=pt-vec2f(select(-.957,.064,pt.x>.015),1.22);
+    let polar=atan2(rel.y,rel.x);
+    let r=length(rel);
+    let swept=smoothstep(.177,.229,r)*(1.-smoothstep(.874,.936,r))*smoothstep(.068,.101,polar)*(1.-smoothstep(1.41,1.476,polar));
+    // A fine film grows back between the outward and return strokes.
+    let clean=1.-smoothstep(.0,.253,abs(polar-(swing+.112)));
+    let since=select(swing-polar,polar-swing,phase>.5);
+    wet=1.-swept*(.846+.151*clean-.23*smoothstep(.22,1.6,abs(since)));
+   }
+   let cell=pt*vec2f(41.,31.);
+   let id=floor(cell);
+   let seed=hash(id+4.137);
+   let offset=vec2f(hash(id+34.39),hash(id-77.21));
+   let v2=fract(cell)-.23-.54*offset;
+   let R=.044+seed*seed*.193;
+   let t=length(v2)/R;
+   let bead=(1.-smoothstep(.713,1.29,t))*smoothstep(.57-.339*density,.69,seed);
+   let spark=1.-smoothstep(.12,.53,length(v2/R-vec2f(.29,.41)));
+   let scatter=vec3f(.202,.277,.331)*(.43+.403*t)+vec3f(2.41,2.737,2.952)*spark*(.26+.74*s.sky.x);
+   let drip=cell*vec2f(.53,.034)+vec2f(.02*sin(cell.y),s.screen.z*.318);
+   let trail=fract(drip)-vec2f(.49,.49);
+   let run=(1.-smoothstep(.01,.086,abs(trail.x)))*(1.-smoothstep(.0,.357,abs(trail.y)))*step(.847,hash(floor(drip)));
+   let coverage=clamp(density*wet*(bead+.459*run),0.,1.);
+   tint=mix(tint,scatter,coverage);
+   a=mix(a,.84,coverage);
+  }
+ }
  return Pixel(vec4f(tint,a),vec4f(0.));
 }
 @fragment fn paint(v:Out)->Pixel{
@@ -175,7 +217,7 @@ fn pal(x:i32,y:i32)->vec3f{return textureLoad(atlas,vec2i(x,y),0).rgb;}
 
  if((part==1||part==4)&&k==CONFLICT){discard;}
  if((part==7||part==8||part==9)&&p.x>126.6&&p.x<136.&&abs(p.y+1019.05)<20.){discard;}
- if((s.flags.x==1.||s.flags.x==3.)&&abs(p.x+97.)<30.&&p.y> -583.&&p.y< -491.&&(part==7||part==8||part==9)){discard;}
+ if((s.flags.x==1.||s.flags.x==3.||s.flags.x==5.)&&abs(p.x+97.)<30.&&p.y> -583.&&p.y< -491.&&(part==7||part==8||part==9)){discard;}
  var col=vec3f(.5);let day=s.sky.x;let night=1.-day;
  if(part==0){
    let uv=(vec2f(14400.-p.y,p.x+10200.)+5.)/vec2f(17760.,23410.);

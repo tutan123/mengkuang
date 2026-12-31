@@ -37,6 +37,17 @@ function buildSheet11(){
   if(live7)for(let [x,y,a]of DISTRICT11.vendors||[])footPatch11(x,y,a,0);
   for(let c of parked11)carPatch11(c.x,c.y,c.angle,c.body,false);
   if(live7)for(let c of traffic7)carPatch11(c.x,c.y,c.angle??(c.dir===1?.05993:PI+.05993),c.body??[0,1,2,3,0][c.i%5],true,lit,c.brake||c.v<.1);
+  if(live7&&coach11.unit){
+   const b=coach11.unit,a=b.angle;
+   patch11(b.x,b.y,a,5.61,1.928,.51,.32);
+   patch11(b.x,b.y,a,4.16,1.286,.69,.624);
+   for(let l of [-2.275,1.98])for(let t of [-1,1]){
+    const [x,y]=coachWindow11(b,l,t,.0);patch11(x,y,a,.589,.331,.79,.164)
+   }
+   if(lit)for(let e of [-1,1]){
+    const [x,y]=coachWindow11(b,4.129,.821*e,0);patch11(x,y,a+.035*e,17.5,3.7,0,.08,.53,.563,.61,1)
+   }
+  }
   if(drive11.active)carPatch11(drive11.x,drive11.y,drive11.angle,drive11.body,true,lit,drive11.brake);
   for(let [x,y,a]of DISTRICT11.cycles||[])patch11(x,y,a,1.09,.39,.462,.12);
   for(const [x,y,a]of courtyardVehicles11[+fused]){
@@ -73,8 +84,8 @@ function buildSheet11(){
    const a=treeCells11.get(4096*i+j)?.[2];if(!a)continue;
    for(let k=0;k<a.length;k+=4){
     let h=a[k+3];if(h<.19)continue;
-    const rad=Math.min(3.319,.337*h+.237);
-    patch11(a[k],a[k+1],0,rad,rad,h>1.85?.368:.38,.073);
+    const rad=Math.min(3.851,.361*h+.233);
+    patch11(a[k],a[k+1],0,rad,rad,h>7.5?.488:h>1.85?.395:.38,.073);
     if(h>3)patch11(a[k],a[k+1],0,.52,.52,.591,.0)
    }
   }

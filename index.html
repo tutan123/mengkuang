@@ -225,6 +225,7 @@ body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl
   <label class="toggle11">渲染器<button id="gpuToggle11">WebGPU</button></label>
   <div class="split11" id="qualityUI11"><button data-level="0">流畅</button><button data-level="1">均衡</button><button data-level="2">精细</button><button data-level="3">极致</button></div>
   <p id="qText11"></p>
+  <label class="toggle11">帧率上限<select id="cap11" aria-label="实时帧率上限"><option value="0">自动</option><option value="20">20 · 省电</option><option value="30">30 fps</option><option value="60">60 fps</option><option value="90">90 fps</option><option value="120">120 fps</option></select></label>
   <label class="toggle11">动态分辨率<input id="elastic11" type="checkbox"></label>
   <label class="toggle11">行人与车流<input type="checkbox" id="liveToggle11" checked></label>
   <label class="toggle11">小地图<input type="checkbox" id="miniToggle11" checked></label>
@@ -312,7 +313,38 @@ body.frame7{display:block!important}body.frame7 aside,body.frame7 main>*:not(#gl
 
 </main>
 <dialog id="immersive"><canvas id="sphere" aria-label="拖动环视、滚轮拉近"></canvas><div class="bar"><b>湘锰文化宫　/　Blender 全景推演</b><a href="#" id="flat360" target="_blank">展开图 ↗</a><button id="exit360">返回地图 ×</button></div><span id="loading360">加载 6K 全景…</span><div class="spots"><span>拖动环视　滚轮变焦</span><button data-spot="air">空中</button><button data-spot="axis">花坛</button><button data-spot="alley">副食店</button><button data-spot="back">门廊</button></div></dialog><dialog id="cinema" onclose="document.getElementById('film5').pause()"><div class="head"><b>文化宫街区　·　旧址与沿街环境推演</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><video controls playsinline preload="none" style="display:block;width:100%;max-height:79vh;margin-top:10px"  id="film5"></video></dialog><dialog id="archive"><div class="head"><b id="caption"></b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="pair"><img id="reference" hidden alt="实景或原始图纸"><img id="full" alt="地标资料大图"></div><div id="gallery"></div></dialog>
-<script src="data/v3/doors.js"></script><script src="data/v3/field.js"></script><script src="data/v3/outline.js"></script><script src="data/v4/terrain.js"></script><script src="data/v4/history.js"></script><script src="data/v4/slivers.js"></script><script src="data/v4/additions.js"></script><script src="data/v4/sites.js"></script><script src="data/v4/ink.js"></script><script src="data/v5/walls.js"></script><script src="data/v5/fusion.js"></script><script src="data/v5/register.js"></script><script src="data/v7/scene.js"></script><script src="data/v7/footprints.js"></script><script src="data/v7/materials.js"></script><script src="assets/pbr.js"></script><script src="data/v7/leaves.js"></script><script src="assets/air.js"></script><script src="map/gpu.js"></script><script src="data/v7/geod.js"></script><script src="data/v7/geod-data.js"></script><script src="assets/people.js"></script><script src="assets/vehicles.js"></script><script src="assets/forest.js"></script><script src="assets/habitat.js"></script><script src="assets/relief.js"></script><script src="assets/horizon.js"></script><script src="assets/blocks.js"></script><script src="assets/signs.js"></script>
+<script>// The base scripts still load in their original dependency order. Hints do not execute code.
+(()=>{
+ if(location.protocol!=='https:')return;
+ const note=document.getElementById('loading'),total=30;
+ let count=0,failed=false;
+ function progress(e){
+  if(e.target.tagName!=='SCRIPT'||!e.target.src)return;
+  if(!failed)note.textContent='正在载入鹤岭镇地图　'+(++count)+' / '+total;
+  if(count>=total)stop()
+ }
+ function stop(){
+  document.removeEventListener('load',progress,true);
+  document.removeEventListener('error',missing,true)
+ }
+ function missing(e){
+  if(e.target.tagName!=='SCRIPT')return;
+  failed=true;stop();note.textContent='地图数据未下载完整。';
+  const retry=document.createElement('button');retry.textContent='重新载入';
+  retry.onclick=()=>location.reload();note.append(retry)
+ }
+ document.addEventListener('load',progress,true);
+ document.addEventListener('error',missing,true);
+ // Do not warm the title street for other locations, slow links or Data Saver.
+ const c=navigator.connection;
+ if(location.hash||c?.saveData||/2g|3g/.test(c?.effectiveType||'')||navigator.deviceMemory<4)return;
+ for(const url of ["assets/blocks/bbc47db0ff3f349e7.js", "assets/blocks/b71f387382ceea987.js", "assets/blocks/bb1c3b2b1b88b3816.js", "assets/blocks/b121ba6bc3aa276ef.js", "data/v4/parts/642.js", "data/v5/parts/w508.js", "data/v4/parts/674.js", "data/v5/parts/w537.js", "assets/blocks/b83a05211b92bc15a.js", "assets/blocks/b7e6a599b67871e32.js", "assets/blocks/bfaa22e0b71afc667.js", "assets/blocks/ba55996fa054d4701.js", "data/v4/parts/641.js", "data/v4/parts/643.js", "data/v4/parts/607.js", "data/v5/parts/w509.js", "assets/blocks/bf5c3e96fb12d6849.js", "assets/blocks/bd2f1ddece533465f.js", "assets/blocks/bff15489a163920c3.js", "assets/blocks/bcc4b86892eabe467.js", "data/v5/parts/w538.js", "data/v4/parts/675.js", "data/v5/parts/w477.js", "data/v4/parts/608.js", "assets/blocks/b84f873266e53c017.js", "assets/blocks/b12de8d72ecc2aeb7.js", "assets/blocks/b735eeb6af96d63c9.js", "assets/blocks/b11c06b1ed4a8d3d4.js", "data/v4/parts/673.js", "data/v5/parts/w507.js", "data/v5/parts/w536.js", "data/v4/parts/609.js", "assets/blocks/b53c3f5c59c9b718b.js", "assets/blocks/beee44d6a7f90b519.js", "assets/blocks/b7eb149da830796ec.js", "assets/blocks/b83b8928007287a29.js"]){
+  const link=document.createElement('link');
+  link.rel='preload';link.as='script';link.fetchPriority='low';link.href=url;
+  document.head.append(link)
+ }
+})();
+</script><script src="data/v3/doors.js"></script><script src="data/v3/field.js"></script><script src="data/v3/outline.js"></script><script src="data/v4/terrain.js"></script><script src="data/v4/history.js"></script><script src="data/v4/slivers.js"></script><script src="data/v4/additions.js"></script><script src="data/v4/sites.js"></script><script src="data/v4/ink.js"></script><script src="data/v5/walls.js"></script><script src="data/v5/fusion.js"></script><script src="data/v5/register.js"></script><script src="data/v7/scene.js"></script><script src="data/v7/footprints.js"></script><script src="data/v7/materials.js"></script><script src="assets/pbr.js?v=c12da2c1291c"></script><script src="data/v7/leaves.js"></script><script src="assets/air.js?v=705a2d9d1fb5"></script><script src="map/gpu.js?v=69cd60f7696f"></script><script src="data/v7/geod.js"></script><script src="data/v7/geod-data.js"></script><script src="assets/people.js?v=1e9a38ce68ae"></script><script src="assets/vehicles.js?v=5eca02e9576f"></script><script src="assets/forest.js?v=e656112871bc"></script><script src="assets/habitat.js?v=37a2cbaed39b"></script><script src="assets/relief.js?v=fb6776e83d71"></script><script src="assets/horizon.js?v=1dd1d877ff89"></script><script src="assets/blocks.js?v=196c5393d8d5"></script><script src="assets/signs.js?v=8af887e06294"></script>
 <!-- assets -->
 <style>
 /* The survey tools remain available in map mode. Walking uses an edge-only HUD. */
@@ -412,6 +444,8 @@ body.walking div#ui11,dialog.dialog11,#return11,#loading{font:14px/1.45 "Noto Sa
 #ui11 .toggle11,#ui11 .timeStrip11{font:500 13px/1.46 "Noto Sans SC","Microsoft YaHei UI",sans-serif;color:var(--fog11);padding:11px 0;gap:8px}
 #ui11 .toggle11+.toggle11{border-top:1px solid #cedad414}
 #ui11 input[type="range"]{accent-color:var(--gold11);width:100%;height:16px;background:none;margin:0;cursor:pointer}
+#ui11 #cap11{font:inherit;color:var(--fog11);border:1px solid #cedad43b;background:#233334;border-radius:6px;padding:5px 9px;cursor:pointer;min-width:103px}
+#ui11 #cap11:focus-visible{outline:2px solid var(--gold11)}
 #ui11 .toggle11 input[type="range"]{width:54%}
 #ui11 .toggle11 input[type="checkbox"]{appearance:none;padding:0;width:33px;height:19px;border-radius:12px;background:#617172;cursor:pointer;position:relative;flex-shrink:0;border:0}
 #ui11 .toggle11 input[type="checkbox"]:before{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:10px;background:#fff;transition:transform .2s}
@@ -698,4 +732,4 @@ dialog#detail7{width:min(1000px,94vw);border:1px solid #c4e8ea3b;color:var(--fog
 #detail7 [hidden]{display:none!important}
 
 </style>
-<script src="map/view.js"></script></body></html>
+<script src="map/view.js?v=7294e1154091"></script></body></html>

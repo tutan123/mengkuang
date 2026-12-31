@@ -141,7 +141,21 @@ def building_plan11(key,edge,style,tiers,hero,back=False):
   beds.append([*coords11(0,.343,p,az),az,.5*w+.894,.79,.342])
   coll(*coords11(0,.163,p,az),w,.311,az)
  to_site11(mark,loc,az)
+def busCorner11(key):
+ # The fused shell previously spanned the apron as far as y=-489.1, cutting
+ # across the southbound lane of 103195121. CMAB-576-298 and EAB-XT-163062
+ # agree on a narrow 32 m slab. Prefer the detailed contour paired with its
+ # 13.4 m height, retaining the legacy polygon in the source viewer.
+ p=[[-721.09,-471.92],[-689.31,-472.45],[-690.20,-480.62],[-721.39,-480.09]]
+ splits11[key]=[p];ring11[key]=[p];solids.append(p)
+ z=survey11[key]['loc'][2]+survey11[key]['h']
+ for (x,y),(X,Y)in zip(p,p[1:]+p[:1]):
+  face([(x,y,z),(X,Y,z),(X,Y,z-15.93),(x,y,z-15.93)],207)
+ face([(x,y,z)for x,y in p],123)
+ finish('运输部弯道 · CMAB 576-298 四层住宅',881)
 def housing11(key,hero=False,force=False):
+ if key=='HL-700569800':
+  busCorner11(key);hero=True
  o=survey11[key];x,y,z=o['loc'];h=o['h'];ring0=ring11[key][0]
  edges=sorted(list(ring_edges(ring0)),reverse=True)
  if not edges or edges[0][0]<7.2:return
@@ -176,6 +190,7 @@ def housing11(key,hero=False,force=False):
  roof11(key,style,1 if hero else .732)
  finish(key+' · 女儿墙、出屋面楼梯间与太阳能',361 if hero else 278)
  refs[key]=['221006-16' if style!=0 else '220957-15',(tag or '家属区 · 同类住宅')+'   '+key,'原轮廓与标高不动。'+('楼号按唯一落入的公开地图点关联。' if tag else '')+'楼层、封窗、外机、屋顶设施参考同类建筑推演，非逐户实测。']
+ if key=='HL-700569800':refs[key]=['220957-15','运输部弯道 · 四层住宅','CMAB 576-298 轮廓与高度，EAB-XT-163062 佐证宽度。门面系同类住宅推定。']
 start('39a · 红旗、跃进、果沙、白冲｜重点住宅','按每栋源轮廓及两侧地面确定楼层和门槛。220957 第 15、22、29 秒，221006 第 7、16 秒。楼号使用落在单一轮廓的记录。')
 random.seed(997)
 for k in hero11:

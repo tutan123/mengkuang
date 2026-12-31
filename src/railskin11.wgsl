@@ -1,11 +1,13 @@
 // Yard materials, measured in the shed axes. Unit courses, efflorescence,
  // damp at foundation and small aggregate are filtered independently.
  if(part==17&&k>=179&&k<=208){
-  let station=mat2x2f(.907753,-.41951,.41951,.907753)*(p.xy-vec2f(-1307.4,-513.2));
-  let z0=p.z+1.714;
+  let works=(p.x> -767. && p.x< -523. && p.y>121. && p.y<463.);
+  let unit=select(vec2f(.907753,.41951),vec2f(.893822,-.448423),works);
+  let station=mat2x2f(unit.x,-unit.y,unit.y,unit.x)*(p.xy-select(vec2f(-1307.4,-513.2),vec2f(-613.716,333.921),works));
+  let z0=select(p.z+1.714,p.z-.981,works);
   let grain=(speck-.47)*(1.-smoothstep(.012,.067,span));
   if(k<=182&&!slab){
-   let az=select(vec2f(.907753,.41951),vec2f(-.41951,.907753),abs(dot(nd.xy,vec2f(.907753,.41951)))>.68);
+   let az=select(unit,vec2f(-unit.y,unit.x),abs(dot(nd.xy,unit))>.68);
    let P=vec2f(dot(p.xy,az),p.z);
    let q=P/vec2f(.251,.065);
    let stagger=q+vec2f(.5*floor(q.y),.0);
@@ -36,10 +38,38 @@
     col=mix(col,vec3f(.217,.269,.129)*(.681+.621*sediment),.64*scrub);
    }
    n=normalize(n+vec3f(grain,gravel-.45,.0)*fac*.4);rough=.881;
+  }else if(works && slab && (k==199||k==183)){
+   // Formwork is on the verticals only. Dirt in the slab joints and small
+   // local aggregate lobes on the loading aprons are independent signals.
+   let raw=station/vec2f(4.655,4.6873);
+   let section=hash(floor(raw));
+   let visible=1.-smoothstep(.023,.21,span);
+   let q=fract(raw+grain*.00063);
+   let edges=min(q,1.-q)*vec2f(4.655,4.6873);
+   let band=1.-smoothstep(.002,.0096+.067*span,min(edges.x,edges.y));
+   let grit=groundNoise(station*12.621);
+   let flood=groundNoise(station*.469+.49*sediment);
+   let oat=groundNoise(station*.073+.273*flood);
+   let slag=smoothstep(.466,.794,.45*flood+.55*oat+.18*grain+.133*(grit-.41));
+   let dark=smoothstep(.49,.823,grit+.453*grain);
+   let dust=mix(vec3f(.582,.524,.468),vec3f(.281,.281,.275),slag);
+   let surf=clamp(.87+.176*(section-.451)+.37*(g-.516)+.321*grain-.18*visible*dark+.22*(grit-.457),.44,1.29);
+   let repair=mix(col,dust,.649);
+   col=repair*surf*(1.-.451*band*visible);
+   if(nd.z<0.){col*=.566+.316*oat;}
+   n=normalize(n+vec3f(visible*(grit-.46)*.167,visible*grain*.16,.0));
+   rough=.893-.163*slag-.264*wet;
   }else if(k==183||k==199||k==184){
    let streak=smoothstep(.49,.713,groundNoise(st*vec2f(1.732,.183))+.112*(sediment-.47));
    let moss=(1.-smoothstep(.05,.639+.493*g,z0))*.531;
    col*=1.02-.274*streak-moss+.175*grain+.297*(g-.513);
+   if(works){
+    let water=groundNoise(st*vec2f(8.173,.649)+.18*sediment);
+    let chip=groundNoise(st*3.181+.24*grain);
+    let dust=smoothstep(.51,.712,water+.236*(chip-.415)+.21*grain);
+    col*=vec3f(.98,.937,.907)*(.872-.26*dust+.151*(g-.557));
+    rough=.886-.144*streak;
+   }
    if(k==184){col=mix(col,vec3f(.306,.221,.166),smoothstep(.617,.84,sediment+.15*grain)*.784);}
   }else if(k==207||k==208){
    let high=p.z+4.118;
@@ -54,6 +84,10 @@
    let rust=smoothstep(.676,.793,runoff+.169*(fleck-.283)+grain*.127);
    col=mix(col*(.812+.267*g+.176*sediment),vec3f(.362,.19,.128),rust*.453);
    metallic=.268-.182*rust;rough=.453+.256*rust;
+   if(works&&(k==205||k==206)){
+    col=select(vec3f(.768,.512,.225),vec3f(.844,.619,.316),k==206)*(.819+.219*g+.18*grain);
+    rough=.868;metallic=0.;
+   }
   }else if(k>=189&&k<=197&&k!=193){
    let rust=groundNoise(st*2.319)+.079*grain;
    let grainy=smoothstep(.453,.734,rust+.113*sediment);

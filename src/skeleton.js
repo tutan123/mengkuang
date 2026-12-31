@@ -142,7 +142,8 @@ function skeleton11(){
     }else if(watching){
      ankle=[.424+.037*e,e*.164,.082];foot=yaw11(e*.087);
      hand=[.357+.012*e,.064*e,.788+.011*sinIdle(ob.idle,i)];
-     if(e===-1)put('phone',hand,compose11(yaw11(1.57),roll11(.411)));
+     if(ob.driver)hand=[.441,e*.176-.023,.827];
+     else if(e===-1)put('phone',hand,compose11(yaw11(1.57),roll11(.411)));
     }else if(covered&&e===1){
      hand=[.247,.216,1.278+.017*gait];put('umbrella',hand,compose11(pitch11(-.107+.05*gait),roll11(.127+.023*gait)));
     }else if(bag&&e===-1){
@@ -163,6 +164,7 @@ function skeleton11(){
  }
  function sinIdle(t,i){return Math.sin(t*.87+i*1.101)}
  if(!walking||!$('showB').checked||rail8())return;
+ coachDraw11(actor,machine);
  for(const [x,y,a,style]of courtyardVehicles11[+fused]){
   if(Math.hypot(x-cx,y-cy)>89||!visible(x,y,2))continue;
   const z=d=>surface7(x+Math.cos(a)*d,y+Math.sin(a)*d)[0];

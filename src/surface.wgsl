@@ -56,6 +56,15 @@
   // INCLUDE plazaSkin11.wgsl
   // INCLUDE yardRain11.wgsl
   // INCLUDE alley11.wgsl
+  if(part==17 && (k==145||k==205||k==206) && p.x> -585. && p.x< -552. && p.y>371. && p.y<406.){
+    // Paint flaking through to the concrete on the angled guard faces.
+    let pos=vec2f(.899*p.x+.44*p.y,p.z);
+    let nick=groundNoise(pos*7.71)+.32*groundNoise(pos*33.19)+.17*(speck-.5);
+    let scar=1.-smoothstep(.432,.495,nick+.12*(g-.5));
+    let topEdge=smoothstep(2.021,2.329,p.z);
+    col=mix(col*(.798+.228*g),vec3f(.713,.687,.618),.112+.783*scar+.171*topEdge);
+    rough=.843;metallic=.033;
+  }
   if(road||paintMark){
    let g2=noise(st*1.63);
    let groove=abs(abs(alley)-1.656);

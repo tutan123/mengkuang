@@ -1,6 +1,6 @@
 // Full-frame lens settings. The source matching camera owns its own exposure.
 const optics11={focus:9,fstop:4,ev:0,depth:false,auto:true,locked:false,capturing:false,busy:false};
-const budget11={on:false,controller:null,res:1,advised:'',last:0};
+const budget11={cap:0,next:0,on:false,controller:null,res:1,advised:'',last:0};
 function refreshBudget11(){
  const b=budget11;
  b.controller=b.on?XMQuality11.adapt(['low','balanced','high'][quality7]):null;
@@ -54,6 +54,13 @@ function clearLens11(){
 }
 function startLens11(){
  const o=optics11;
+ const limit=$('cap11');
+ try{const n=Number(localStorage.getItem('xm.v8.frameCap'));if([0,20,30,60,90,120].includes(n))budget11.cap=n}catch{}
+ limit.value=String(budget11.cap);
+ limit.onchange=()=>{
+  budget11.cap=+limit.value;budget11.next=0;
+  try{localStorage.setItem('xm.v8.frameCap',limit.value)}catch{}
+ };
  $('elastic11').onchange=e=>useAutoLevel11(e.target.checked);
  $('depth11').onchange=e=>{o.depth=e.target.checked;updateOptics11();redraw(true)};
  $('lampFreeze11').onchange=e=>{o.locked=e.target.checked;if(o.locked){idleRide11();bootUp11(true)}updateOptics11();kickHUD11();redraw(true)};
@@ -69,7 +76,8 @@ function startLens11(){
  const glid=gl.getExtension('WEBGL_debug_renderer_info');
  const info={gpu:glid?gl.getParameter(glid.UNMASKED_RENDERER_WEBGL):'',threads:navigator.hardwareConcurrency||0,memory:navigator.deviceMemory||0,size:gl.getParameter(gl.MAX_TEXTURE_SIZE),coarse:matchMedia('(pointer:coarse)').matches};
  budget11.advised=XMQuality11.recommend(info);
- const auto=(prefs11.get('adapt')??pref)==='1';
+ // Automatically tune only when no explicit quality has been selected.
+ const auto=(prefs11.get('adapt')??(pref||(!prefs11.has('level')?'1':'0')))==='1';
  if(auto&&!prefs11.has('level'))quality11(['low','balanced','high'].indexOf(budget11.advised));
  useAutoLevel11(auto,false);clearLens11()
 }

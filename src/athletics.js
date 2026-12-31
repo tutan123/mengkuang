@@ -71,9 +71,20 @@ function kickHUD11(){
  if(hoops11.phase)return hoopHUD11();
  if(optics11.locked){$('pitch11').hidden=true;return}
  const k=kick11,b=$('pitch11'),btn=$('strike11'),on=!!k.state;
+ const passenger=coach11.aboard;
  const other=!on&&(hoopZone11()?{label:'广场投篮　K'}:railContext11());
- b.hidden=!on&&(!other&&!kickZone11()||!!deck11.panel||!!nav11.target&&!nav11.arrived);if(b.hidden)return;
- $('kickInfo11').hidden=$('quitKick11').hidden=!on;
+ b.hidden=!on&&(!other&&!kickZone11()||!!deck11.panel||!!nav11.target&&!nav11.arrived&&!passenger);if(b.hidden)return;
+ $('kickInfo11').hidden=!on&&!passenger;$('quitKick11').hidden=!on;
+ b.classList.toggle('busRide11',passenger);
+ if(passenger){
+  const s=coach11,o=s.unit,moving=o.state==='cruise';
+  const i=moving&&o.to?o.to.i:o.stop.i;
+  const remain=o.to?Math.max(0,o.to.m-o.m):0;
+  const ratio=1-remain/Math.max(.1,(o.to?.m||0)-o.stop.m);
+  $('kickScore11').textContent='2 路　'+(moving?'下一站 · ':'本站 · ')+s.names[i];
+  $('kickHint11').textContent=(moving?Math.ceil(remain)+' 米':o.to?'开往'+s.names[o.stop.d>0?2:0]:'终点站')+'　·　'+['前排','侧窗','车外'][s.view]+'  C';
+  $('force11').style.transform='scaleX('+ratio+')';$('force11').style.background='#8bd9c3'
+ }
  const aiming=k.state==='aim',done=k.state==='done';
  const label=other?other.label:!on?'点球练习　K':done?'再来一组　K':aiming?k.held?'松开射门':'按住蓄力　K':k.result||'射门';
  if(btn.textContent!==label)btn.textContent=label;

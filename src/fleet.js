@@ -48,7 +48,9 @@ for(const [v] of trafficMesh11){
  for(let j=4;j<8;j++){G.enableVertexAttribArray(j);G.vertexAttribDivisor(j,1)}
 }
 G.bindVertexArray(null);
+let fleetUploaded11=false;
 function fleetBuild11(){
+ fleetUploaded11=false;
  trafficDraw11.length=0;carCount11=0;
  for(const a of queue11)a.length=0;
  if(rail8()||!$('showB').checked||span>810)return;
@@ -79,10 +81,11 @@ function fleetBuild11(){
 }
 function fleetGL11(clearcoat=false){
  if(!carCount11)return;
- G.bindBuffer(G.ARRAY_BUFFER,itemGL11);G.bufferSubData(G.ARRAY_BUFFER,0,units11,0,carCount11*16);
+ G.bindBuffer(G.ARRAY_BUFFER,itemGL11);
+ if(!fleetUploaded11){G.bufferSubData(G.ARRAY_BUFFER,0,units11,0,carCount11*16);fleetUploaded11=true}
  G.uniform1i(loc.part,15);
  for(const [i,offset,n] of trafficDraw11){
-  if((i===bodyMap11.get('mopedGlass'))!==clearcoat)continue;
+  if(clearUnits11.has(i)!==clearcoat)continue;
   const [mesh,count]=trafficMesh11[i];
   G.bindVertexArray(mesh);
   for(let j=0;j<4;j++)G.vertexAttribPointer(4+j,4,G.FLOAT,false,64,offset*64+j*16);

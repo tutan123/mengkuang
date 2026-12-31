@@ -7,21 +7,22 @@ def treeAvenueQ():
  X,Y=fruitQ['positions']['a'][:2]
  z=qAt(X,Y)
  # White double light in front of the low camera. Keep the camera's sight line.
- segment((X,Y,z-.217),(X,Y,z+7.665),.096,127,12)
- segment((X,Y,z-.231),(X,Y,z+.391),.197,105,8)
+ segment((X,Y,z-.217),(X,Y,z+7.665),.053,211,12)
+ segment((X,Y,z-.231),(X,Y,z+.391),.117,211,10)
  coll(X,Y,.292,.293)
  for s in [-1,1]:
-  line([(X,Y,z+5.377),(X+.511*s,Y,z+5.89),(X+.857*s,Y,z+6.53),(X+.936*s,Y,z+6.688),(X+1.194*s,Y,z+6.728),(X+1.65*s,Y,z+6.711)],.048,17,7)
+  line([(X,Y,z+5.377),(X+.511*s,Y,z+5.89),(X+.857*s,Y,z+6.53),(X+.936*s,Y,z+6.688),(X+1.194*s,Y,z+6.728),(X+1.65*s,Y,z+6.711)],.037,17,7)
   capsule(X+s*1.696,Y,z+6.713,.692,.286,.169,17,6,10,.806)
   box(X+s*1.699,Y,z+6.641,.467,.211,.059,23)
- for a in [2.177,2.663,4.77]:segment((X,Y,z+a),(X,Y,z+a+.106),.1,6,8)
+ for a in [2.177,2.663,4.77]:segment((X,Y,z+a),(X,Y,z+a+.106),.056,116,10)
  lightmap.append([X,Y,z+6.517,.769,.813,.751,9.841])
  finish('果摊前的白灯杆',259)
  # Tree beds beside the market bend.
  for j in range(5):
   x=-102.621-j*3.113;y=-581.241+j*3.96
-  z=qGround(x,y)+.155
+  z=qStripFloor(x,y)+.027
   if j==0:z+=.007
+  coll(x,y,1.596,1.674)
   box(x,y,z-.277,1.598,1.683,.604,82);box(x,y,z+.054,1.461,1.541,.052,67)
   plant11(x,y,4.985+qRng.uniform(-.66,.967),z+.036)
   for i in range(7):plant11(x+.431*cos(tau*i/7),y+.431*sin(tau*i/7),qRng.uniform(.197,.464),z+.053)

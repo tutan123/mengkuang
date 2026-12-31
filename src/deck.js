@@ -10,6 +10,7 @@ function toast11(text){
 function hint11(custom){
  const s=$('hint11');
  const defaults={
+  bus:'C 前排 / 侧窗 / 车外　 拖动环看　 K 按铃下车',
   car:'W 前进　 S 减速 / 倒车　 C 视角　 H 喇叭　 M 地图',
   moped:'W 加油　 A D 转向　 S 减速　 空格刹车　 C 视角　 J 巡游',
   cycle:'W 骑行　 A D 转向　 空格刹车　 C 视角　 J 巡游　 M 地图',
@@ -118,7 +119,7 @@ function hud11(force=false){
   $('inspect11').disabled=false;$('person11').disabled=!free7();
   $('touchUp11').textContent=rig11.drone?'上升':'加速';
   $('touchBrake11').textContent=rig11.drone?'下降':mode==='walk'?'跳跃':'刹车';
-  $('touch11').hidden=mode==='view'
+  $('touch11').hidden=mode==='view'||mode==='bus'
  }
  $('person11').classList.toggle('on11',free7()&&rig11.third);
  const f=Math.round((3600-(heading+rig11.orbit)/rad)%360+360)%360;

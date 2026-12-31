@@ -95,6 +95,8 @@ body.walking div#ui11,dialog.dialog11,#return11,#loading{font:14px/1.45 "Noto Sa
 #ui11 .toggle11,#ui11 .timeStrip11{font:500 13px/1.46 "Noto Sans SC","Microsoft YaHei UI",sans-serif;color:var(--fog11);padding:11px 0;gap:8px}
 #ui11 .toggle11+.toggle11{border-top:1px solid #cedad414}
 #ui11 input[type="range"]{accent-color:var(--gold11);width:100%;height:16px;background:none;margin:0;cursor:pointer}
+#ui11 #cap11{font:inherit;color:var(--fog11);border:1px solid #cedad43b;background:#233334;border-radius:6px;padding:5px 9px;cursor:pointer;min-width:103px}
+#ui11 #cap11:focus-visible{outline:2px solid var(--gold11)}
 #ui11 .toggle11 input[type="range"]{width:54%}
 #ui11 .toggle11 input[type="checkbox"]{appearance:none;padding:0;width:33px;height:19px;border-radius:12px;background:#617172;cursor:pointer;position:relative;flex-shrink:0;border:0}
 #ui11 .toggle11 input[type="checkbox"]:before{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:10px;background:#fff;transition:transform .2s}

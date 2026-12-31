@@ -134,8 +134,11 @@ fn rainStreaks(pos:vec2f,id:f32)->f32{
    color=reprojection(pos.xy,v,color,.25*(l+r+u+b),lo,hi);
   }
  }
- let shelter11=abs(s.eye.y+904.16)<1.964&&s.eye.x>154.1&&s.eye.x<166.92&&s.eye.z<22.626;
- if(s.sky.w>.015&&d>1.34&&(!shelter11||d>18.)){
+ let off51=s.eye.xy-vec2f(-548.47,389.77);
+ let hall51=vec2f(dot(off51,vec2f(.022998,-.999735)),dot(off51,vec2f(.999735,.022998)));
+ let dry51=s.eye.z<7.98&&hall51.y<13.13&&((hall51.y>.0&&abs(hall51.x-1.35)<5.76)||(hall51.y>2.58&&abs(hall51.x+6.254)<3.54));
+ let shelter11=dry51||s.flags.x>=4.||(abs(s.eye.y+904.16)<1.964&&s.eye.x>154.1&&s.eye.x<166.92&&s.eye.z<22.626);
+ if(s.sky.w>.015&&d>1.34&&(!shelter11||d>select(18.,5.7,s.flags.x>=4.))){
   let r=rainStreaks(pos.xy,0.)+.59*rainStreaks(pos.xy*1.391+71.53,1.);
   color+=vec3f(.65,.782,.927)*(.066+.241*s.sky.x)*s.sky.w*r*select(1.,.224,shelter11);
  }

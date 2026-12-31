@@ -52,7 +52,7 @@ print('field coefficients',weights.shape,flush=True)
 source=(R.parent/'v7/map/footprints.js').read_text(encoding='utf8')
 ring=json.JSONDecoder().raw_decode(source.partition('BOUNDS7=')[2])[0]
 polys=[S.Polygon(q[0],q[1:])for q in ring if len(q[0])>2]
-polys+=[S.Polygon(q)for q in d['solids']]
+polys+=[S.Polygon(q)for q in d['solids']+d.get("cleared",[])]
 polys+=[S.Polygon(q[0],q[1:])for *_,q in j['water'] if len(q[0])>2]
 polys+=[S.LineString(q).buffer(8.97 if k=='highway' else 5.1,quad_segs=2)for k,i,x,y,u,v,lines in j['roads']+d['rail'].get('roads',[]) if x<2730 and y<1900 and u> -3272 and v> -2940 for q in lines if len(q)>1]
 polys.extend([S.box(*q) for q in [

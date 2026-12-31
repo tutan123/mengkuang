@@ -8,7 +8,7 @@ def publish(p,s):
  tmp=dst.with_suffix(dst.suffix+'.building')
  tmp.write_text(s,encoding='utf8')
  tmp.replace(dst)
-modules='third_party/mh_quality third_party/mh_hoopPhysics main sun optics shaders visibility scene stream garden fleet skeleton trains actors contact device render controls boot gis places drone collision traffic city input ride motion archive navigation sidewalks relief chart instruments icons rails audio travel excursion notebook compare basketball athletics deck'.split()
+modules='third_party/mh_quality third_party/mh_hoopPhysics main sun optics shaders visibility scene stream garden fleet skeleton coach_draw trains actors contact device render controls boot gis places drone collision traffic coach city input ride motion archive navigation sidewalks relief chart instruments icons rails audio travel excursion notebook compare basketball athletics deck'.split()
 # Reference stills may be restored locally by stem. They are never bundled.
 pictures={p.stem:'sources/'+p.name for p in sorted((R/'sources').glob('*.jpg'))}
 (R/'map').mkdir(exist_ok=True)
@@ -26,6 +26,16 @@ subprocess.run(['node','--check'],input=js.encode('utf8'),check=True)
 publish('map/view.js',js)
 publish('map/gpu.js',wg)
 html=read('play.html').replace('<!-- NOTEBOOK -->',read('notebook.html')).replace('</main>', read('deck.html')+'\n</main>').replace('<script src="map/view.js">','<style>\n'+read('deck.css')+read('notebook.css')+'\n</style>\n<script src="map/view.js">')
-
+# Use the content digest so Pages clients don't mix old geometry with new logic.
+import hashlib,re
+def stamp(m):
+ path=m[1]
+ digest=hashlib.sha256((R/path).read_bytes()).hexdigest()[:12]
+ return f'src="{path}?v={digest}"'
+html=re.sub(r'src="((?:assets|map)/[a-zA-Z0-9_.-]+[.]js)"',stamp,html)
+# Warm the nearest introductory chunks while the base survey is downloading.
+warm=[p for p in json.loads(read('home11.json')) if (R/p).is_file()]
+script=read('online11.js').replace('/*WARM*/[]',json.dumps(warm)).replace('/*TOTAL*/0',str(html.count('<script src=')))
+html=html.replace('<script src=', '<script>'+script+'</script><script src=',1)
 publish('index.html',html)
 print('Built V8',len(js),len(wg))

@@ -1,18 +1,22 @@
  boot7=buildGPU7;
- function additions(pass){
+ function additions(pass,include11){
  if(!pass)actorsDraw7();
  if(pass!==2)fleetGL11();
  if(pass!==2&&$('showB').checked&&span<1900){
    G.uniform1i(loc.part,11);G.bindVertexArray(sixMesh);
-   for(const [x,y,r,off,n] of SIX.ranges)if(visible(x,y,r)&&!(r<5&&Math.hypot(cx-x,cy-y)>[62,95,145][quality7]&&walking))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
+   for(const [x,y,r,off,n] of SIX.ranges)if((!include11||include11(x,y,r))&&visible(x,y,r)&&!(r<5&&Math.hypot(cx-x,cy-y)>[62,95,145][quality7]&&walking))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
  }
   if(fused&&$('showB').checked&&span<2600&&visible(-97,-523,87)){
    G.uniform1i(loc.part,10);G.bindVertexArray(palaceMesh);G.drawElements(G.TRIANGLES,fi.length,G.UNSIGNED_INT,0)
   }
   if(pass!==2&&$('showR').checked){
    G.uniform1i(loc.part,3);G.bindVertexArray(groundParts);
-   if(!pass)G.drawElements(G.TRIANGLES,SURF.roads[0][2],G.UNSIGNED_INT,0);
-   if(span<1850)for(let [x,y,offset,num]of SURF.roads)if(visible(x,y,200))G.drawElements(G.TRIANGLES,num,G.UNSIGNED_INT,offset*4);
+   if(!pass){
+    if(include11){
+     for(const [x,y,r,off,n]of pavementTiles11)if(include11(x,y,r,2500))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
+    }else G.drawElements(G.TRIANGLES,SURF.roads[0][2],G.UNSIGNED_INT,0)
+   }
+   if(span<1850)for(let [x,y,offset,num]of SURF.roads)if(visible(x,y,200)&&(!include11||include11(x,y,205)))G.drawElements(G.TRIANGLES,num,G.UNSIGNED_INT,offset*4);
   }
   if(historic&&office&&$('showB').checked){
    G.uniform1i(loc.part,6);G.bindVertexArray(office);G.drawArrays(G.TRIANGLES,0,older.length/4)
@@ -36,7 +40,7 @@
   if(latest.length){
     G.uniform1i(loc.part,4);
     for(let k of latest){
-      const a=parts.get(k);if(!a)continue;
+      const a=parts.get(k);if(!a||include11&&!include11(...a.bounds))continue;
       G.bindVertexArray(a.vao);G.drawElements(G.TRIANGLES,a.n,G.UNSIGNED_INT,0)
     }
   }
@@ -49,6 +53,10 @@
   let sx=span*Math.max(W/H,1),sy=span*Math.max(H/W,1),size=Math.max(105,Math.hypot(sx,sy/Math.sin(elev))*.67+45);
   if(walking)size=fly8.has(spot6)?Math.max(120,cz*2.15):free7()?54:90;
   G.uniform1i(loc.fused,+fused);G.uniform1i(loc.walking,+walking);G.uniform1f(G.getUniformLocation(P,'lens6'),rig11.zoom*((drive11.active||ride10.motor)&&!rig11.third?.815:spot6?SIX.poses[spot6][5]/18:1.58));G.uniform1i(loc.clay,+clay);
+  // Mirror the WebGPU conservative visibility test only for perspective draws.
+  // Picking still reads the full survey, as do the orthographic plans.
+  const glLens11=rig11.zoom*((drive11.active||ride10.motor)&&!rig11.third?.815:spot6?SIX.poses[spot6][5]/18:1.58);
+  const include11=walking&&pass!==2?volumeFilter11(false,pass===1,size,Math.max(glLens11,1.12*H/W),W,H):null;
   const co=Math.cos(heading),si=Math.sin(heading),a=Math.cos(elev),b=Math.sin(elev);
   G.uniform3f(loc.origin,cx,cy,cz);G.uniform2f(loc.scale,2/sx,2/sy);
   G.uniformMatrix3fv(loc.view,false,[si,b*co,-a*co,-co,b*si,-a*si,0,a,b]);
@@ -64,14 +72,14 @@
    const local=Number(rail8());
    if(!local&&$('showB').checked){
     G.uniform1i(loc.part,17);let bound=null;
-    for(let [x,y,r,off,n,far,play,j]of streetTiles11)if((play===3?fused:play===2?!fused:!play||walking)&&streetVisible11(x,y,r,far)){
+    for(let [x,y,r,off,n,far,play,j]of streetTiles11)if((play===3?fused:play===2?!fused:!play||walking)&&streetVisible11(x,y,r,far)&&(!include11||include11(x,y,r))){
      const o=cityPool11.get(cityKey11[j]);if(!o)continue;
      if(o.vao!==bound){G.bindVertexArray(o.vao);bound=o.vao}
      G.drawElements(G.TRIANGLES,n,o.small?G.UNSIGNED_SHORT:G.UNSIGNED_INT,off*(o.small?2:4))
     }
    }
    G.uniform1i(loc.part,14);G.bindVertexArray(meshes8[local]);
-   for(const [x,y,r,off,n] of FLIGHTS8.geo[local].ranges)if(local||visible(x,y,r))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
+   for(const [x,y,r,off,n] of FLIGHTS8.geo[local].ranges)if(local||visible(x,y,r)&&(!include11||include11(x,y,r)))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
    if(local){
     if($('trees').checked)renderGrovesGL11(pass);
     return
@@ -79,14 +87,16 @@
   }
   G.uniform1i(loc.part,0);G.bindVertexArray(!walking&&$('slivers').checked?surveyLand11:land);
   let lim=size*1.8+1000;
-  for(let [x,y,off,n] of tiles)if(Math.abs(cx-x)<lim&&Math.abs(cy-y)<lim)G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off);
+  for(let [x,y,off,n] of tiles)if(Math.abs(cx-x)<lim&&Math.abs(cy-y)<lim&&(!include11||include11(x,y,584)))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off);
   if($('showB').checked){
     G.uniform1i(loc.part,1);const full=$('slivers').checked,street11=walking&&!historic&&pass!==2;
     G.bindVertexArray(street11?walkHouse11:full?(historic?current:houses):(historic?lightOld:lightHouses));
-    G.drawElements(G.TRIANGLES,street11?walkShellIndices11.length:full?(historic?clean.length:triangles.length):(historic?histIndex.length:mainIndex.length),G.UNSIGNED_INT,0);
+    if(street11){
+     for(const [x,y,r,off,n]of lightTiles11)if(include11(x,y,r,ultra11?2650:2060))G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,off*4);
+    }else G.drawElements(G.TRIANGLES,full?(historic?clean.length:triangles.length):(historic?histIndex.length:mainIndex.length),G.UNSIGNED_INT,0);
   }
-  additions(pass);
-  if(pass===0&&carCount11&&queue11[bodyMap11.get('mopedGlass')]?.length){
+  additions(pass,include11);
+  if(pass===0&&carCount11&&trafficDraw11.some(([i])=>clearUnits11.has(i))){
    G.enable(G.BLEND);G.blendFuncSeparate(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA,G.ZERO,G.ONE);
    G.depthMask(false);fleetGL11(true);G.depthMask(true);G.disable(G.BLEND)
   }
@@ -101,6 +111,7 @@
    if(changed)dirty=true;
    const old11=beginCamera11();
    try{
+   updateReach11();
    if(dirty)refresh();
    instrumentUpdate11();fleetBuild11();buildSheet11();
    if(doGPU){
